@@ -122,10 +122,10 @@ test("five first-party modules build as independently signed ZIP packages", { sk
         const simulator = await readFile(resolve(process.cwd(), "apps/web/src/assets/device-simulator/device-simulator.js"), "utf8");
         assert.ok(simulator.includes('method:"POST",body:"{}"'));
       } else if (item.id === "time-tracking-connected") {
-        assert.equal(installed.manifest.version, "0.1.3");
+        assert.equal(installed.manifest.version, "0.1.4");
         assert.equal(installed.manifest.deviceConnector, true);
         assert.deepEqual(installed.manifest.permissions.map(permission => permission.key), [
-          "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read"
+          "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read", "time-tracking-connected.corrections.request"
         ]);
       } else if (item.id === "time-tracking") {
         assert.equal(installed.manifest.version, "0.2.3", "the package version bump must exercise the tenant upgrade path");
