@@ -50,10 +50,14 @@ export const timeTrackingConnectedPlugin: BeePlugin = {
       return device;
     };
 
-    const authorize = async (request: any, reply: any, capability: string, operation: "read" | "clock") => {
+    const authorize = async (request: any, reply: any, capability: string | string[], operation: "read" | "clock") => {
       const device = await authenticate(request, reply);
       if (!device) return null;
-      if (!await hasConnectedDeviceCapability(db, access, device.tenantId, device.id, capability)) {
+      const requiredCapabilities = Array.isArray(capability) ? capability : [capability];
+      const grantedCapabilities = await Promise.all(requiredCapabilities.map(key =>
+        hasConnectedDeviceCapability(db, access, device.tenantId, device.id, key)
+      ));
+      if (!grantedCapabilities.some(Boolean)) {
         reply.code(403).send({ error: "This device is not authorized for the requested Control Horario action." });
         return null;
       }
@@ -115,7 +119,12 @@ export const timeTrackingConnectedPlugin: BeePlugin = {
       return invoke(handlers.clockOut, request, reply, device);
     });
     ctx.server.get("/time-tracking-connected/device/status", async (request: any, reply: any) => {
-      const device = await authorize(request, reply, "time-tracking-connected.records.read", "read");
+      // The clock screen needs only the current open-session state. Either clock
+      // permission is sufficient; historical records remain gated separately.
+      const device = await authorize(request, reply, [
+        "time-tracking-connected.clock-in",
+        "time-tracking-connected.clock-out"
+      ], "clock");
       if (!device) return;
       return invoke(handlers.status, request, reply, device);
     });
