@@ -9,7 +9,7 @@ import { ConnectedDevicesRepository, type ConnectedDeviceRecord } from "../conne
 export const timeTrackingConnectedPlugin: BeePlugin = {
   manifest: {
     name: "time-tracking-connected",
-    version: "0.1.3",
+    version: "0.1.4",
     description: "Connected-device actions for Control Horario",
     dependencies: ["connected-devices", "time-tracking"],
     requiredServices: ["mongoDbName", "sessionIdSecret"],
@@ -90,7 +90,7 @@ export const timeTrackingConnectedPlugin: BeePlugin = {
         send(value: unknown) { sent = true; body = value; return value; }
       };
       const internalRequest = {
-        body: { ...input(request, device), source: "android" },
+        body: { ...request.body, ...input(request, device), source: "android" },
         query: { limit: request.query?.limit },
         tenantContext: {
           tenantId: device.tenantId,
@@ -123,6 +123,39 @@ export const timeTrackingConnectedPlugin: BeePlugin = {
       const device = await authorize(request, reply, "time-tracking-connected.records.read", "read");
       if (!device) return;
       return invoke(handlers.sessions, request, reply, device);
+    });
+
+    ctx.server.get("/time-tracking-connected/device/sessions/:sessionId", async (request: any, reply: any) => {
+      const device = await authorize(request, reply, "time-tracking-connected.records.read", "read");
+      if (!device) return;
+      const session = await repository.sessionsForTenant(device.tenantId).findOne({
+        id: String(request.params.sessionId ?? ""),
+        userId: device.ownerUserId
+      });
+      if (!session) return reply.code(404).send({ errorCode: "session_not_found" });
+      return {
+        session: {
+          id: session.id,
+          status: session.status,
+          startedAt: session.startedAt,
+          endedAt: session.endedAt,
+          events: session.events.map(event => ({
+            type: event.type,
+            occurredAt: event.occurredAt,
+            source: event.source
+          }))
+        }
+      };
+    });
+    ctx.server.get("/time-tracking-connected/device/corrections", async (request: any, reply: any) => {
+      const device = await authorize(request, reply, "time-tracking-connected.records.read", "read");
+      if (!device) return;
+      return invoke(handlers.myCorrections, request, reply, device);
+    });
+    ctx.server.post("/time-tracking-connected/device/corrections", async (request: any, reply: any) => {
+      const device = await authorize(request, reply, "time-tracking-connected.corrections.request", "clock");
+      if (!device) return;
+      return invoke(handlers.requestCorrection, request, reply, device);
     });
 
     ctx.logger.info("Time Tracking Connected initialized: device endpoints registered.");
