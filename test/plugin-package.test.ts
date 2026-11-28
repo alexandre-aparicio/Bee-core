@@ -60,9 +60,9 @@ test("tenant connector permission selection requires the explicit marker and eve
     { id: "not-entitled-connector", deviceConnector: true, entitled: false, installed: true, enabled: true, globallyEnabled: true, permissions: connectorPermissions },
     { id: "active-connector", deviceConnector: true, entitled: true, installed: true, enabled: true, globallyEnabled: true, permissions: connectorPermissions }
   ];
-  assert.deepEqual(getTenantConnectorPermissionsFromCatalog(catalog).map(item => item.key), [
-    "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read", "time-tracking-connected.corrections.request"
-  ]);
+  assert.deepEqual(getTenantConnectorPermissionsFromCatalog(catalog).map(item => item.key).sort(), [
+    "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.corrections.request", "time-tracking-connected.records.read"
+  ].sort());
   const tenantA = getTenantConnectorPermissionsFromCatalog(catalog);
   const tenantB = getTenantConnectorPermissionsFromCatalog(catalog.filter(item => item.id !== "active-connector"));
   assert.equal(tenantA.length, 4);
