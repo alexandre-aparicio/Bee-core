@@ -10,6 +10,8 @@ test("Time Tracking Connected exposes the device history and correction workflow
   const packages = await readFile(resolve(root, "scripts/build-plugin-packages.mjs"), "utf8");
 
   assert.match(plugin, /\/time-tracking-connected\/device\/status/);
+  assert.match(plugin, /time-tracking-connected\.clock-in"[\s\S]*?time-tracking-connected\.clock-out"[\s\S]*?"clock"/,
+    "status must be authorized by either clock permission, not by records.read");
   assert.match(plugin, /\/time-tracking-connected\/device\/clock-in/);
   assert.match(plugin, /\/time-tracking-connected\/device\/clock-out/);
   assert.match(plugin, /\/time-tracking-connected\/device\/sessions/);
