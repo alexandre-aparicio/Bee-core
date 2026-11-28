@@ -34,12 +34,12 @@ test("plugin manifest accepts a complete, versioned and signed package contract"
 
 test("only Time Tracking Connected is marked as a device connector", () => {
   assert.equal(timeTrackingConnectedManifest.deviceConnector, true);
-  assert.equal(timeTrackingConnectedManifest.version, "0.1.3");
+  assert.equal(timeTrackingConnectedManifest.version, "0.1.4");
   assert.equal((timeTrackingManifest as any).deviceConnector, undefined);
   assert.equal((documentsManifest as any).deviceConnector, undefined);
   assert.equal((connectedDevicesManifest as any).deviceConnector, undefined);
   assert.deepEqual(timeTrackingConnectedManifest.permissions.map(permission => permission.key), [
-    "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read"
+    "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read", "time-tracking-connected.corrections.request"
   ]);
 });
 
@@ -61,11 +61,11 @@ test("tenant connector permission selection requires the explicit marker and eve
     { id: "active-connector", deviceConnector: true, entitled: true, installed: true, enabled: true, globallyEnabled: true, permissions: connectorPermissions }
   ];
   assert.deepEqual(getTenantConnectorPermissionsFromCatalog(catalog).map(item => item.key), [
-    "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read"
+    "time-tracking-connected.clock-in", "time-tracking-connected.clock-out", "time-tracking-connected.records.read", "time-tracking-connected.corrections.request"
   ]);
   const tenantA = getTenantConnectorPermissionsFromCatalog(catalog);
   const tenantB = getTenantConnectorPermissionsFromCatalog(catalog.filter(item => item.id !== "active-connector"));
-  assert.equal(tenantA.length, 3);
+  assert.equal(tenantA.length, 4);
   assert.equal(tenantB.length, 0, "connector grants from one tenant catalog must not leak into another");
 });
 
