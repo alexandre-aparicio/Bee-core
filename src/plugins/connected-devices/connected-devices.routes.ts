@@ -163,8 +163,8 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
 
  ctx.server.post("/connected-devices/:deviceId/unlink",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required to unlink devices."});
   const id=clean(request.params.deviceId,64),filter:any={tenantId:tenant.tenantId,id,status:{$nin:["revoked","unlinked"]}};
-  if(!isDeviceAdministrator(tenant))filter.ownerUserId=tenant.userId;
   const now=new Date(),invalidatedCredential=createInvalidatedDeviceCredential(),device=await repository.devices.findOne(filter);
   if(!device)return reply.code(404).send({error:"Device not found or already unlinked."});
   const audit=await prepareDeviceAudit(tenant,id,"device.unlinked",device.status,"unlinked");
@@ -201,22 +201,6 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const filter:any={tenantId:tenant.tenantId,id,status:{$ne:"revoked"}};if(!isDeviceAdministrator(tenant))filter.ownerUserId=tenant.userId;
   const result=await repository.devices.updateOne(filter,{$set:{name,updatedAt:new Date()}});
   if(!result.matchedCount)return reply.code(404).send({error:"Device not found."});return {success:true};
- });
- ctx.server.post("/connected-devices/device/unlink",async(request:any,reply:any)=>{
-  const secret=clean(request.headers["x-device-pairing-secret"],256),id=clean(request.body?.deviceId,64);
-  if(secret.length<40||!id)return reply.code(401).send({error:"Device pairing credential and device ID required."});
-  const device=await findDeviceByCredential(secret,["pending","active"],id);
-  if(!device)return reply.code(404).send({error:"Device not found or already unlinked."});
-  const now=new Date(),invalidatedCredential=createInvalidatedDeviceCredential(),audit=await prepareDeviceAudit({tenantId:device.tenantId,userId:"device:"+device.id},device.id,"device.unlinked",device.status,"unlinked","device:"+device.id);
-  if(!audit)return reply.code(503).send({error:"Audit storage is unavailable; the device was not unlinked. Retry shortly."});
-  const result=await repository.devices.updateOne(
-   {tenantId:device.tenantId,id:device.id,...(device.credentialId?{credentialId:device.credentialId}:{credentialHash:device.credentialHash}),status:{$in:["pending","active"]}},
-   {$set:{status:"unlinked",...invalidatedCredential,grantedCapabilities:[],unlinkedAt:now,unlinkedBy:"device",updatedAt:now},$addToSet:{pendingAuditEventIds:audit.id}}
-  );
-  if(!result.matchedCount){await cancelDeviceAudit(audit.id);return reply.code(409).send({error:"The device state changed. Refresh and try again."});}
-  await finishDeviceAudit(audit);
-  await repository.challenges.updateMany({tenantId:device.tenantId,deviceId:device.id,status:"claimed"},{$set:{status:"cancelled"}});
-  return {success:true};
  });
  ctx.server.post("/connected-devices/device/heartbeat",async(request:any,reply:any)=>{
   const device=await authenticateDevice(request,reply);if(!device)return;
