@@ -374,7 +374,21 @@ test("company plans and purchases control plugin visibility, installation and ac
       headers: { "x-device-pairing-secret": pairingSecret },
       payload: { deviceId }
     });
-    assert.equal(selfUnlink.statusCode, 200, "a device can unlink itself with its pairing secret");
+    assert.equal(selfUnlink.statusCode, 404, "device credentials must not expose a self-unlink endpoint");
+    const stillActiveHeartbeat = await app.inject({
+      method: "POST",
+      url: "/connected-devices/device/heartbeat",
+      headers: { authorization: "Bearer " + pairingSecret },
+      payload: {}
+    });
+    assert.equal(stillActiveHeartbeat.statusCode, 200, "a rejected self-unlink must not invalidate the device credential");
+    const adminUnlink = await app.inject({
+      method: "POST",
+      url: "/connected-devices/" + encodeURIComponent(deviceId) + "/unlink",
+      headers: { authorization: "Bearer " + alphaToken },
+      payload: {}
+    });
+    assert.equal(adminUnlink.statusCode, 200, "a tenant administrator can unlink the device from Bee Core");
     const unlinkedDevice = await connectedDevicesRepository.devices.findOne({ tenantId: "market-alpha", id: deviceId });
     assert.equal(unlinkedDevice?.status, "unlinked");
     const staleHeartbeat = await app.inject({
@@ -383,7 +397,7 @@ test("company plans and purchases control plugin visibility, installation and ac
       headers: { authorization: "Bearer " + pairingSecret },
       payload: {}
     });
-    assert.equal(staleHeartbeat.statusCode, 401, "self-unlink must invalidate the old device credential");
+    assert.equal(staleHeartbeat.statusCode, 401, "administrator unlink must invalidate the old device credential");
 
     const deleteTarget = await connectedDevicesRepository.devices.insertOne({
       id: "delete-empty-body-device",
