@@ -103,6 +103,6 @@ Only administrators see and can execute Unlink, Revoke access and Delete. Member
 - [x] Implement tenant template setting and device profile response, including the Bee Horizon fallback.
 - [x] Implement active tenant-user dropdown and delegated QR ownership; the admin remains recorded separately as QR creator/requester.
 - [x] Remove device-credential unlink endpoint and make dashboard unlink admin-only.
-- [ ] Update Connected Devices remote UI.
+- [x] Move the active-tenant-user owner selector into the New device / QR creation dialog; default to the authenticated administrator and keep final approval separate.
 - [ ] Run unit, integration, build and frontend checks; record which tests require MongoDB.
 - [ ] Validate CI and perform end-to-end pairing tests with admin + member accounts.
