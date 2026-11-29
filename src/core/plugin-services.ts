@@ -74,4 +74,5 @@ export interface PluginAccessService {
   isTenantUserActive(tenantId: string, userId: string): Promise<boolean>;
   resolveTenantContext(user: unknown, sessionSecret: string): Promise<PluginTenantContext | null>;
   getTenantUserSummaries(tenantId: string, userIds: string[]): Promise<PluginUserSummary[]>;
+  listActiveTenantUsers(tenantId: string): Promise<Array<PluginUserSummary & { role: string }>>;
 }
