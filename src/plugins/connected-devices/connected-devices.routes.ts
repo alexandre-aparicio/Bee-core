@@ -34,20 +34,29 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   await repository.db.collection("connected_device_tenant_settings").updateOne({tenantId:tenant.tenantId},{$set:{tenantId:tenant.tenantId,templateId,updatedAt:now,updatedBy:tenant.userId},$setOnInsert:{createdAt:now}},{upsert:true});
   return {success:true,templateId};
  });
+ ctx.server.get("/connected-devices/tenant-users",async(request:any,reply:any)=>{
+  const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required."});
+  const users=await access.listActiveTenantUsers(tenant.tenantId);
+  return {users};
+ });
  ctx.server.get("/connected-devices/permissions",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
   return {permissions:await availablePermissions(tenant.tenantId)};
  });
  ctx.server.post("/connected-devices/pairing-challenges",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required to create pairing QR codes."});
   const permissions=await availablePermissions(tenant.tenantId);
   let requestedCapabilities:string[];try{requestedCapabilities=normalizeRequestedCapabilities(request.body?.requestedCapabilities??[],permissions);}catch(error){return reply.code(400).send({error:error instanceof Error?error.message:"Invalid permissions"});}
   if(!permissions.length)return reply.code(409).send({error:"No installed connector has declared device permissions for this company."});
+  const targetUserId=clean(request.body?.targetUserId??tenant.userId,128);
+  if(!await access.isTenantUserActive(tenant.tenantId,targetUserId))return reply.code(400).send({error:"The selected device owner is not an active member of this company."});
   const now=new Date();
-  const outstanding=await repository.challenges.countDocuments({tenantId:tenant.tenantId,userId:tenant.userId,status:"issued",expiresAt:{$gt:now}});
+  const outstanding=await repository.challenges.countDocuments({tenantId:tenant.tenantId,userId:targetUserId,status:"issued",expiresAt:{$gt:now}});
   if(outstanding>=5)return reply.code(429).send({error:"You already have five active pairing codes. Cancel one or wait for them to expire."});
   const qrToken=createPairingSecrets().qrToken;
-  const challenge={id:randomUUID(),tenantId:tenant.tenantId,userId:tenant.userId,tokenHash:hashDeviceSecret(qrToken),requestedCapabilities,status:"issued" as const,expiresAt:new Date(now.getTime()+5*60_000),createdAt:now,claimedAt:null,deviceId:null};
+  const challenge={id:randomUUID(),tenantId:tenant.tenantId,userId:targetUserId,createdBy:tenant.userId,tokenHash:hashDeviceSecret(qrToken),requestedCapabilities,status:"issued" as const,expiresAt:new Date(now.getTime()+5*60_000),createdAt:now,claimedAt:null,deviceId:null};
   await repository.challenges.insertOne(challenge);
   return reply.code(201).send({challengeId:challenge.id,qrPayload:"bee-device://pair?token="+qrToken,expiresAt:challenge.expiresAt,requestedCapabilities});
  });
@@ -86,7 +95,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
    if(challenge.requestedCapabilities.some((permission:string)=>!permissions.some((item:any)=>item.key===permission)))return reply.code(409).send({error:"A requested connector permission is no longer available. Generate a new pairing QR code."});
    const credential=createDeviceCredential(),{deviceCredential}=credential,now=new Date(),deviceId=randomUUID();
    const device:ConnectedDeviceRecord={
-    id:deviceId,tenantId:challenge.tenantId,ownerUserId:challenge.userId,requestedBy:challenge.userId,
+    id:deviceId,tenantId:challenge.tenantId,ownerUserId:challenge.userId,requestedBy:challenge.createdBy??challenge.userId,
     pairingChallengeId:challenge.id,name,deviceType,platform,appVersion:clean(request.body?.appVersion,40)||null,
     requestedCapabilities:normalizeRequestedCapabilities(challenge.requestedCapabilities,permissions),grantedCapabilities:[],
     credentialId:credential.credentialId,credentialHash:credential.credentialHash,status:"pending",pairingExpiresAt:new Date(now.getTime()+15*60_000),
