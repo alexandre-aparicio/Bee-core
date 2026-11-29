@@ -296,3 +296,18 @@ test("a tenant administrator cannot revoke another tenant's device", { skip: !ur
   assert.deepEqual(foreign.json(), missing.json());
   assert.equal(await f.repository.devices.countDocuments({ id: "foreign-admin-target", status: "active" }), 1);
 }));
+
+test("tenant administrator can persist Bee Devices template and members cannot change it", { skip: !uri }, async () => withFixture(async f => {
+  const initial = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-settings", headers: f.ownerA });
+  assert.equal(initial.statusCode, 200);
+  assert.equal(initial.json().templateId, "bee-horizon");
+  const denied = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.memberA, payload: { templateId: "bee-compact" } });
+  assert.equal(denied.statusCode, 403);
+  const saved = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.ownerA, payload: { templateId: "bee-compact" } });
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.json().templateId, "bee-compact");
+  const readBack = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-settings", headers: f.ownerA });
+  assert.equal(readBack.json().templateId, "bee-compact");
+  const invalid = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.ownerA, payload: { templateId: "custom-template" } });
+  assert.equal(invalid.statusCode, 400);
+}));
