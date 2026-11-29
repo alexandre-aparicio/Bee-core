@@ -11,7 +11,7 @@ test("device permission requests are sourced from connector manifests and restri
 });
 test("pairing challenge endpoint rejects non-connector plugin permissions with HTTP 400", async () => {
  const routes=new Map<string,(request:any,reply:any)=>Promise<any>>();
- const server={get:(path:string,handler:any)=>routes.set("GET "+path,handler),post:(path:string,handler:any)=>routes.set("POST "+path,handler),delete:(path:string,handler:any)=>routes.set("DELETE "+path,handler),patch:(path:string,handler:any)=>routes.set("PATCH "+path,handler)};
+ const server={get:(path:string,handler:any)=>routes.set("GET "+path,handler),post:(path:string,handler:any)=>routes.set("POST "+path,handler),put:(path:string,handler:any)=>routes.set("PUT "+path,handler),delete:(path:string,handler:any)=>routes.set("DELETE "+path,handler),patch:(path:string,handler:any)=>routes.set("PATCH "+path,handler)};
  const connectorPermissions=[
   {pluginId:"time-tracking-connected",key:"time-tracking-connected.clock-in",module:"time-tracking-connected",resource:"clock-in",action:"create",label:"Clock in"},
   {pluginId:"time-tracking-connected",key:"time-tracking-connected.clock-out",module:"time-tracking-connected",resource:"clock-out",action:"create",label:"Clock out"},
