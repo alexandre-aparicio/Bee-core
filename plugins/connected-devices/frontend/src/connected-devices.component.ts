@@ -39,6 +39,9 @@ export class BeeConnectedDevicesComponent implements OnChanges, OnInit, OnDestro
   @Input() section = "";
 
   capabilities: Permission[] = [];
+  templateId: "bee-horizon" | "bee-compact" = "bee-horizon";
+  templateSaving = false;
+  templateMessage = "";
   devices: Device[] = [];
   selectedCapabilities: string[] = [];
   grants: Record<string, string[]> = {};
@@ -108,10 +111,11 @@ export class BeeConnectedDevicesComponent implements OnChanges, OnInit, OnDestro
     if (!this.accessToken || this.loading) return;
     this.loading = true; this.error = "";
     try {
-      const [result, permissionResult] = await Promise.all([this.request("/connected-devices"), this.request("/connected-devices/permissions")]);
+      const [result, permissionResult, settings] = await Promise.all([this.request("/connected-devices"), this.request("/connected-devices/permissions"), this.request("/connected-devices/tenant-settings")]);
       this.devices = Array.isArray(result.devices) ? result.devices : [];
       this.capabilities = Array.isArray(permissionResult.permissions) ? permissionResult.permissions : [];
       this.canManage = Boolean(result.canManage);
+      this.templateId = settings.templateId === "bee-compact" ? "bee-compact" : "bee-horizon";
       for (const device of this.devices) if (device.status === "pending" && !this.grants[device.id]) this.grants[device.id] = [...(device.requestedCapabilities || [])];
     } catch (error) { this.error = error instanceof Error ? error.message : "Could not load devices."; }
     finally {
@@ -119,6 +123,19 @@ export class BeeConnectedDevicesComponent implements OnChanges, OnInit, OnDestro
       // A federated remote can complete fetch callbacks outside the host's
       // change-detection turn. Commit the fetched list and loading state to
       // this dynamically mounted view explicitly.
+      this.changeDetector.detectChanges();
+    }
+  }
+  async saveTemplate(): Promise<void> {
+    if (!this.canManage || this.templateSaving) return;
+    this.templateSaving = true; this.error = ""; this.templateMessage = "";
+    try {
+      await this.request("/connected-devices/tenant-settings", "PUT", { templateId: this.templateId });
+      this.templateMessage = "Default device template saved. Devices will apply it the next time they refresh.";
+    } catch (error) {
+      this.error = error instanceof Error ? error.message : "Could not save the device template.";
+    } finally {
+      this.templateSaving = false;
       this.changeDetector.detectChanges();
     }
   }
