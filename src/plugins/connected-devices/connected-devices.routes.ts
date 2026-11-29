@@ -38,7 +38,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
   if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required."});
   const users=await access.listActiveTenantUsers(tenant.tenantId);
-  return {users};
+  return {users,currentUserId:tenant.userId};
  });
  ctx.server.get("/connected-devices/permissions",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
