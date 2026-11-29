@@ -62,8 +62,8 @@ Only administrators see and can execute Unlink, Revoke access and Delete. Member
 
 ## API and data contract work
 
-1. Add a tenant-scoped settings persistence/read/write contract for `appearance.templateId`; locate the canonical tenant settings service before implementation rather than creating a parallel settings store.
-2. Add a tenant-user listing method to the existing access/organization service; return only active users in the authenticated tenant.
+1. Persist the tenant-scoped device template in `connected_device_tenant_settings`; only `bee-horizon` and `bee-compact` are accepted, and the API defaults to `bee-horizon`.
+2. Add `listActiveTenantUsers` to the host access service; return only enabled users with active memberships in the authenticated tenant.
 3. Extend pairing challenge input with `userId` (optional; defaults to authenticated admin) and store both selected owner and issuing admin.
 4. Return the tenant template from `GET /connected-devices/device/me`.
 5. Remove the device-credential unlink endpoint and restrict dashboard unlink to administrators.
@@ -100,9 +100,9 @@ Only administrators see and can execute Unlink, Revoke access and Delete. Member
 - [x] Confirmed current code still registers `POST /connected-devices/device/unlink`.
 - [x] Confirmed dashboard unlink currently permits a non-admin device owner; this must be removed.
 - [x] Confirmed QR generation currently hardcodes `tenant.userId` and does not allow choosing a member.
-- [ ] Implement tenant template setting and device profile response.
-- [ ] Implement active tenant-user dropdown and delegated QR ownership.
-- [ ] Remove device-credential unlink endpoint and make dashboard unlink admin-only.
+- [x] Implement tenant template setting and device profile response, including the Bee Horizon fallback.
+- [x] Implement active tenant-user dropdown and delegated QR ownership; the admin remains recorded separately as QR creator/requester.
+- [x] Remove device-credential unlink endpoint and make dashboard unlink admin-only.
 - [ ] Update Connected Devices remote UI.
 - [ ] Run unit, integration, build and frontend checks; record which tests require MongoDB.
 - [ ] Validate CI and perform end-to-end pairing tests with admin + member accounts.
