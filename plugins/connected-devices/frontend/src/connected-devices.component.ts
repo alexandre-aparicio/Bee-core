@@ -21,6 +21,7 @@ type Device = {
 type Pairing = { challengeId: string; qrPayload: string; expiresAt: string };
 type Permission = { pluginId: string; key: string; module: string; resource: string; action: string; label: string };
 type DeviceView = "cards" | "table";
+type TenantUser = { id: string; name: string; email: string; role: string };
 
 @Component({
   selector: "bee-connected-devices",
@@ -39,6 +40,8 @@ export class BeeConnectedDevicesComponent implements OnChanges, OnInit, OnDestro
   @Input() section = "";
 
   capabilities: Permission[] = [];
+  tenantUsers: TenantUser[] = [];
+  selectedTargetUserId = "";
   templateId: "bee-horizon" | "bee-compact" = "bee-horizon";
   templateSaving = false;
   templateMessage = "";
@@ -111,11 +114,13 @@ export class BeeConnectedDevicesComponent implements OnChanges, OnInit, OnDestro
     if (!this.accessToken || this.loading) return;
     this.loading = true; this.error = "";
     try {
-      const [result, permissionResult, settings] = await Promise.all([this.request("/connected-devices"), this.request("/connected-devices/permissions"), this.request("/connected-devices/tenant-settings")]);
+      const [result, permissionResult, settings, tenantUserResult] = await Promise.all([this.request("/connected-devices"), this.request("/connected-devices/permissions"), this.request("/connected-devices/tenant-settings"), this.request("/connected-devices/tenant-users").catch(() => ({ users: [], currentUserId: "" }))]);
       this.devices = Array.isArray(result.devices) ? result.devices : [];
       this.capabilities = Array.isArray(permissionResult.permissions) ? permissionResult.permissions : [];
       this.canManage = Boolean(result.canManage);
       this.templateId = settings.templateId === "bee-compact" ? "bee-compact" : "bee-horizon";
+      this.tenantUsers = Array.isArray(tenantUserResult.users) ? tenantUserResult.users : [];
+      if (!this.selectedTargetUserId || !this.tenantUsers.some(user => user.id === this.selectedTargetUserId)) this.selectedTargetUserId = tenantUserResult.currentUserId || this.tenantUsers[0]?.id || "";
       for (const device of this.devices) if (device.status === "pending" && !this.grants[device.id]) this.grants[device.id] = [...(device.requestedCapabilities || [])];
     } catch (error) { this.error = error instanceof Error ? error.message : "Could not load devices."; }
     finally {
@@ -167,7 +172,7 @@ export class BeeConnectedDevicesComponent implements OnChanges, OnInit, OnDestro
     this.busy = true; this.error = ""; this.message = "";
     try {
       await this.loadQrLibrary();
-      this.pairing = await this.request("/connected-devices/pairing-challenges", "POST", { requestedCapabilities: this.selectedCapabilities });
+      this.pairing = await this.request("/connected-devices/pairing-challenges", "POST", { requestedCapabilities: this.selectedCapabilities, targetUserId: this.selectedTargetUserId || undefined });
       this.changeDetector.detectChanges();
       this.renderQr();
       this.startPairingWatch();
