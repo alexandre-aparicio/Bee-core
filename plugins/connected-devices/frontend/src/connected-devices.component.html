@@ -92,13 +92,7 @@
               <span *ngIf="!device.grantedCapabilities.length" class="bee-text-muted">No permissions granted</span>
             </div>
             <div *ngIf="device.status==='pending' && canManage" class="bee-device-card__approval">
-              <strong>Device owner</strong>
-            <label class="bee-device-owner-select">Select an active user in this tenant
-              <select class="bee-filter" [(ngModel)]="selectedTargetUserId" name="deviceOwner">
-                <option *ngFor="let user of tenantUsers" [value]="user.id">{{user.name || user.email}} · {{user.role}}</option>
-              </select>
-            </label>
-            <strong>Requested permissions</strong>
+              <strong>Requested permissions</strong>
               <label *ngFor="let capability of device.requestedCapabilities">
                 <input type="checkbox" [checked]="grants[device.id].includes(capability)" (change)="toggleGrant(device.id,capability,$any($event.target).checked)">
                 {{permissionLabel(capability)}}
@@ -148,6 +142,12 @@
             <button type="button" class="bee-icon-button" (click)="closeModal()" aria-label="Close dialog">×</button>
           </header>
           <div *ngIf="!pairing" class="bee-modal__body">
+            <label class="bee-device-owner-select">Device owner
+              <span class="bee-text-muted">Choose the active user who will own this device. Your account is selected by default.</span>
+              <select class="bee-filter" [(ngModel)]="selectedTargetUserId" name="deviceOwner" [disabled]="!canManage || !tenantUsers.length" required>
+                <option *ngFor="let user of tenantUsers" [value]="user.id">{{user.name || user.email}} · {{user.role}}</option>
+              </select>
+            </label>
             <strong>Requested permissions</strong>
             <div class="bee-choice-grid">
               <label *ngFor="let permission of capabilities"><input type="checkbox" [checked]="selectedCapabilities.includes(permission.key)" (change)="toggleCapability(permission.key,$any($event.target).checked)">{{permission.label}} <small>{{permission.pluginId}}</small></label>
