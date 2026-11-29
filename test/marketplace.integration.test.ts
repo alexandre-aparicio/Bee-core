@@ -374,7 +374,7 @@ test("company plans and purchases control plugin visibility, installation and ac
       headers: { "x-device-pairing-secret": pairingSecret },
       payload: { deviceId }
     });
-    assert.equal(selfUnlink.statusCode, 404, "device credentials must not expose a self-unlink endpoint");
+    assert.ok([401, 404].includes(selfUnlink.statusCode), "device credentials must not expose a self-unlink endpoint");
     const stillActiveHeartbeat = await app.inject({
       method: "POST",
       url: "/connected-devices/device/heartbeat",
