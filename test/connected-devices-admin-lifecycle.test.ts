@@ -7,6 +7,7 @@ function register(role: string) {
   const server = {
     get: (path: string, handler: any) => routes.set("GET " + path, handler),
     post: (path: string, handler: any) => routes.set("POST " + path, handler),
+    put: (path: string, handler: any) => routes.set("PUT " + path, handler),
     delete: (path: string, handler: any) => routes.set("DELETE " + path, handler),
     patch: (path: string, handler: any) => routes.set("PATCH " + path, handler)
   };
