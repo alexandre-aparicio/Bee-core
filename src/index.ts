@@ -355,6 +355,17 @@ async function bootstrap(): Promise<void> {
       if (!tenant) return null;
       return { tenantId: tenant.tenantId, userId: tenant.userId, client: tenant.client, role: tenant.role };
     },
+    listActiveTenantUsers: async (tenantId: string) => {
+      const memberships = await db.collection("memberships").find({ tenantId, status: "active" }, { projection: { userId: 1, role: 1 } }).toArray();
+      const ids = memberships.map((membership: any) => String(membership.userId));
+      if (!ids.length) return [];
+      const users = await db.collection("users").find({ id: { $in: ids }, enabled: true }, { projection: { id: 1, name: 1, firstName: 1, lastName: 1, email: 1 } }).toArray();
+      const byId = new Map(users.map((user: any) => [String(user.id), user]));
+      return memberships.flatMap((membership: any) => {
+        const user = byId.get(String(membership.userId));
+        return user ? [{ id: String(user.id), name: String(user.name ?? [user.firstName, user.lastName].filter(Boolean).join(" ")).trim(), email: String(user.email ?? ""), role: String(membership.role ?? "member") }] : [];
+      }).sort((a: any, b: any) => a.name.localeCompare(b.name));
+    },
     getTenantUserSummaries: async (tenantId: string, userIds: string[]) => {
       if (!userIds.length) return [];
       const memberships = await db.collection("memberships").find({ tenantId, userId: { $in: userIds }, status: "active" }, { projection: { userId: 1 } }).toArray();
