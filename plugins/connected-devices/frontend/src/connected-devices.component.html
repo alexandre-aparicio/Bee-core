@@ -92,7 +92,13 @@
               <span *ngIf="!device.grantedCapabilities.length" class="bee-text-muted">No permissions granted</span>
             </div>
             <div *ngIf="device.status==='pending' && canManage" class="bee-device-card__approval">
-              <strong>Requested permissions</strong>
+              <strong>Device owner</strong>
+            <label class="bee-device-owner-select">Select an active user in this tenant
+              <select class="bee-filter" [(ngModel)]="selectedTargetUserId" name="deviceOwner">
+                <option *ngFor="let user of tenantUsers" [value]="user.id">{{user.name || user.email}} · {{user.role}}</option>
+              </select>
+            </label>
+            <strong>Requested permissions</strong>
               <label *ngFor="let capability of device.requestedCapabilities">
                 <input type="checkbox" [checked]="grants[device.id].includes(capability)" (change)="toggleGrant(device.id,capability,$any($event.target).checked)">
                 {{permissionLabel(capability)}}
