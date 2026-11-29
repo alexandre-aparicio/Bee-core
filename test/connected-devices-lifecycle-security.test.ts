@@ -49,7 +49,8 @@ async function withFixture(run: (fixture: any) => Promise<void>): Promise<void> 
       Boolean(await memberships.findOne({ tenantId, userId, status: "active" })),
     getTenantConnectorPermissions: async () => [permission],
     getTenantPluginPermissions: async () => [permission],
-    getTenantUserSummaries: async () => []
+    getTenantUserSummaries: async () => [],
+    listActiveTenantUsers: async (tenantId: string) => tenantId === "tenant-a" ? [{ id: "owner-a", name: "Owner A", email: "owner@example.test", role: "owner" }, { id: "member-a", name: "Member A", email: "member@example.test", role: "member" }] : []
   };
   const repository = new ConnectedDevicesRepository(db);
   await repository.initializeIndexes();
@@ -310,4 +311,28 @@ test("tenant administrator can persist Bee Devices template and members cannot c
   assert.equal(readBack.json().templateId, "bee-compact");
   const invalid = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.ownerA, payload: { templateId: "custom-template" } });
   assert.equal(invalid.statusCode, 400);
+}));
+
+
+test("administrator can pair a device for an active tenant member and remains the QR creator", { skip: !uri }, async () => withFixture(async f => {
+  const members = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-users", headers: f.ownerA });
+  assert.equal(members.statusCode, 200);
+  assert.ok(members.json().users.some((user: any) => user.id === "member-a" && user.role === "member"));
+  const denied = await f.app.inject({ method: "POST", url: "/connected-devices/pairing-challenges", headers: f.memberA, payload: { requestedCapabilities: [permission.key] } });
+  assert.equal(denied.statusCode, 403);
+  const challengeResponse = await f.app.inject({
+    method: "POST", url: "/connected-devices/pairing-challenges", headers: f.ownerA,
+    payload: { targetUserId: "member-a", requestedCapabilities: [permission.key] }
+  });
+  assert.equal(challengeResponse.statusCode, 201);
+  const token = new URL(challengeResponse.json().qrPayload).searchParams.get("token");
+  assert.ok(token);
+  const paired = await f.app.inject({
+    method: "POST", url: "/connected-devices/pair",
+    payload: { token, name: "Member phone", deviceType: "mobile", platform: "android", appVersion: "1.0.0" }
+  });
+  assert.equal(paired.statusCode, 201);
+  const device = await f.repository.devices.findOne({ id: paired.json().deviceId });
+  assert.equal(device?.ownerUserId, "member-a");
+  assert.equal(device?.requestedBy, "owner-a");
 }));
