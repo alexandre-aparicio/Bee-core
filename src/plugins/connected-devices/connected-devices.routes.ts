@@ -20,6 +20,20 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   try{await commitTenantAuditOutboxEvent(auditOutbox,event.id);await dispatchTenantAuditOutbox(repository.db,ctx.logger);}
   catch(error){ctx.logger?.error("Connected Devices audit outbox dispatch deferred",{eventId:event.id,error});}
  };
+ ctx.server.get("/connected-devices/tenant-settings",async(request:any,reply:any)=>{
+  const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  const settings=await repository.db.collection("connected_device_tenant_settings").findOne({tenantId:tenant.tenantId});
+  return {templateId:settings?.templateId==="bee-compact"?"bee-compact":"bee-horizon",canManage:isDeviceAdministrator(tenant),templates:[{id:"bee-horizon",name:"Bee Horizon"},{id:"bee-compact",name:"Bee Compact"}]};
+ });
+ ctx.server.put("/connected-devices/tenant-settings",async(request:any,reply:any)=>{
+  const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required to change the device template."});
+  const templateId=String(request.body?.templateId??"");
+  if(!["bee-horizon","bee-compact"].includes(templateId))return reply.code(400).send({error:"Choose a supported device template."});
+  const now=new Date();
+  await repository.db.collection("connected_device_tenant_settings").updateOne({tenantId:tenant.tenantId},{$set:{tenantId:tenant.tenantId,templateId,updatedAt:now,updatedBy:tenant.userId},$setOnInsert:{createdAt:now}},{upsert:true});
+  return {success:true,templateId};
+ });
  ctx.server.get("/connected-devices/permissions",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
   return {permissions:await availablePermissions(tenant.tenantId)};
@@ -216,9 +230,9 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
  });
  ctx.server.get("/connected-devices/device/me",async(request:any,reply:any)=>{
   const device=await authenticateDevice(request,reply);if(!device)return;
-  const permissions=await availablePermissions(device.tenantId);
+  const [permissions,tenantSettings]=await Promise.all([availablePermissions(device.tenantId),repository.db.collection("connected_device_tenant_settings").findOne({tenantId:device.tenantId})]);
   const availableKeys=new Set<string>(permissions.map((permission:any)=>String(permission.key)));
   const granted=device.grantedCapabilities.filter((key:string)=>availableKeys.has(key));
-  return {device:{...publicDevice(device,availableKeys),grantedCapabilities:granted,grantedPermissions:granted},availablePermissions:permissions};
+  return {device:{...publicDevice(device,availableKeys),grantedCapabilities:granted,grantedPermissions:granted,appearance:{templateId:tenantSettings?.templateId==="bee-compact"?"bee-compact":"bee-horizon"}},availablePermissions:permissions};
  });
 }
