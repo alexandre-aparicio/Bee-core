@@ -10,7 +10,7 @@ export type ConnectedDeviceRecord = Document & {
   approvedAt:Date|null; approvedBy:string|null; revokedAt:Date|null; revokedBy:string|null; lastSeenAt:Date|null;
 };
 export type PairingChallengeRecord = Document & {
-  id:string; tenantId:string; userId:string; tokenHash:string; requestedCapabilities:string[];
+  id:string; tenantId:string; userId:string; createdBy:string; tokenHash:string; requestedCapabilities:string[];
   status:"issued"|"claimed"|"cancelled"; expiresAt:Date; createdAt:Date; claimedAt:Date|null; deviceId:string|null;
 };
 export class ConnectedDevicesRepository {

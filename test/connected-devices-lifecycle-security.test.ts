@@ -49,7 +49,8 @@ async function withFixture(run: (fixture: any) => Promise<void>): Promise<void> 
       Boolean(await memberships.findOne({ tenantId, userId, status: "active" })),
     getTenantConnectorPermissions: async () => [permission],
     getTenantPluginPermissions: async () => [permission],
-    getTenantUserSummaries: async () => []
+    getTenantUserSummaries: async () => [],
+    listActiveTenantUsers: async (tenantId: string) => tenantId === "tenant-a" ? [{ id: "owner-a", name: "Owner A", email: "owner@example.test", role: "owner" }, { id: "member-a", name: "Member A", email: "member@example.test", role: "member" }] : []
   };
   const repository = new ConnectedDevicesRepository(db);
   await repository.initializeIndexes();
@@ -295,4 +296,47 @@ test("a tenant administrator cannot revoke another tenant's device", { skip: !ur
   assert.equal(foreign.statusCode, missing.statusCode);
   assert.deepEqual(foreign.json(), missing.json());
   assert.equal(await f.repository.devices.countDocuments({ id: "foreign-admin-target", status: "active" }), 1);
+}));
+
+test("tenant administrator can persist Bee Devices template and members cannot change it", { skip: !uri }, async () => withFixture(async f => {
+  const initial = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-settings", headers: f.ownerA });
+  assert.equal(initial.statusCode, 200);
+  assert.equal(initial.json().templateId, "bee-horizon");
+  const denied = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.memberA, payload: { templateId: "bee-compact" } });
+  assert.equal(denied.statusCode, 403);
+  const saved = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.ownerA, payload: { templateId: "bee-compact" } });
+  assert.equal(saved.statusCode, 200);
+  assert.equal(saved.json().templateId, "bee-compact");
+  const readBack = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-settings", headers: f.ownerA });
+  assert.equal(readBack.json().templateId, "bee-compact");
+  await f.insertDevice({ id: "template-profile-device" });
+  const profile = await f.app.inject({ method: "GET", url: "/connected-devices/device/me", headers: { authorization: "Bearer template-profile-device-" + credential } });
+  assert.equal(profile.statusCode, 200);
+  assert.equal(profile.json().device.appearance.templateId, "bee-compact");
+  const invalid = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.ownerA, payload: { templateId: "custom-template" } });
+  assert.equal(invalid.statusCode, 400);
+}));
+
+
+test("administrator can pair a device for an active tenant member and remains the QR creator", { skip: !uri }, async () => withFixture(async f => {
+  const members = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-users", headers: f.ownerA });
+  assert.equal(members.statusCode, 200);
+  assert.ok(members.json().users.some((user: any) => user.id === "member-a" && user.role === "member"));
+  const denied = await f.app.inject({ method: "POST", url: "/connected-devices/pairing-challenges", headers: f.memberA, payload: { requestedCapabilities: [permission.key] } });
+  assert.equal(denied.statusCode, 403);
+  const challengeResponse = await f.app.inject({
+    method: "POST", url: "/connected-devices/pairing-challenges", headers: f.ownerA,
+    payload: { targetUserId: "member-a", requestedCapabilities: [permission.key] }
+  });
+  assert.equal(challengeResponse.statusCode, 201);
+  const token = new URL(challengeResponse.json().qrPayload).searchParams.get("token");
+  assert.ok(token);
+  const paired = await f.app.inject({
+    method: "POST", url: "/connected-devices/pair",
+    payload: { token, name: "Member phone", deviceType: "mobile", platform: "android", appVersion: "1.0.0" }
+  });
+  assert.equal(paired.statusCode, 201);
+  const device = await f.repository.devices.findOne({ id: paired.json().deviceId });
+  assert.equal(device?.ownerUserId, "member-a");
+  assert.equal(device?.requestedBy, "owner-a");
 }));

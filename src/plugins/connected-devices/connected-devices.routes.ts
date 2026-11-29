@@ -20,20 +20,43 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   try{await commitTenantAuditOutboxEvent(auditOutbox,event.id);await dispatchTenantAuditOutbox(repository.db,ctx.logger);}
   catch(error){ctx.logger?.error("Connected Devices audit outbox dispatch deferred",{eventId:event.id,error});}
  };
+ ctx.server.get("/connected-devices/tenant-settings",async(request:any,reply:any)=>{
+  const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  const settings=await repository.db.collection("connected_device_tenant_settings").findOne({tenantId:tenant.tenantId});
+  return {templateId:settings?.templateId==="bee-compact"?"bee-compact":"bee-horizon",canManage:isDeviceAdministrator(tenant),templates:[{id:"bee-horizon",name:"Bee Horizon"},{id:"bee-compact",name:"Bee Compact"}]};
+ });
+ ctx.server.put("/connected-devices/tenant-settings",async(request:any,reply:any)=>{
+  const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required to change the device template."});
+  const templateId=String(request.body?.templateId??"");
+  if(!["bee-horizon","bee-compact"].includes(templateId))return reply.code(400).send({error:"Choose a supported device template."});
+  const now=new Date();
+  await repository.db.collection("connected_device_tenant_settings").updateOne({tenantId:tenant.tenantId},{$set:{tenantId:tenant.tenantId,templateId,updatedAt:now,updatedBy:tenant.userId},$setOnInsert:{createdAt:now}},{upsert:true});
+  return {success:true,templateId};
+ });
+ ctx.server.get("/connected-devices/tenant-users",async(request:any,reply:any)=>{
+  const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required."});
+  const users=await access.listActiveTenantUsers(tenant.tenantId);
+  return {users,currentUserId:tenant.userId};
+ });
  ctx.server.get("/connected-devices/permissions",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
   return {permissions:await availablePermissions(tenant.tenantId)};
  });
  ctx.server.post("/connected-devices/pairing-challenges",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required to create pairing QR codes."});
   const permissions=await availablePermissions(tenant.tenantId);
   let requestedCapabilities:string[];try{requestedCapabilities=normalizeRequestedCapabilities(request.body?.requestedCapabilities??[],permissions);}catch(error){return reply.code(400).send({error:error instanceof Error?error.message:"Invalid permissions"});}
   if(!permissions.length)return reply.code(409).send({error:"No installed connector has declared device permissions for this company."});
+  const targetUserId=clean(request.body?.targetUserId??tenant.userId,128);
+  if(!await access.isTenantUserActive(tenant.tenantId,targetUserId))return reply.code(400).send({error:"The selected device owner is not an active member of this company."});
   const now=new Date();
-  const outstanding=await repository.challenges.countDocuments({tenantId:tenant.tenantId,userId:tenant.userId,status:"issued",expiresAt:{$gt:now}});
+  const outstanding=await repository.challenges.countDocuments({tenantId:tenant.tenantId,userId:targetUserId,status:"issued",expiresAt:{$gt:now}});
   if(outstanding>=5)return reply.code(429).send({error:"You already have five active pairing codes. Cancel one or wait for them to expire."});
   const qrToken=createPairingSecrets().qrToken;
-  const challenge={id:randomUUID(),tenantId:tenant.tenantId,userId:tenant.userId,tokenHash:hashDeviceSecret(qrToken),requestedCapabilities,status:"issued" as const,expiresAt:new Date(now.getTime()+5*60_000),createdAt:now,claimedAt:null,deviceId:null};
+  const challenge={id:randomUUID(),tenantId:tenant.tenantId,userId:targetUserId,createdBy:tenant.userId,tokenHash:hashDeviceSecret(qrToken),requestedCapabilities,status:"issued" as const,expiresAt:new Date(now.getTime()+5*60_000),createdAt:now,claimedAt:null,deviceId:null};
   await repository.challenges.insertOne(challenge);
   return reply.code(201).send({challengeId:challenge.id,qrPayload:"bee-device://pair?token="+qrToken,expiresAt:challenge.expiresAt,requestedCapabilities});
  });
@@ -72,7 +95,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
    if(challenge.requestedCapabilities.some((permission:string)=>!permissions.some((item:any)=>item.key===permission)))return reply.code(409).send({error:"A requested connector permission is no longer available. Generate a new pairing QR code."});
    const credential=createDeviceCredential(),{deviceCredential}=credential,now=new Date(),deviceId=randomUUID();
    const device:ConnectedDeviceRecord={
-    id:deviceId,tenantId:challenge.tenantId,ownerUserId:challenge.userId,requestedBy:challenge.userId,
+    id:deviceId,tenantId:challenge.tenantId,ownerUserId:challenge.userId,requestedBy:challenge.createdBy??challenge.userId,
     pairingChallengeId:challenge.id,name,deviceType,platform,appVersion:clean(request.body?.appVersion,40)||null,
     requestedCapabilities:normalizeRequestedCapabilities(challenge.requestedCapabilities,permissions),grantedCapabilities:[],
     credentialId:credential.credentialId,credentialHash:credential.credentialHash,status:"pending",pairingExpiresAt:new Date(now.getTime()+15*60_000),
@@ -163,8 +186,8 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
 
  ctx.server.post("/connected-devices/:deviceId/unlink",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
+  if(!isDeviceAdministrator(tenant))return reply.code(403).send({error:"Organization administrator permission required to unlink devices."});
   const id=clean(request.params.deviceId,64),filter:any={tenantId:tenant.tenantId,id,status:{$nin:["revoked","unlinked"]}};
-  if(!isDeviceAdministrator(tenant))filter.ownerUserId=tenant.userId;
   const now=new Date(),invalidatedCredential=createInvalidatedDeviceCredential(),device=await repository.devices.findOne(filter);
   if(!device)return reply.code(404).send({error:"Device not found or already unlinked."});
   const audit=await prepareDeviceAudit(tenant,id,"device.unlinked",device.status,"unlinked");
@@ -202,22 +225,6 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const result=await repository.devices.updateOne(filter,{$set:{name,updatedAt:new Date()}});
   if(!result.matchedCount)return reply.code(404).send({error:"Device not found."});return {success:true};
  });
- ctx.server.post("/connected-devices/device/unlink",async(request:any,reply:any)=>{
-  const secret=clean(request.headers["x-device-pairing-secret"],256),id=clean(request.body?.deviceId,64);
-  if(secret.length<40||!id)return reply.code(401).send({error:"Device pairing credential and device ID required."});
-  const device=await findDeviceByCredential(secret,["pending","active"],id);
-  if(!device)return reply.code(404).send({error:"Device not found or already unlinked."});
-  const now=new Date(),invalidatedCredential=createInvalidatedDeviceCredential(),audit=await prepareDeviceAudit({tenantId:device.tenantId,userId:"device:"+device.id},device.id,"device.unlinked",device.status,"unlinked","device:"+device.id);
-  if(!audit)return reply.code(503).send({error:"Audit storage is unavailable; the device was not unlinked. Retry shortly."});
-  const result=await repository.devices.updateOne(
-   {tenantId:device.tenantId,id:device.id,...(device.credentialId?{credentialId:device.credentialId}:{credentialHash:device.credentialHash}),status:{$in:["pending","active"]}},
-   {$set:{status:"unlinked",...invalidatedCredential,grantedCapabilities:[],unlinkedAt:now,unlinkedBy:"device",updatedAt:now},$addToSet:{pendingAuditEventIds:audit.id}}
-  );
-  if(!result.matchedCount){await cancelDeviceAudit(audit.id);return reply.code(409).send({error:"The device state changed. Refresh and try again."});}
-  await finishDeviceAudit(audit);
-  await repository.challenges.updateMany({tenantId:device.tenantId,deviceId:device.id,status:"claimed"},{$set:{status:"cancelled"}});
-  return {success:true};
- });
  ctx.server.post("/connected-devices/device/heartbeat",async(request:any,reply:any)=>{
   const device=await authenticateDevice(request,reply);if(!device)return;
   const now=new Date();await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active"},{$set:{lastSeenAt:now,updatedAt:now}});
@@ -232,9 +239,9 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
  });
  ctx.server.get("/connected-devices/device/me",async(request:any,reply:any)=>{
   const device=await authenticateDevice(request,reply);if(!device)return;
-  const permissions=await availablePermissions(device.tenantId);
+  const [permissions,tenantSettings]=await Promise.all([availablePermissions(device.tenantId),repository.db.collection("connected_device_tenant_settings").findOne({tenantId:device.tenantId})]);
   const availableKeys=new Set<string>(permissions.map((permission:any)=>String(permission.key)));
   const granted=device.grantedCapabilities.filter((key:string)=>availableKeys.has(key));
-  return {device:{...publicDevice(device,availableKeys),grantedCapabilities:granted,grantedPermissions:granted},availablePermissions:permissions};
+  return {device:{...publicDevice(device,availableKeys),grantedCapabilities:granted,grantedPermissions:granted,appearance:{templateId:tenantSettings?.templateId==="bee-compact"?"bee-compact":"bee-horizon"}},availablePermissions:permissions};
  });
 }

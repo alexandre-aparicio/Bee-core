@@ -2,6 +2,21 @@
       <div *ngIf="error" class="bee-status--danger" role="alert">{{error}}</div>
       <div *ngIf="message" class="bee-status--success" role="status">{{message}}</div>
 
+      <section class="bee-directory bee-device-template-settings" *ngIf="canManage">
+        <header class="bee-section-heading"><div><h3>Default device template</h3><p>Choose the appearance used by devices in this tenant.</p></div></header>
+        <div class="bee-toolbar">
+          <label class="bee-search"><span>Template</span>
+            <select class="bee-filter" [(ngModel)]="templateId" name="deviceTemplate">
+              <option value="bee-horizon">Bee Horizon</option>
+              <option value="bee-compact">Bee Compact</option>
+            </select>
+          </label>
+          <button type="button" class="bee-button bee-button--primary" (click)="saveTemplate()" [disabled]="templateSaving">{{templateSaving ? 'Saving…' : 'Save template'}}</button>
+        </div>
+        <p class="bee-text-muted">The selected template is applied when a device refreshes its profile. Existing pairings remain valid.</p>
+        <p *ngIf="templateMessage" class="bee-status--success" role="status">{{templateMessage}}</p>
+      </section>
+
       <header class="bee-page-header">
         <div>
           <span class="bee-eyebrow">WORKSPACE / PLATFORM</span>
@@ -127,6 +142,12 @@
             <button type="button" class="bee-icon-button" (click)="closeModal()" aria-label="Close dialog">×</button>
           </header>
           <div *ngIf="!pairing" class="bee-modal__body">
+            <label class="bee-device-owner-select">Device owner
+              <span class="bee-text-muted">Choose the active user who will own this device. Your account is selected by default.</span>
+              <select class="bee-filter" [(ngModel)]="selectedTargetUserId" name="deviceOwner" [disabled]="!canManage || !tenantUsers.length" required>
+                <option *ngFor="let user of tenantUsers" [value]="user.id">{{user.name || user.email}} · {{user.role}}</option>
+              </select>
+            </label>
             <strong>Requested permissions</strong>
             <div class="bee-choice-grid">
               <label *ngFor="let permission of capabilities"><input type="checkbox" [checked]="selectedCapabilities.includes(permission.key)" (change)="toggleCapability(permission.key,$any($event.target).checked)">{{permission.label}} <small>{{permission.pluginId}}</small></label>
