@@ -309,6 +309,10 @@ test("tenant administrator can persist Bee Devices template and members cannot c
   assert.equal(saved.json().templateId, "bee-compact");
   const readBack = await f.app.inject({ method: "GET", url: "/connected-devices/tenant-settings", headers: f.ownerA });
   assert.equal(readBack.json().templateId, "bee-compact");
+  await f.insertDevice({ id: "template-profile-device" });
+  const profile = await f.app.inject({ method: "GET", url: "/connected-devices/device/me", headers: { authorization: "Bearer template-profile-device-" + credential } });
+  assert.equal(profile.statusCode, 200);
+  assert.equal(profile.json().device.appearance.templateId, "bee-compact");
   const invalid = await f.app.inject({ method: "PUT", url: "/connected-devices/tenant-settings", headers: f.ownerA, payload: { templateId: "custom-template" } });
   assert.equal(invalid.statusCode, 400);
 }));
