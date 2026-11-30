@@ -131,11 +131,21 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
    return reply.code(403).send({error:"Connected Devices or the device owner membership is no longer active."});
   }
   if(device.status==="revoked"||device.status==="suspended"||device.status==="unlinked")return reply.code(403).send({error:"Device access is not active."});
-  const permissions=await availablePermissions(device.tenantId);
+  const [permissions,owners]=await Promise.all([
+   availablePermissions(device.tenantId),
+   access.getTenantUserSummaries(device.tenantId,[device.ownerUserId])
+  ]);
   const availableKeys=new Set<string>(permissions.map((permission:any)=>String(permission.key)));
   const granted=device.grantedCapabilities.filter((key:string)=>availableKeys.has(key));
   const requested=device.requestedCapabilities.filter((key:string)=>availableKeys.has(key));
-  return {status:device.status,deviceId:device.id,requestedPermissions:requested,grantedCapabilities:device.status==="active"?granted:[],grantedPermissions:device.status==="active"?granted:[],availablePermissions:permissions};
+  const owner=owners.find((item:any)=>item.id===device.ownerUserId);
+  return {
+   status:device.status,deviceId:device.id,requestedPermissions:requested,
+   grantedCapabilities:device.status==="active"?granted:[],
+   grantedPermissions:device.status==="active"?granted:[],
+   availablePermissions:permissions,
+   owner:owner?{name:String(owner.name??""),email:String(owner.email??"")}:{name:"",email:""}
+  };
  });
  ctx.server.get("/connected-devices",async(request:any,reply:any)=>{
   const tenant=await dashboardTenant(request,reply);if(!tenant)return;
