@@ -2,12 +2,12 @@ import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { Collection } from "mongodb";
 import { cancelTenantAuditOutboxEvent, commitTenantAuditOutboxEvent, dispatchTenantAuditOutbox, prepareTenantAuditOutboxEvent, type TenantAuditOutboxRecord, type AuditAction } from "../../core/audit-log.js";
 
-import { createDeviceCredential, createDeviceSessionTokens, createInvalidatedDeviceCredential, createPairingSecrets, hashDeviceSecret, isConnectedDeviceOwnerActive, isDeviceAdministrator, normalizeRequestedCapabilities, publicDevice } from "./connected-devices.service.js";
+import { createDeviceCredential, createDeviceSessionTokens, createInvalidatedDeviceCredential, createPairingSecrets, decryptDeviceSessionPayload, encryptDeviceSessionPayload, hashDeviceSecret, isConnectedDeviceOwnerActive, isDeviceAdministrator, normalizeRequestedCapabilities, publicDevice } from "./connected-devices.service.js";
 import type { ConnectedDeviceRecord } from "./connected-devices.repository.js";
 const clean=(value:unknown,max=80):string=>String(value??"").replace(/[<>\u0000-\u001f]/g,"").trim().slice(0,max);
 
 export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
- const {repository,dashboardTenant,authenticateDevice,access,availablePermissions,findDeviceByCredential}=deps;
+ const {repository,dashboardTenant,authenticateDevice,access,availablePermissions,findDeviceByCredential,secret}=deps;
  const auditOutbox=repository.db?.collection ? repository.db.collection("tenant_audit_outbox") as Collection<TenantAuditOutboxRecord> : null;
  const prepareDeviceAudit=async(tenant:any,deviceId:string,action:AuditAction,fromStatus:string,toStatus:string,actorId=tenant.userId)=>{
   if(!auditOutbox)return null;
@@ -240,27 +240,50 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const now=new Date();await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active"},{$set:{lastSeenAt:now,updatedAt:now}});
   return {success:true,serverTime:now.toISOString()};
  });
- // Exchange the pairing credential for short-lived access and rotating refresh tokens.
+ // Exchange the pairing credential for short-lived tokens. A bounded encrypted response
+ // allows the same device to recover if the first HTTP response is lost.
  ctx.server.post("/connected-devices/device/session/exchange",async(request:any,reply:any)=>{
+  const authorization=String(request.headers.authorization??"");
+  const supplied=authorization.startsWith("Bearer ")?authorization.slice(7).trim():"";
+  const requestId=String(request.body?.requestId??"");
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))return reply.code(400).send({error:"A valid exchange requestId is required."});
+  const suppliedHash=hashDeviceSecret(supplied),now=new Date();
+  const recovered=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:now},status:"active"});
+  if(recovered?.exchangeResponseEncrypted){
+   try{return decryptDeviceSessionPayload(recovered.exchangeResponseEncrypted,secret);}
+   catch(error){ctx.logger?.error("Connected Devices exchange response recovery failed",{deviceId:recovered.id,error});return reply.code(500).send({error:"Unable to recover the device session. Contact an administrator."});}
+  }
   const device=await authenticateDevice(request,reply);if(!device)return;
   if(device.accessTokenId)return reply.code(409).send({error:"Device session is already established."});
-  const now=new Date(),tokens=createDeviceSessionTokens(now),invalidated=createInvalidatedDeviceCredential();
+  const tokens=createDeviceSessionTokens(now),invalidated=createInvalidatedDeviceCredential();
+  const response={accessToken:tokens.accessToken,accessTokenExpiresAt:tokens.accessTokenExpiresAt.toISOString(),refreshToken:tokens.refreshToken,refreshTokenExpiresAt:tokens.refreshTokenExpiresAt.toISOString()};
+  const encrypted=encryptDeviceSessionPayload(response,secret);
   const filter:any={tenantId:device.tenantId,id:device.id,status:"active",credentialHash:device.credentialHash};
   if(device.credentialId)filter.credentialId=device.credentialId;else filter.credentialId={$exists:false};
-  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],updatedAt:now}});
-  if(!result.matchedCount)return reply.code(409).send({error:"Device credential changed. Restore the session and retry."});
-  return {accessToken:tokens.accessToken,accessTokenExpiresAt:tokens.accessTokenExpiresAt.toISOString(),refreshToken:tokens.refreshToken,refreshTokenExpiresAt:tokens.refreshTokenExpiresAt.toISOString()};
+  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],exchangeCredentialHash:device.credentialHash,exchangeRequestId:requestId,exchangeResponseEncrypted:encrypted,exchangeResponseExpiresAt:new Date(now.getTime()+5*60_000),updatedAt:now}});
+  if(!result.matchedCount){
+   const retry=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:new Date()},status:"active"});
+   if(retry?.exchangeResponseEncrypted)return decryptDeviceSessionPayload(retry.exchangeResponseEncrypted,secret);
+   return reply.code(409).send({error:"Device credential changed. Restore the session and retry."});
+  }
+  return response;
  });
- // Each refresh token is single-use. Reuse of any retained rotated token revokes the session.
+ // A refresh request carries a stable requestId. Retries with the same old token and
+ // requestId receive the same encrypted result; a different requestId is a replay.
  ctx.server.post("/connected-devices/device/session/refresh",async(request:any,reply:any)=>{
   const token=String(request.body?.refreshToken??"").trim(),separator=token.indexOf(".");
+  const requestId=String(request.body?.requestId??"");
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))return reply.code(400).send({error:"A valid refresh requestId is required."});
   if(separator<=0||token.length>256)return reply.code(401).send({error:"Invalid refresh token."});
-  const tokenId=token.slice(0,separator),secret=token.slice(separator+1);
-  if(!/^[A-Za-z0-9_-]{22}$/.test(tokenId)||secret.length!==64)return reply.code(401).send({error:"Invalid refresh token."});
-  const now=new Date(),device=await repository.devices.findOne({refreshTokenId:tokenId,status:"active",refreshTokenExpiresAt:{$gt:now}});
-  const suppliedHash=hashDeviceSecret(secret);
+  const tokenId=token.slice(0,separator),tokenSecret=token.slice(separator+1);
+  if(!/^[A-Za-z0-9_-]{22}$/.test(tokenId)||tokenSecret.length!==64)return reply.code(401).send({error:"Invalid refresh token."});
+  const now=new Date(),suppliedHash=hashDeviceSecret(tokenSecret);
+  const recover=async()=>repository.devices.findOne({lastRefreshTokenId:tokenId,lastRefreshTokenHash:suppliedHash,lastRefreshRequestId:requestId,lastRefreshResponseExpiresAt:{$gt:new Date()},status:"active"});
+  let device=await repository.devices.findOne({refreshTokenId:tokenId,status:"active",refreshTokenExpiresAt:{$gt:now}});
   const matches=(expected:string|undefined)=>{if(!expected||!/^[a-f0-9]{64}$/i.test(expected))return false;const a=Buffer.from(expected,"hex"),b=Buffer.from(suppliedHash,"hex");return a.length===b.length&&timingSafeEqual(a,b);};
   if(!device||!matches(device.refreshTokenHash)){
+   const recovered=await recover();
+   if(recovered?.lastRefreshResponseEncrypted)return decryptDeviceSessionPayload(recovered.lastRefreshResponseEncrypted,secret);
    const replay=await repository.devices.findOne({usedRefreshTokens:{$elemMatch:{id:tokenId,hash:suppliedHash}},status:"active"});
    if(replay){
     const invalidated=createInvalidatedDeviceCredential();
@@ -276,9 +299,15 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   }
   if(!await access.isPluginAvailable(device.tenantId,"connected-devices"))return reply.code(403).send({error:"Connected Devices is no longer available for this company."});
   const next=createDeviceSessionTokens(now);
-  const updated=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",refreshTokenId:tokenId,refreshTokenHash:device.refreshTokenHash,refreshTokenExpiresAt:{$gt:now}},{$set:{accessTokenId:next.accessTokenId,accessTokenHash:next.accessTokenHash,accessTokenExpiresAt:next.accessTokenExpiresAt,refreshTokenId:next.refreshTokenId,refreshTokenHash:next.refreshTokenHash,refreshTokenExpiresAt:next.refreshTokenExpiresAt,updatedAt:now},$push:{usedRefreshTokens:{$each:[{id:tokenId,hash:device.refreshTokenHash}],$slice:-3000}}});
-  if(!updated.matchedCount)return reply.code(409).send({error:"Refresh token was already used. Retry with the latest session."});
-  return {accessToken:next.accessToken,accessTokenExpiresAt:next.accessTokenExpiresAt.toISOString(),refreshToken:next.refreshToken,refreshTokenExpiresAt:next.refreshTokenExpiresAt.toISOString()};
+  const response={accessToken:next.accessToken,accessTokenExpiresAt:next.accessTokenExpiresAt.toISOString(),refreshToken:next.refreshToken,refreshTokenExpiresAt:next.refreshTokenExpiresAt.toISOString()};
+  const encrypted=encryptDeviceSessionPayload(response,secret);
+  const updated=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",refreshTokenId:tokenId,refreshTokenHash:device.refreshTokenHash,refreshTokenExpiresAt:{$gt:now}},{$set:{accessTokenId:next.accessTokenId,accessTokenHash:next.accessTokenHash,accessTokenExpiresAt:next.accessTokenExpiresAt,refreshTokenId:next.refreshTokenId,refreshTokenHash:next.refreshTokenHash,refreshTokenExpiresAt:next.refreshTokenExpiresAt,lastRefreshTokenId:tokenId,lastRefreshTokenHash:device.refreshTokenHash,lastRefreshRequestId:requestId,lastRefreshResponseEncrypted:encrypted,lastRefreshResponseExpiresAt:new Date(now.getTime()+5*60_000),updatedAt:now},$push:{usedRefreshTokens:{$each:[{id:tokenId,hash:device.refreshTokenHash}],$slice:-3000}}});
+  if(!updated.matchedCount){
+   const recovered=await recover();
+   if(recovered?.lastRefreshResponseEncrypted)return decryptDeviceSessionPayload(recovered.lastRefreshResponseEncrypted,secret);
+   return reply.code(409).send({error:"Refresh token changed concurrently. Retry with the same requestId."});
+  }
+  return response;
  });
  ctx.server.post("/connected-devices/device/rotate-credential",async(request:any,reply:any)=>{
   const device=await authenticateDevice(request,reply);if(!device)return;
