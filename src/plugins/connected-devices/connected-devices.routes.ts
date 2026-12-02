@@ -260,7 +260,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const encrypted=encryptDeviceSessionPayload(response,secret);
   const filter:any={tenantId:device.tenantId,id:device.id,status:"active",credentialHash:device.credentialHash};
   if(device.credentialId)filter.credentialId=device.credentialId;else filter.credentialId={$exists:false};
-  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],exchangeCredentialHash:device.credentialHash,exchangeRequestId:requestId,exchangeResponseEncrypted:encrypted,exchangeResponseExpiresAt:new Date(now.getTime()+5*60_000),updatedAt:now}});
+  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],exchangeCredentialHash:device.credentialHash,exchangeRequestId:requestId,exchangeResponseEncrypted:encrypted,exchangeResponseExpiresAt:tokens.refreshTokenExpiresAt,updatedAt:now}});
   if(!result.matchedCount){
    const retry=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:new Date()},status:"active"});
    if(retry?.exchangeResponseEncrypted)return decryptDeviceSessionPayload(retry.exchangeResponseEncrypted,secret);
@@ -301,7 +301,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const next=createDeviceSessionTokens(now);
   const response={accessToken:next.accessToken,accessTokenExpiresAt:next.accessTokenExpiresAt.toISOString(),refreshToken:next.refreshToken,refreshTokenExpiresAt:next.refreshTokenExpiresAt.toISOString()};
   const encrypted=encryptDeviceSessionPayload(response,secret);
-  const updated=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",refreshTokenId:tokenId,refreshTokenHash:device.refreshTokenHash,refreshTokenExpiresAt:{$gt:now}},{$set:{accessTokenId:next.accessTokenId,accessTokenHash:next.accessTokenHash,accessTokenExpiresAt:next.accessTokenExpiresAt,refreshTokenId:next.refreshTokenId,refreshTokenHash:next.refreshTokenHash,refreshTokenExpiresAt:next.refreshTokenExpiresAt,lastRefreshTokenId:tokenId,lastRefreshTokenHash:device.refreshTokenHash,lastRefreshRequestId:requestId,lastRefreshResponseEncrypted:encrypted,lastRefreshResponseExpiresAt:new Date(now.getTime()+5*60_000),updatedAt:now},$push:{usedRefreshTokens:{$each:[{id:tokenId,hash:device.refreshTokenHash}],$slice:-3000}}});
+  const updated=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",refreshTokenId:tokenId,refreshTokenHash:device.refreshTokenHash,refreshTokenExpiresAt:{$gt:now}},{$set:{accessTokenId:next.accessTokenId,accessTokenHash:next.accessTokenHash,accessTokenExpiresAt:next.accessTokenExpiresAt,refreshTokenId:next.refreshTokenId,refreshTokenHash:next.refreshTokenHash,refreshTokenExpiresAt:next.refreshTokenExpiresAt,lastRefreshTokenId:tokenId,lastRefreshTokenHash:device.refreshTokenHash,lastRefreshRequestId:requestId,lastRefreshResponseEncrypted:encrypted,lastRefreshResponseExpiresAt:next.refreshTokenExpiresAt,updatedAt:now},$push:{usedRefreshTokens:{$each:[{id:tokenId,hash:device.refreshTokenHash}],$slice:-3000}}});
   if(!updated.matchedCount){
    const recovered=await recover();
    if(recovered?.lastRefreshResponseEncrypted)return decryptDeviceSessionPayload(recovered.lastRefreshResponseEncrypted,secret);
