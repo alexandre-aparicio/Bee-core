@@ -185,6 +185,45 @@ test("credential rotation changes both lookup ID and secret hash while invalidat
   assert.equal((await findConnectedDeviceByCredential(f.repository, next, ["active"]))?.id, "rotate-lookup-device");
 }));
 
+test("device session exchange issues short access tokens and rotates refresh tokens with replay revocation", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "token-session-device", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "token-session-device" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json();
+  assert.ok(first.accessToken);
+  assert.ok(first.refreshToken);
+  assert.ok(Date.parse(first.accessTokenExpiresAt) > Date.now());
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 200);
+  assert.equal((await f.heartbeat(legacy.deviceCredential)).statusCode, 401);
+
+  const refreshed = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken }
+  });
+  assert.equal(refreshed.statusCode, 200);
+  const second = refreshed.json();
+  assert.notEqual(second.accessToken, first.accessToken);
+  assert.notEqual(second.refreshToken, first.refreshToken);
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
+  assert.equal((await f.heartbeat(second.accessToken)).statusCode, 200);
+
+  const replay = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken }
+  });
+  assert.equal(replay.statusCode, 401);
+  assert.match(replay.json().error, /reuse detected/i);
+  assert.equal((await f.heartbeat(second.accessToken)).statusCode, 401);
+  const record = await f.repository.devices.findOne({ id: "token-session-device" });
+  assert.equal(record?.status, "revoked");
+  assert.equal(record?.revokedBy, "system:refresh-token-reuse");
+}));
+
 test("membership revocation lazily terminally revokes the member's device", { skip: !uri }, async () => withFixture(async f => {
   await f.insertDevice({ id: "membership-device", ownerUserId: "member-a" });
   await f.db.collection("memberships").updateOne({ tenantId: "tenant-a", userId: "member-a" }, { $set: { status: "suspended" } });
