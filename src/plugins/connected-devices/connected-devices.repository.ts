@@ -5,7 +5,7 @@ export type ConnectedDeviceStatus = "pending" | "active" | "suspended" | "revoke
 export type ConnectedDeviceRecord = Document & {
   id:string; tenantId:string; ownerUserId:string; requestedBy:string; pairingChallengeId?:string; name:string;
   deviceType:string; platform:string; appVersion:string|null;
-  requestedCapabilities:string[]; grantedCapabilities:string[]; credentialHash:string; credentialId?:string;
+  requestedCapabilities:string[]; grantedCapabilities:string[]; credentialHash:string; credentialId?:string; accessTokenId?:string; accessTokenHash?:string; accessTokenExpiresAt?:Date; refreshTokenId?:string; refreshTokenHash?:string; refreshTokenExpiresAt?:Date; previousRefreshTokenId?:string; previousRefreshTokenHash?:string;
   status:ConnectedDeviceStatus; pairingExpiresAt:Date; createdAt:Date; updatedAt:Date; pendingAuditEventIds?:string[];
   approvedAt:Date|null; approvedBy:string|null; revokedAt:Date|null; revokedBy:string|null; lastSeenAt:Date|null;
 };
