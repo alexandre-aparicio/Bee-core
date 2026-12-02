@@ -185,6 +185,163 @@ test("credential rotation changes both lookup ID and secret hash while invalidat
   assert.equal((await findConnectedDeviceByCredential(f.repository, next, ["active"]))?.id, "rotate-lookup-device");
 }));
 
+test("device session exchange issues short access tokens and rotates refresh tokens with replay revocation", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "token-session-device", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "token-session-device" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchangeRequestId = randomUUID();
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential },
+    payload: { requestId: exchangeRequestId }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json();
+  const recoveredExchange = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential },
+    payload: { requestId: exchangeRequestId }
+  });
+  assert.equal(recoveredExchange.statusCode, 200);
+  assert.deepEqual(recoveredExchange.json(), first, "lost exchange response must be recoverable with the same requestId");
+  const exchangeReplay = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential },
+    payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchangeReplay.statusCode, 401, "a different exchange request must not recover or recreate the session");
+  const exchangeRecord = await f.repository.devices.findOne({ id: "token-session-device" });
+  assert.ok(exchangeRecord?.exchangeResponseEncrypted);
+  assert.equal(exchangeRecord?.exchangeResponseEncrypted?.includes(first.refreshToken), false, "raw refresh token must not be stored in MongoDB");
+  assert.ok(first.accessToken);
+  assert.ok(first.refreshToken);
+  assert.ok(Date.parse(first.accessTokenExpiresAt) > Date.now());
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 200);
+  assert.equal((await f.heartbeat(legacy.deviceCredential)).statusCode, 401);
+
+  const refreshRequestId = randomUUID();
+  const refreshed = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: refreshRequestId }
+  });
+  assert.equal(refreshed.statusCode, 200);
+  const second = refreshed.json();
+  assert.notEqual(second.accessToken, first.accessToken);
+  assert.notEqual(second.refreshToken, first.refreshToken);
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
+  assert.equal((await f.heartbeat(second.accessToken)).statusCode, 200);
+
+  const recoveredRefresh = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: refreshRequestId }
+  });
+  assert.equal(recoveredRefresh.statusCode, 200);
+  assert.deepEqual(recoveredRefresh.json(), second, "lost refresh response must return the exact same token pair");
+  const refreshRecord = await f.repository.devices.findOne({ id: "token-session-device" });
+  assert.ok(refreshRecord?.lastRefreshResponseEncrypted);
+  assert.equal(refreshRecord?.lastRefreshResponseEncrypted?.includes(second.refreshToken), false, "raw rotated refresh token must not be stored in MongoDB");
+  assert.equal((await f.heartbeat(second.accessToken)).statusCode, 200, "same-request retry must not revoke the active session");
+
+  const replay = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: randomUUID() }
+  });
+  assert.equal(replay.statusCode, 401);
+  assert.match(replay.json().error, /reuse detected/i);
+  assert.equal((await f.heartbeat(second.accessToken)).statusCode, 401);
+  const record = await f.repository.devices.findOne({ id: "token-session-device" });
+  assert.equal(record?.status, "revoked");
+  assert.equal(record?.revokedBy, "system:refresh-token-reuse");
+}));
+
+test("simultaneous refresh requests with the same requestId share one rotation result", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "concurrent-refresh-same-id", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "concurrent-refresh-same-id" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json(), requestId = randomUUID();
+  const refresh = () => f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId }
+  });
+  const [left, right] = await Promise.all([refresh(), refresh()]);
+  assert.equal(left.statusCode, 200);
+  assert.equal(right.statusCode, 200);
+  assert.deepEqual(left.json(), right.json());
+  assert.equal((await f.heartbeat(left.json().accessToken)).statusCode, 200);
+  assert.equal(await f.repository.devices.countDocuments({ id: "concurrent-refresh-same-id", status: "active" }), 1);
+}));
+
+test("expired access token is rejected while its refresh token can renew the session", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "expired-access-device", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "expired-access-device" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json();
+  await f.repository.devices.updateOne({ id: "expired-access-device" }, { $set: { accessTokenExpiresAt: new Date(Date.now() - 1_000) } });
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
+  const refreshed = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: randomUUID() }
+  });
+  assert.equal(refreshed.statusCode, 200);
+  assert.equal((await f.heartbeat(refreshed.json().accessToken)).statusCode, 200);
+}));
+
+test("refresh does not consume a token while the Connected Devices plugin is unavailable", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "plugin-disabled-refresh", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "plugin-disabled-refresh" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  const first = exchanged.json(), requestId = randomUUID();
+  f.availability.set("tenant-a:connected-devices", false);
+  const blocked = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId }
+  });
+  assert.equal(blocked.statusCode, 403);
+  f.availability.set("tenant-a:connected-devices", true);
+  const retried = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId }
+  });
+  assert.equal(retried.statusCode, 200);
+  assert.equal((await f.heartbeat(retried.json().accessToken)).statusCode, 200);
+}));
+
+test("refresh after owner membership suspension revokes the session", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "suspended-owner-refresh", ownerUserId: "member-a", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "suspended-owner-refresh" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json();
+  await f.db.collection("memberships").updateOne({ tenantId: "tenant-a", userId: "member-a" }, { $set: { status: "suspended" } });
+  const refreshed = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: randomUUID() }
+  });
+  assert.equal(refreshed.statusCode, 401);
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
+  const record = await f.repository.devices.findOne({ id: "suspended-owner-refresh" });
+  assert.equal(record?.status, "revoked");
+  assert.equal(record?.revokedBy, "system:membership-revoked");
+}));
+
 test("membership revocation lazily terminally revokes the member's device", { skip: !uri }, async () => withFixture(async f => {
   await f.insertDevice({ id: "membership-device", ownerUserId: "member-a" });
   await f.db.collection("memberships").updateOne({ tenantId: "tenant-a", userId: "member-a" }, { $set: { status: "suspended" } });
