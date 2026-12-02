@@ -247,7 +247,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const now=new Date(),tokens=createDeviceSessionTokens(now),invalidated=createInvalidatedDeviceCredential();
   const filter:any={tenantId:device.tenantId,id:device.id,status:"active",credentialHash:device.credentialHash};
   if(device.credentialId)filter.credentialId=device.credentialId;else filter.credentialId={$exists:false};
-  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,updatedAt:now}});
+  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],updatedAt:now}});
   if(!result.matchedCount)return reply.code(409).send({error:"Device credential changed. Restore the session and retry."});
   return {accessToken:tokens.accessToken,accessTokenExpiresAt:tokens.accessTokenExpiresAt.toISOString(),refreshToken:tokens.refreshToken,refreshTokenExpiresAt:tokens.refreshTokenExpiresAt.toISOString()};
  });
@@ -261,10 +261,10 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const suppliedHash=hashDeviceSecret(secret);
   const matches=(expected:string|undefined)=>{if(!expected||!/^[a-f0-9]{64}$/i.test(expected))return false;const a=Buffer.from(expected,"hex"),b=Buffer.from(suppliedHash,"hex");return a.length===b.length&&timingSafeEqual(a,b);};
   if(!device||!matches(device.refreshTokenHash)){
-   const replay=await repository.devices.findOne({previousRefreshTokenId:tokenId,status:"active"});
-   if(replay&&matches(replay.previousRefreshTokenHash)){
+   const replay=await repository.devices.findOne({usedRefreshTokens:{$elemMatch:{id:tokenId,hash:suppliedHash}},status:"active"});
+   if(replay){
     const invalidated=createInvalidatedDeviceCredential();
-    await repository.devices.updateOne({tenantId:replay.tenantId,id:replay.id,status:"active",previousRefreshTokenId:tokenId},{$set:{status:"revoked",...invalidated,revokedAt:new Date(),revokedBy:"system:refresh-token-reuse",grantedCapabilities:[],updatedAt:new Date()},$unset:{accessTokenId:"",accessTokenHash:"",accessTokenExpiresAt:"",refreshTokenId:"",refreshTokenHash:"",refreshTokenExpiresAt:"",previousRefreshTokenId:"",previousRefreshTokenHash:""}});
+    await repository.devices.updateOne({tenantId:replay.tenantId,id:replay.id,status:"active",previousRefreshTokenId:tokenId},{$set:{status:"revoked",...invalidated,revokedAt:new Date(),revokedBy:"system:refresh-token-reuse",grantedCapabilities:[],updatedAt:new Date()},$unset:{accessTokenId:"",accessTokenHash:"",accessTokenExpiresAt:"",refreshTokenId:"",refreshTokenHash:"",refreshTokenExpiresAt:"",usedRefreshTokens:""}});
     return reply.code(401).send({error:"Refresh token reuse detected. Device session revoked; administrator approval is required."});
    }
    return reply.code(401).send({error:"Refresh token is invalid, expired or revoked."});
@@ -276,7 +276,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   }
   if(!await access.isPluginAvailable(device.tenantId,"connected-devices"))return reply.code(403).send({error:"Connected Devices is no longer available for this company."});
   const next=createDeviceSessionTokens(now);
-  const updated=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",refreshTokenId:tokenId,refreshTokenHash:device.refreshTokenHash,refreshTokenExpiresAt:{$gt:now}},{$set:{previousRefreshTokenId:tokenId,previousRefreshTokenHash:device.refreshTokenHash,accessTokenId:next.accessTokenId,accessTokenHash:next.accessTokenHash,accessTokenExpiresAt:next.accessTokenExpiresAt,refreshTokenId:next.refreshTokenId,refreshTokenHash:next.refreshTokenHash,refreshTokenExpiresAt:next.refreshTokenExpiresAt,updatedAt:now}});
+  const updated=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",refreshTokenId:tokenId,refreshTokenHash:device.refreshTokenHash,refreshTokenExpiresAt:{$gt:now}},{$set:{accessTokenId:next.accessTokenId,accessTokenHash:next.accessTokenHash,accessTokenExpiresAt:next.accessTokenExpiresAt,refreshTokenId:next.refreshTokenId,refreshTokenHash:next.refreshTokenHash,refreshTokenExpiresAt:next.refreshTokenExpiresAt,updatedAt:now}});
   if(!updated.matchedCount)return reply.code(409).send({error:"Refresh token was already used. Retry with the latest session."});
   return {accessToken:next.accessToken,accessTokenExpiresAt:next.accessTokenExpiresAt.toISOString(),refreshToken:next.refreshToken,refreshTokenExpiresAt:next.refreshTokenExpiresAt.toISOString()};
  });
