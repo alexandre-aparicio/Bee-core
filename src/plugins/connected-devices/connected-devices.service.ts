@@ -68,7 +68,7 @@ export async function findConnectedDeviceByAccessToken(repository:ConnectedDevic
  const credentialId=token.slice(0,separator),secret=token.slice(separator+1);
  if(!/^[A-Za-z0-9_-]{22}$/.test(credentialId)||secret.length!==64)return null;
  const device=await repository.devices.findOne({accessTokenId:credentialId,status:"active",accessTokenExpiresAt:{$gt:new Date()}});
- return device&&constantTimeHashMatches(device.accessTokenHash,secret)?device:null;
+ return device&&constantTimeHashMatches(device.accessTokenHash??"",secret)?device:null;
 }
 export async function isConnectedDeviceOwnerActive(access:PluginAccessService,device:ConnectedDeviceRecord):Promise<boolean>{
  return access.isTenantUserActive(device.tenantId,device.ownerUserId);
