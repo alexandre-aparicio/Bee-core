@@ -242,6 +242,28 @@ test("device session exchange issues short access tokens and rotates refresh tok
   assert.equal(record?.revokedBy, "system:refresh-token-reuse");
 }));
 
+test("simultaneous refresh requests with the same requestId share one rotation result", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "concurrent-refresh-same-id", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "concurrent-refresh-same-id" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json(), requestId = randomUUID();
+  const refresh = () => f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId }
+  });
+  const [left, right] = await Promise.all([refresh(), refresh()]);
+  assert.equal(left.statusCode, 200);
+  assert.equal(right.statusCode, 200);
+  assert.deepEqual(left.json(), right.json());
+  assert.equal((await f.heartbeat(left.json().accessToken)).statusCode, 200);
+  assert.equal(await f.repository.devices.countDocuments({ id: "concurrent-refresh-same-id", status: "active" }), 1);
+}));
+
 test("expired access token is rejected while its refresh token can renew the session", { skip: !uri }, async () => withFixture(async f => {
   const legacy = createDeviceCredential();
   await f.insertDevice({ id: "expired-access-device", credential: legacy.deviceCredential });
