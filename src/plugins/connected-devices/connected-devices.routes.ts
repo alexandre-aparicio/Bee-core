@@ -247,8 +247,12 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const supplied=authorization.startsWith("Bearer ")?authorization.slice(7).trim():"";
   const requestId=String(request.body?.requestId??"");
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))return reply.code(400).send({error:"A valid exchange requestId is required."});
-  const suppliedHash=hashDeviceSecret(supplied),now=new Date();
-  const recovered=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:now},status:"active"});
+  const separator=supplied.indexOf(".");
+  if(separator<=0||supplied.length>256)return reply.code(401).send({error:"Invalid device credential."});
+  const suppliedCredentialId=supplied.slice(0,separator),suppliedSecret=supplied.slice(separator+1);
+  if(!/^[A-Za-z0-9_-]{22}$/.test(suppliedCredentialId)||suppliedSecret.length!==64)return reply.code(401).send({error:"Invalid device credential."});
+  const suppliedHash=hashDeviceSecret(suppliedSecret),now=new Date();
+  const recovered=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialId:suppliedCredentialId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:now},status:"active"});
   if(recovered?.exchangeResponseEncrypted){
    try{return decryptDeviceSessionPayload(recovered.exchangeResponseEncrypted,secret);}
    catch(error){ctx.logger?.error("Connected Devices exchange response recovery failed",{deviceId:recovered.id,error});return reply.code(500).send({error:"Unable to recover the device session. Contact an administrator."});}
@@ -260,9 +264,9 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
   const encrypted=encryptDeviceSessionPayload(response,secret);
   const filter:any={tenantId:device.tenantId,id:device.id,status:"active",credentialHash:device.credentialHash};
   if(device.credentialId)filter.credentialId=device.credentialId;else filter.credentialId={$exists:false};
-  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],exchangeCredentialHash:device.credentialHash,exchangeRequestId:requestId,exchangeResponseEncrypted:encrypted,exchangeResponseExpiresAt:tokens.refreshTokenExpiresAt,updatedAt:now}});
+  const result=await repository.devices.updateOne(filter,{$set:{...invalidated,...tokens,usedRefreshTokens:[],exchangeCredentialId:device.credentialId??"",exchangeCredentialHash:device.credentialHash,exchangeRequestId:requestId,exchangeResponseEncrypted:encrypted,exchangeResponseExpiresAt:tokens.refreshTokenExpiresAt,updatedAt:now}});
   if(!result.matchedCount){
-   const retry=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:new Date()},status:"active"});
+   const retry=await repository.devices.findOne({exchangeRequestId:requestId,exchangeCredentialId:suppliedCredentialId,exchangeCredentialHash:suppliedHash,exchangeResponseExpiresAt:{$gt:new Date()},status:"active"});
    if(retry?.exchangeResponseEncrypted)return decryptDeviceSessionPayload(retry.exchangeResponseEncrypted,secret);
    return reply.code(409).send({error:"Device credential changed. Restore the session and retry."});
   }
