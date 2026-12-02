@@ -204,6 +204,15 @@ test("device session exchange issues short access tokens and rotates refresh tok
   });
   assert.equal(recoveredExchange.statusCode, 200);
   assert.deepEqual(recoveredExchange.json(), first, "lost exchange response must be recoverable with the same requestId");
+  const exchangeReplay = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential },
+    payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchangeReplay.statusCode, 401, "a different exchange request must not recover or recreate the session");
+  const exchangeRecord = await f.repository.devices.findOne({ id: "token-session-device" });
+  assert.ok(exchangeRecord?.exchangeResponseEncrypted);
+  assert.equal(exchangeRecord?.exchangeResponseEncrypted?.includes(first.refreshToken), false, "raw refresh token must not be stored in MongoDB");
   assert.ok(first.accessToken);
   assert.ok(first.refreshToken);
   assert.ok(Date.parse(first.accessTokenExpiresAt) > Date.now());
@@ -228,6 +237,9 @@ test("device session exchange issues short access tokens and rotates refresh tok
   });
   assert.equal(recoveredRefresh.statusCode, 200);
   assert.deepEqual(recoveredRefresh.json(), second, "lost refresh response must return the exact same token pair");
+  const refreshRecord = await f.repository.devices.findOne({ id: "token-session-device" });
+  assert.ok(refreshRecord?.lastRefreshResponseEncrypted);
+  assert.equal(refreshRecord?.lastRefreshResponseEncrypted?.includes(second.refreshToken), false, "raw rotated refresh token must not be stored in MongoDB");
   assert.equal((await f.heartbeat(second.accessToken)).statusCode, 200, "same-request retry must not revoke the active session");
 
   const replay = await f.app.inject({
