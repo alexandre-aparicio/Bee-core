@@ -189,21 +189,31 @@ test("device session exchange issues short access tokens and rotates refresh tok
   const legacy = createDeviceCredential();
   await f.insertDevice({ id: "token-session-device", credential: legacy.deviceCredential });
   await f.repository.devices.updateOne({ id: "token-session-device" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchangeRequestId = randomUUID();
   const exchanged = await f.app.inject({
     method: "POST", url: "/connected-devices/device/session/exchange",
-    headers: { authorization: "Bearer " + legacy.deviceCredential }
+    headers: { authorization: "Bearer " + legacy.deviceCredential },
+    payload: { requestId: exchangeRequestId }
   });
   assert.equal(exchanged.statusCode, 200);
   const first = exchanged.json();
+  const recoveredExchange = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential },
+    payload: { requestId: exchangeRequestId }
+  });
+  assert.equal(recoveredExchange.statusCode, 200);
+  assert.deepEqual(recoveredExchange.json(), first, "lost exchange response must be recoverable with the same requestId");
   assert.ok(first.accessToken);
   assert.ok(first.refreshToken);
   assert.ok(Date.parse(first.accessTokenExpiresAt) > Date.now());
   assert.equal((await f.heartbeat(first.accessToken)).statusCode, 200);
   assert.equal((await f.heartbeat(legacy.deviceCredential)).statusCode, 401);
 
+  const refreshRequestId = randomUUID();
   const refreshed = await f.app.inject({
     method: "POST", url: "/connected-devices/device/session/refresh",
-    payload: { refreshToken: first.refreshToken }
+    payload: { refreshToken: first.refreshToken, requestId: refreshRequestId }
   });
   assert.equal(refreshed.statusCode, 200);
   const second = refreshed.json();
@@ -212,9 +222,17 @@ test("device session exchange issues short access tokens and rotates refresh tok
   assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
   assert.equal((await f.heartbeat(second.accessToken)).statusCode, 200);
 
+  const recoveredRefresh = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: refreshRequestId }
+  });
+  assert.equal(recoveredRefresh.statusCode, 200);
+  assert.deepEqual(recoveredRefresh.json(), second, "lost refresh response must return the exact same token pair");
+  assert.equal((await f.heartbeat(second.accessToken)).statusCode, 200, "same-request retry must not revoke the active session");
+
   const replay = await f.app.inject({
     method: "POST", url: "/connected-devices/device/session/refresh",
-    payload: { refreshToken: first.refreshToken }
+    payload: { refreshToken: first.refreshToken, requestId: randomUUID() }
   });
   assert.equal(replay.statusCode, 401);
   assert.match(replay.json().error, /reuse detected/i);
