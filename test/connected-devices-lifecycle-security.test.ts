@@ -242,6 +242,72 @@ test("device session exchange issues short access tokens and rotates refresh tok
   assert.equal(record?.revokedBy, "system:refresh-token-reuse");
 }));
 
+test("expired access token is rejected while its refresh token can renew the session", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "expired-access-device", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "expired-access-device" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json();
+  await f.repository.devices.updateOne({ id: "expired-access-device" }, { $set: { accessTokenExpiresAt: new Date(Date.now() - 1_000) } });
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
+  const refreshed = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: randomUUID() }
+  });
+  assert.equal(refreshed.statusCode, 200);
+  assert.equal((await f.heartbeat(refreshed.json().accessToken)).statusCode, 200);
+}));
+
+test("refresh does not consume a token while the Connected Devices plugin is unavailable", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "plugin-disabled-refresh", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "plugin-disabled-refresh" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  const first = exchanged.json(), requestId = randomUUID();
+  f.availability.set("tenant-a:connected-devices", false);
+  const blocked = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId }
+  });
+  assert.equal(blocked.statusCode, 403);
+  f.availability.set("tenant-a:connected-devices", true);
+  const retried = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId }
+  });
+  assert.equal(retried.statusCode, 200);
+  assert.equal((await f.heartbeat(retried.json().accessToken)).statusCode, 200);
+}));
+
+test("refresh after owner membership suspension revokes the session", { skip: !uri }, async () => withFixture(async f => {
+  const legacy = createDeviceCredential();
+  await f.insertDevice({ id: "suspended-owner-refresh", ownerUserId: "member-a", credential: legacy.deviceCredential });
+  await f.repository.devices.updateOne({ id: "suspended-owner-refresh" }, { $set: { credentialId: legacy.credentialId, credentialHash: legacy.credentialHash } });
+  const exchanged = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/exchange",
+    headers: { authorization: "Bearer " + legacy.deviceCredential }, payload: { requestId: randomUUID() }
+  });
+  assert.equal(exchanged.statusCode, 200);
+  const first = exchanged.json();
+  await f.db.collection("memberships").updateOne({ tenantId: "tenant-a", userId: "member-a" }, { $set: { status: "suspended" } });
+  const refreshed = await f.app.inject({
+    method: "POST", url: "/connected-devices/device/session/refresh",
+    payload: { refreshToken: first.refreshToken, requestId: randomUUID() }
+  });
+  assert.equal(refreshed.statusCode, 401);
+  assert.equal((await f.heartbeat(first.accessToken)).statusCode, 401);
+  const record = await f.repository.devices.findOne({ id: "suspended-owner-refresh" });
+  assert.equal(record?.status, "revoked");
+  assert.equal(record?.revokedBy, "system:membership-revoked");
+}));
+
 test("membership revocation lazily terminally revokes the member's device", { skip: !uri }, async () => withFixture(async f => {
   await f.insertDevice({ id: "membership-device", ownerUserId: "member-a" });
   await f.db.collection("memberships").updateOne({ tenantId: "tenant-a", userId: "member-a" }, { $set: { status: "suspended" } });
