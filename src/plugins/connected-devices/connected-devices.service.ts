@@ -26,6 +26,15 @@ export function createDeviceCredential(){
  const credentialId=randomBytes(16).toString("base64url"),secret=randomBytes(48).toString("base64url");
  return {credentialId,credentialHash:hashDeviceSecret(secret),deviceCredential:credentialId+"."+secret};
 }
+export function createDeviceSessionTokens(now=new Date()){
+ const access=createDeviceCredential(),refresh=createDeviceCredential();
+ return {
+  accessToken:access.deviceCredential,accessTokenId:access.credentialId,accessTokenHash:access.credentialHash,
+  accessTokenExpiresAt:new Date(now.getTime()+15*60_000),
+  refreshToken:refresh.deviceCredential,refreshTokenId:refresh.credentialId,refreshTokenHash:refresh.credentialHash,
+  refreshTokenExpiresAt:new Date(now.getTime()+30*24*60*60_000)
+ };
+}
 export function createInvalidatedDeviceCredential(){
  const credentialId=randomBytes(16).toString("base64url"),secret=randomBytes(48).toString("base64url");
  return {credentialId,credentialHash:hashDeviceSecret(secret)};
@@ -52,6 +61,15 @@ export async function findConnectedDeviceByCredential(
  const device=await repository.devices.findOne({credentialHash:legacyHash,credentialId:{$exists:false},status:{$in:[...statuses]},...(deviceId?{id:deviceId}:{})});
  return device&&constantTimeHashMatches(device.credentialHash,credential)?device:null;
 }
+export async function findConnectedDeviceByAccessToken(repository:ConnectedDevicesRepository,token:string):Promise<ConnectedDeviceRecord|null>{
+ if(!token||token.length<40||token.length>256)return null;
+ const separator=token.indexOf(".");
+ if(separator<=0)return null;
+ const credentialId=token.slice(0,separator),secret=token.slice(separator+1);
+ if(!/^[A-Za-z0-9_-]{22}$/.test(credentialId)||secret.length!==64)return null;
+ const device=await repository.devices.findOne({accessTokenId:credentialId,status:"active",accessTokenExpiresAt:{$gt:new Date()}});
+ return device&&constantTimeHashMatches(device.accessTokenHash,secret)?device:null;
+}
 export async function isConnectedDeviceOwnerActive(access:PluginAccessService,device:ConnectedDeviceRecord):Promise<boolean>{
  return access.isTenantUserActive(device.tenantId,device.ownerUserId);
 }
@@ -68,7 +86,7 @@ export function createConnectedDevicesServices(input:{secret:string;repository:C
   }catch{reply.code(401).send({error:"Unauthorized"});return null;}
  };
  const deviceFromCredential=async(credential:string):Promise<ConnectedDeviceRecord|null>=>{
-  const device=await findConnectedDeviceByCredential(repository,credential,["active"]);
+  const device=await findConnectedDeviceByAccessToken(repository,credential)??await findConnectedDeviceByCredential(repository,credential,["active"]);
   if(!device)return null;
   if(!await isConnectedDeviceOwnerActive(access,device)){
    const invalidated=createInvalidatedDeviceCredential();
