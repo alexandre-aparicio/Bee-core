@@ -282,6 +282,7 @@ export function registerConnectedDevicesRoutes(ctx:any,deps:any):void{
  });
  ctx.server.post("/connected-devices/device/rotate-credential",async(request:any,reply:any)=>{
   const device=await authenticateDevice(request,reply);if(!device)return;
+  if(device.accessTokenId)return reply.code(409).send({error:"This device uses a managed session. Use the session refresh endpoint."});
   const next=createDeviceCredential();
   const result=await repository.devices.updateOne({tenantId:device.tenantId,id:device.id,status:"active",...(device.credentialId?{credentialId:device.credentialId}:{credentialHash:device.credentialHash})},{$set:{credentialId:next.credentialId,credentialHash:next.credentialHash,updatedAt:new Date()}});
   if(!result.matchedCount)return reply.code(409).send({error:"Credential changed. Authenticate again and retry."});
