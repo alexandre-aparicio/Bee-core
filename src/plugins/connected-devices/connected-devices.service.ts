@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Db } from "mongodb";
 import type { PluginTenantContext } from "../../core/plugin-services.js";
 import type { PluginAccessService } from "../../core/plugin-services.js";
@@ -35,6 +35,25 @@ export function createDeviceSessionTokens(now=new Date()){
   refreshTokenExpiresAt:new Date(now.getTime()+30*24*60*60_000)
  };
 }
+
+/** Encrypt short-lived idempotency responses so a lost HTTP response can be retried safely. */
+export function encryptDeviceSessionPayload(value:unknown,secret:string):string{
+ if(!secret)throw new Error("Connected Devices session encryption key is unavailable.");
+ const key=createHash("sha256").update(secret,"utf8").digest(),iv=randomBytes(12);
+ const cipher=createCipheriv("aes-256-gcm",key,iv);
+ const ciphertext=Buffer.concat([cipher.update(JSON.stringify(value),"utf8"),cipher.final()]);
+ return [iv.toString("base64url"),cipher.getAuthTag().toString("base64url"),ciphertext.toString("base64url")].join(".");
+}
+export function decryptDeviceSessionPayload<T>(value:string,secret:string):T{
+ if(!secret)throw new Error("Connected Devices session encryption key is unavailable.");
+ const [ivPart,tagPart,dataPart,...extra]=value.split(".");
+ if(!ivPart||!tagPart||!dataPart||extra.length)throw new Error("Invalid encrypted device session response.");
+ const decipher=createDecipheriv("aes-256-gcm",createHash("sha256").update(secret,"utf8").digest(),Buffer.from(ivPart,"base64url"));
+ decipher.setAuthTag(Buffer.from(tagPart,"base64url"));
+ const plaintext=Buffer.concat([decipher.update(Buffer.from(dataPart,"base64url")),decipher.final()]).toString("utf8");
+ return JSON.parse(plaintext) as T;
+}
+
 export function createInvalidatedDeviceCredential(){
  const credentialId=randomBytes(16).toString("base64url"),secret=randomBytes(48).toString("base64url");
  return {credentialId,credentialHash:hashDeviceSecret(secret)};
