@@ -32,7 +32,7 @@ La aplicación no debe decidir por sí sola qué operaciones están autorizadas.
 6. La aplicación obtiene el catálogo de capacidades y operaciones concedidas.
 7. La interfaz presenta únicamente las entradas de menú habilitadas por ese catálogo y ejecuta las operaciones contextuales mediante los endpoints autorizados.
 
-La prueba real de un dispositivo nuevo después del cambio de concesión automática sigue siendo necesaria para cerrar la aceptación de extremo a extremo.
+**Aceptación funcional confirmada por el usuario (2026-12-02):** el emparejamiento se completa correctamente y los permisos concedidos por Odoo llegan al cliente Android. Con esta comprobación queda cerrada la etapa de emparejamiento, autorización y entrega del catálogo de permisos al cliente.
 
 ## Autorización automática en Odoo
 
@@ -94,30 +94,30 @@ En Odoo 20 se comprobó que:
 - La comprobación de acceso del usuario y el dominio de búsqueda devolvían acceso permitido para esas siete operaciones.
 - El problema aislado estaba en la aprobación de un dispositivo nuevo sin concesiones precargadas; PR #17 corrige ese camino.
 
-## Estado de validación y tareas pendientes
+## Estado de validación y cierre de etapa
+
+<badge>Etapa completada</badge>
+
+**Cierre funcional confirmado por el usuario el 2026-12-02:** el emparejamiento funciona y los permisos llegan correctamente al cliente Android. Se considera completada la etapa de conexión Android–Odoo, aprobación del dispositivo, cálculo/concesión de permisos y entrega de permisos al cliente.
 
 | Área | Estado |
 |---|---|
 | Código Android PR #5 | Integrado en `main` del repositorio Android; CI satisfactorio. |
 | Código Odoo PR #17 | Integrado en `main` del repositorio del addon; CI satisfactorio, 38 pruebas. |
-| Catálogo Odoo | Siete operaciones comprobadas en la inspección funcional anterior. |
-| Concesión automática | Implementada y cubierta por test automatizado; falta prueba real con un emparejamiento nuevo. |
-| Actualización del VPS | Pendiente; no se ha afirmado despliegue del commit de PR #17. |
-| Emparejamiento nuevo y aprobación | Pendiente de repetir después de actualizar el addon. |
-| Verificación de permisos concedidos en el nuevo dispositivo | Pendiente de inspección en Odoo tras la aprobación. |
-| UI Android filtrada por catálogo | Pendiente de validación integral en dispositivo real. |
-| Templates `odoo_community`, `odoo_enterprise`, `bee_light` | Definidas; cobertura visual y funcional completa pendiente de verificar. |
+| Concesión automática según permisos y grupos Odoo | Implementada, cubierta por tests y validada funcionalmente por el usuario en el flujo real. |
+| Emparejamiento Android ↔ Odoo | **Completado; confirmado por el usuario.** |
+| Entrega de permisos desde Odoo al cliente Android | **Completada; confirmado por el usuario.** |
+| Catálogo del perfil Empleado | Siete operaciones disponibles comprobadas; se entregan al cliente conforme a las concesiones. |
+| Templates `odoo_community`, `odoo_enterprise`, `bee_light` | Definidas; la cobertura visual y funcional de todas las pantallas sigue siendo una etapa diferenciada. |
 | `break_start` / `break_end` | No disponibles en el catálogo comprobado; requieren implementación y declaración en el adaptador antes de considerarlas funcionales. |
 | Integración con Bee-Core Connected Devices | No implementada ni asumida por esta documentación. |
 
-## Procedimiento de aceptación pendiente
+### Alcance exacto del cierre
 
-1. Actualizar el addon `bee_moobile_connected` en el VPS desde `main`, verificando que contiene el merge commit `d2e7d45a1f7859ed245a25625f6f556b8603aed5`.
-2. Actualizar el módulo en Odoo 20 y reiniciar el servicio según el procedimiento operativo del entorno.
-3. Emparejar un dispositivo nuevo usando el perfil Empleado.
-4. Aprobarlo sin precargar concesiones manuales.
-5. Inspeccionar `requested_permission_keys` y `granted_permission_keys` en el registro del dispositivo. El resultado debe incluir únicamente las claves solicitadas, declaradas y autorizadas por los grupos del usuario.
-6. Consultar el catálogo con las credenciales de ese dispositivo y confirmar que solo contiene las operaciones concedidas.
-7. Comprobar en Android que los menús y acciones contextuales se ajustan al catálogo y que Odoo rechaza cualquier operación no autorizada.
+Se cierra la etapa de emparejamiento, autorización y sincronización/entrega de permisos al cliente Android. La confirmación del usuario acredita el funcionamiento de ese flujo en su entorno. No se amplía esta aceptación a operaciones de negocio no probadas, a la implementación de pausas (`break_start`/`break_end`), ni a la validación exhaustiva de todas las variantes visuales de templates.
 
-Hasta completar estos pasos, la concesión automática debe describirse como **integrada y probada en CI, pendiente de aceptación real en VPS**.
+### Siguientes etapas (fuera del alcance ya cerrado)
+
+- Completar y validar las operaciones de Control Horario que aún no están declaradas, especialmente inicio y fin de pausas.
+- Validar de forma individual las pantallas, navegación y acciones contextuales de los templates `odoo_community`, `odoo_enterprise` y `bee_light`.
+- Mantener la autorización efectiva en Odoo para cada operación; la visibilidad de un menú Android nunca sustituye el control de acceso del servidor.
