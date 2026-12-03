@@ -46,9 +46,9 @@ test("explicit deny overrides matching allow policies", () => {
 
 test("custom-role policies match only the active custom role", () => {
   const context = { ...baseContext, customRoleId: "role-1", accessScopePolicies: [
-    policy({ principalType: "custom_role", principalId: "role-1", scopeType: "tenant", scopeId: undefined })
+    policy({ principalType: "custom_role", principalId: "role-1", effect: "deny", scopeType: "tenant", scopeId: undefined })
   ] };
-  assert.equal(hasTenantPermissionForScope(context, "documents.read", { type: "tenant" }), true);
+  assert.equal(hasTenantPermissionForScope(context, "documents.read", { type: "tenant" }), false);
   assert.equal(hasTenantPermissionForScope({ ...context, customRoleId: "role-2" }, "documents.read", { type: "tenant" }), true);
 });
 
