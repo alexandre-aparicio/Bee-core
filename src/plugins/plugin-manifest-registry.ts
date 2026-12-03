@@ -1,8 +1,8 @@
 import type { PluginPlan, PluginPackageDefinition } from "../core/plugin-entitlements.js";
 export const BUILT_IN_PLANS: PluginPlan[] = [
-  { id: "starter", name: "Starter", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], maxUsers: 5, storageMb: 100 },
-  { id: "pro", name: "Pro", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], maxUsers: 25, storageMb: 1024 },
-  { id: "enterprise", name: "Enterprise", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], maxUsers: null, storageMb: 10240 }
+  { id: "starter", name: "Starter", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"], maxUsers: 5, storageMb: 100 },
+  { id: "pro", name: "Pro", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"], maxUsers: 25, storageMb: 1024 },
+  { id: "enterprise", name: "Enterprise", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"], maxUsers: null, storageMb: 10240 }
 ];
 
 export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
@@ -96,6 +96,26 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     permissions: [
       { key: "bee-accounts.read", module: "bee-accounts", resource: "account", action: "read", label: "View own account profile", defaultGrants: { owner: true, admin: true, manager: true, member: true } },
       { key: "bee-accounts.write", module: "bee-accounts", resource: "account", action: "write", label: "Update own personal profile", defaultGrants: { owner: true, admin: true, manager: true, member: true } }
+    ],
+    codeAvailable: true,
+    status: "published"
+  },
+  {
+    id: "bee-personal-area",
+    name: "Bee Personal Area",
+    version: "0.1.0",
+    description: "Secure self-service personal portal for authenticated people and their own business relationships",
+    category: "platform",
+    visibleInPlans: ["starter", "pro", "enterprise"],
+    includedInPlans: ["starter", "pro", "enterprise"],
+    purchasable: false,
+    system: true,
+    marketplaceVisible: false,
+    dependencies: ["bee-identity", "bee-relationships", "bee-accounts"],
+    activationPolicy: "automatic",
+    permissions: [
+      { key: "bee-personal-area.read", module: "bee-personal-area", resource: "personal-area", action: "read", label: "Access own personal area", defaultGrants: { owner: true, admin: true, manager: true, member: true } },
+      { key: "bee-personal-area.write", module: "bee-personal-area", resource: "personal-area", action: "write", label: "Update own personal preferences", defaultGrants: { owner: true, admin: true, manager: true, member: true } }
     ],
     codeAvailable: true,
     status: "published"
