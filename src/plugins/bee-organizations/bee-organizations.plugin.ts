@@ -85,7 +85,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
       const permission = write ? "bee-organizations.write" : "bee-organizations.read";
-      if (!context.permissions.includes(permission)) {
+      if (!hasTenantPermissionForScope(context, permission, { type: "tenant" })) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
       return { tenantId: context.tenantId, userId: context.userId, context };
