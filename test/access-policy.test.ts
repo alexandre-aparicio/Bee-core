@@ -63,3 +63,16 @@ test("owner permission remains protected from tenant-authored scope restrictions
 test("missing effective permissions fail closed without throwing", () => {
   assert.equal(hasTenantPermissionForScope({ userId: "user-1", role: "admin" } as AccessPrincipalContext, "documents.read", { type: "tenant" }), false);
 });
+
+
+test("Teams read and management permissions obey Bee Access allow and deny decisions", () => {
+  const context = {
+    ...baseContext,
+    permissions: ["members.read", "members.manage"],
+    accessScopePolicies: [
+      policy({ permissionKey: "members.manage", effect: "deny", scopeType: "tenant", scopeId: undefined })
+    ]
+  };
+  assert.equal(hasTenantPermissionForScope(context, "members.read", { type: "tenant" }), true);
+  assert.equal(hasTenantPermissionForScope(context, "members.manage", { type: "tenant" }), false);
+});
