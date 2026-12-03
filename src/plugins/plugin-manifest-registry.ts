@@ -32,6 +32,10 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     system: true,
     dependencies: [],
     activationPolicy: "automatic",
+    permissions: [
+      { key: "bee-identity.read", module: "bee-identity", resource: "parties", action: "read", label: "View people and businesses", defaultGrants: { owner: true, admin: true, manager: true, member: false } },
+      { key: "bee-identity.write", module: "bee-identity", resource: "parties", action: "write", label: "Manage people and businesses", defaultGrants: { owner: true, admin: true, manager: false, member: false } }
+    ],
     codeAvailable: true,
     status: "published"
   },
@@ -47,6 +51,10 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     system: true,
     dependencies: ["bee-identity"],
     activationPolicy: "automatic",
+    permissions: [
+      { key: "bee-relationships.read", module: "bee-relationships", resource: "relationships", action: "read", label: "View business and personal relationships", defaultGrants: { owner: true, admin: true, manager: true, member: false } },
+      { key: "bee-relationships.write", module: "bee-relationships", resource: "relationships", action: "write", label: "Manage business and personal relationships", defaultGrants: { owner: true, admin: true, manager: false, member: false } }
+    ],
     codeAvailable: true,
     status: "published"
   },
@@ -62,6 +70,10 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     system: true,
     dependencies: ["bee-identity", "bee-relationships"],
     activationPolicy: "automatic",
+    permissions: [
+      { key: "bee-organizations.read", module: "bee-organizations", resource: "structure", action: "read", label: "View business organization structures", defaultGrants: { owner: true, admin: true, manager: true, member: false } },
+      { key: "bee-organizations.write", module: "bee-organizations", resource: "structure", action: "write", label: "Manage business organization structures", defaultGrants: { owner: true, admin: true, manager: false, member: false } }
+    ],
     codeAvailable: true,
     status: "published"
   },
