@@ -21,7 +21,7 @@ type Party = {
 
 const clean = (value: unknown, max = 160): string | undefined => {
   if (typeof value !== "string") return undefined;
-  const result = value.trim();
+  const result = value.trim().replace(/[\u0000-\u001f\u007f]/g, "");
   return result ? result.slice(0, max) : undefined;
 };
 const safeParty = (party: Party) => ({
