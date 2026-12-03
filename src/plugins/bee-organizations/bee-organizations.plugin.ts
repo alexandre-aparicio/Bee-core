@@ -163,7 +163,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
       const person = await parties.findOne({ tenantId: auth.tenantId, id: personPartyId, type: "person", status: "active" });
       if (!person) return reply.code(404).send({ error: "Active person identity not found in the current Tenant" });
       if (unitId && !await units.findOne({ tenantId: auth.tenantId, organizationId, id: unitId, status: "active" })) return reply.code(400).send({ error: "Unit must belong to this organization and be active" });
-      const relationship = await relationships.findOne({ tenantId: auth.tenantId, id: relationshipId, fromPartyId: personPartyId, toPartyId: organization.businessPartyId, type: { $in: ["employment", "representative", "owner"] }, status: "active" });
+      const relationship = await relationships.findOne({ tenantId: auth.tenantId, id: relationshipId, fromPartyId: personPartyId, toPartyId: organization.businessPartyId, type: { $in: ["employment", "representative", "owner"] }, status: "active", validFrom: { $lte: validFrom } });
       if (!relationship) return reply.code(409).send({ error: "An active employment, representative or owner relationship to this business is required" });
       const now = new Date();
       const item: OrganizationMembership = { id: randomUUID(), tenantId: auth.tenantId, organizationId, personPartyId, relationshipId, ...(unitId ? { unitId } : {}), role, ...(title ? { title } : {}), status: "active", validFrom, createdAt: now, updatedAt: now, createdBy: auth.userId };
