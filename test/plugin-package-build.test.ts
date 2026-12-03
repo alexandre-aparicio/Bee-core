@@ -16,7 +16,7 @@ const distReady = existsSync(join(process.cwd(), "dist/plugins/documents/documen
 
 
 
-test("system identity modules ship in Core, cannot be shadowed by ZIPs, and remain permission-aware", async () => {
+test("system modules ship in Core, cannot be shadowed by ZIPs, and remain permission-aware", async () => {
   const runtime = await readFile(join(process.cwd(), "src/index.ts"), "utf8");
   const registry = await readFile(join(process.cwd(), "src/core/platform-plugin-registry.ts"), "utf8");
   const entitlements = await readFile(join(process.cwd(), "src/core/plugin-entitlements.ts"), "utf8");
@@ -251,7 +251,7 @@ test("nine first-party modules build as independently signed ZIP packages", { sk
       } else if (item.id === "bee-access") {
         assert.equal(installed.manifest.version, "0.1.0");
         assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "bee-organizations", "bee-relationships", "organizations"]);
-        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-organizations", "bee-relationships"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships", "bee-organizations"]);
         assert.equal(installed.manifest.activationPolicy, "automatic");
         assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/access"]);
         assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-access.read", "bee-access.write"]);
