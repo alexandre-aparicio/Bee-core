@@ -16,7 +16,7 @@ on:
       - "tsconfig.json"
       - ".github/workflows/ci.yml"
   push:
-    branches: [main, refactor/template-base-and-packages, integration/template-refactor-into-main, refactor/native-angular-plugin-runtime, feature/bee-organizations-foundation]
+    branches: [main, refactor/template-base-and-packages, integration/template-refactor-into-main, refactor/native-angular-plugin-runtime, feature/bee-organizations-foundation, feature/bee-access-foundation]
 
 permissions:
   contents: read
@@ -84,6 +84,9 @@ jobs:
           unzip -t artifacts/plugin-packages/bee-organizations-0.1.0.zip
           unzip -p artifacts/plugin-packages/bee-organizations-0.1.0.zip bee-plugin.json > /tmp/bee-organizations-manifest.json
           node -e 'const m=require("/tmp/bee-organizations-manifest.json"); const keys=m.permissions.map(p=>p.key); if(m.id!=="bee-organizations"||m.version!=="0.1.0"||!m.package.signature||m.activationPolicy!=="automatic"||!m.dependencies.some(d=>d.pluginId==="bee-identity")||!m.dependencies.some(d=>d.pluginId==="bee-relationships")||!keys.includes("bee-organizations.read")||!keys.includes("bee-organizations.write")) process.exit(1); console.log("Bee Organizations 0.1.0 signed system package, dependencies and permissions verified")'
+          unzip -t artifacts/plugin-packages/bee-access-0.1.0.zip
+          unzip -p artifacts/plugin-packages/bee-access-0.1.0.zip bee-plugin.json > /tmp/bee-access-manifest.json
+          node -e 'const m=require("/tmp/bee-access-manifest.json"); const keys=m.permissions.map(p=>p.key); if(m.id!=="bee-access"||m.version!=="0.1.0"||!m.package.signature||m.activationPolicy!=="automatic"||!m.dependencies.some(d=>d.pluginId==="bee-organizations")||!keys.includes("bee-access.read")||!keys.includes("bee-access.write")) process.exit(1); console.log("Bee Access 0.1.0 signed system package, dependencies and permissions verified")'
           test -f artifacts/plugin-packages/time-tracking-connected-0.1.4.zip
           test ! -f artifacts/plugin-packages/time-tracking-connected-0.1.2.zip
           unzip -t artifacts/plugin-packages/time-tracking-connected-0.1.4.zip
