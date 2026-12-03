@@ -10,7 +10,7 @@ Bee Identity is an installable signed Bee-Core package. It introduces tenant-sco
 - Records are tenant-scoped in this first release. No cross-Tenant search, matching, or sharing is performed.
 - Creating a person or business never creates an account or a Tenant membership.
 - Business tax identifiers are stored as keyed SHA-256 HMAC values, not plaintext. A country/jurisdiction is required when a tax identifier is supplied.
-- Sensitive identity data is not returned to public clients. The initial API is dashboard-only and requires the `identity.read` or `identity.write` permission.
+- Sensitive identity data is not returned to public clients. The initial API is dashboard-only and requires the `bee-identity.read` or `bee-identity.write` permission.
 
 ## API
 
