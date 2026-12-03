@@ -84,7 +84,7 @@ test("RSA publisher keys use SHA-256 and are accepted by the runtime ZIP verifie
   }
 });
 
-test("eleven first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
+test("five distributable first-party modules build as independently signed ZIP packages; six system modules stay out of ZIPs", { skip: !distReady }, async () => {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const root = await mkdtemp(join(tmpdir(), "bee-first-party-packages-"));
   try {
@@ -108,7 +108,11 @@ test("eleven first-party modules build as independently signed ZIP packages", { 
       }),
       /does not match/
     );
-    assert.deepEqual(built.map(item => item.id).sort(), ["bee-access", "bee-accounts", "bee-identity", "bee-organizations", "bee-personal-area", "bee-relationships", "connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
+    assert.deepEqual(built.map(item => item.id).sort(), ["connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
+    for (const systemId of ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-access", "bee-personal-area"]) {
+      assert.equal(built.some(item => item.id === systemId), false, systemId + " is bundled in Bee Core and must never be published as a tenant ZIP");
+      assert.equal(existsSync(join(archivesDirectory, systemId + "-0.1.0.zip")), false, systemId + " must not leave a stale system-module ZIP in the release directory");
+    }
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.0.zip")), false, "a stale Connected Devices ZIP must be removed after a successful release build");
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.2.zip")), false, "the previous Connected Devices release must be removed after a successful release build");
     assert.ok(existsSync(join(archivesDirectory, "connected-devices-0.4.1.zip")), "the current Connected Devices release must be the only ZIP left in the output directory");
