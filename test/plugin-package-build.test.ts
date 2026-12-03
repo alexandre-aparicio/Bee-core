@@ -9,10 +9,27 @@ import { pathToFileURL } from "node:url";
 import { Script } from "node:vm";
 import { buildPluginPackages } from "../scripts/build-plugin-packages.mjs";
 import { installSignedPluginZip } from "../src/core/plugin-zip-installer.js";
+import { CORE_RUNTIME_PLUGIN_IDS } from "../src/core/plugin-package.js";
 import { BUILT_IN_PLANS, TRUSTED_PLUGIN_PACKAGES, resolvePluginDependencyOrder } from "../src/core/plugin-entitlements.js";
 
 const distReady = existsSync(join(process.cwd(), "dist/plugins/documents/documents.plugin.js"));
 
+
+
+test("system identity modules ship in Core, cannot be shadowed by ZIPs, and remain permission-aware", async () => {
+  const runtime = await readFile(join(process.cwd(), "src/index.ts"), "utf8");
+  const registry = await readFile(join(process.cwd(), "src/core/platform-plugin-registry.ts"), "utf8");
+  const entitlements = await readFile(join(process.cwd(), "src/core/plugin-entitlements.ts"), "utf8");
+  for (const id of ["bee-identity", "bee-relationships", "bee-organizations"]) {
+    assert.equal(CORE_RUNTIME_PLUGIN_IDS.has(id), true);
+    const exportName = id === "bee-identity" ? "beeIdentityPlugin" : id === "bee-relationships" ? "beeRelationshipsPlugin" : "beeOrganizationsPlugin";
+    assert.ok(runtime.includes("plugins.register(" + exportName + ")"));
+  }
+  assert.match(runtime, /pluginId:\s*\{\s*\$nin:\s*\[\.\.\.CORE_RUNTIME_PLUGIN_IDS\]/, "signed ZIPs must not shadow system modules bundled in Core");
+  assert.match(registry, /definition\.system\s*\?\s*\{\s*status:\s*"installed"/, "system packages must be installed in the platform registry at startup");
+  assert.match(entitlements, /\.filter\(plugin => plugin\.system\)/, "system packages must be provisioned regardless of tenant plan");
+  assert.match(runtime, /plugin\.category !== "platform" \|\| plugin\.system/, "system package permissions must be available to tenant authorization");
+});
 
 test("Bee Identity, Relationships and Organizations are non-purchasable system packages included in every clean plan", () => {
   const expected = ["bee-identity", "bee-relationships", "bee-organizations"];
