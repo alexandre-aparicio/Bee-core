@@ -1,6 +1,6 @@
 # Bee Relationships v0.1.0
 
-Bee Relationships is an installable signed Bee-Core plugin that records time-aware links between existing Bee Identity parties. It does not create people, businesses, login accounts, or Tenants.
+Bee Relationships is a Bee-core system module bundled into every Core runtime and provisioned for every Tenant. Its signed ZIP is also generated as a release artifact, but it is not an optional marketplace install. It records time-aware links between existing Bee Identity parties. It does not create people, businesses, login accounts, or Tenants.
 
 ## Relationship direction and supported types
 
