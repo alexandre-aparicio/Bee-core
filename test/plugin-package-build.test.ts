@@ -77,7 +77,7 @@ test("RSA publisher keys use SHA-256 and are accepted by the runtime ZIP verifie
   }
 });
 
-test("ten first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
+test("eleven first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const root = await mkdtemp(join(tmpdir(), "bee-first-party-packages-"));
   try {
