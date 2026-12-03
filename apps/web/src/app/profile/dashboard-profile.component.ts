@@ -118,6 +118,14 @@ export class BeeDashboardProfileComponent implements OnChanges {
     }
   }
 
+  get createdAtLabel(): string {
+    const value = this.profile?.account?.createdAt;
+    if (!value) return 'No disponible';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'No disponible';
+    return new Intl.DateTimeFormat('es-ES', { dateStyle: 'long' }).format(date);
+  }
+
   get displayName(): string {
     return this.profile?.identity?.displayName || this.profile?.account?.email || 'Mi perfil';
   }
