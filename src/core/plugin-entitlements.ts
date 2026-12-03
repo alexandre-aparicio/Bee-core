@@ -25,6 +25,7 @@ export type PluginPackageDefinition = Document & {
   includedInPlans: string[];
   purchasable: boolean;
   system: boolean;
+  marketplaceVisible?: boolean;
   dependencies: string[];
   activationPolicy?: "automatic" | "manual";
   /** True only when this package explicitly contributes Connected Devices capabilities. */
@@ -182,6 +183,22 @@ export async function getTenantSubscription(db: Db, tenantId: string): Promise<T
       if ((error as { code?: number }).code !== 11000) throw error;
     }
   }
+  const systemPackages = TRUSTED_PLUGIN_PACKAGES
+    .filter(plugin => plugin.system && plugin.id !== "files")
+    .sort((a, b) => resolvePluginDependencyOrder(a.id).length - resolvePluginDependencyOrder(b.id).length);
+  for (const plugin of systemPackages) {
+    const existing = await installations.findOne({ pluginId: plugin.id });
+    if (existing?.status === "installed" && existing.enabled !== false && existing.version === plugin.version) continue;
+    const now = new Date();
+    await installations.updateOne(
+      { pluginId: plugin.id },
+      {
+        $set: { version: plugin.version, status: "installed", enabled: true, installedAt: existing?.installedAt ?? now, updatedAt: now },
+        $setOnInsert: { id: randomUUID() }
+      },
+      { upsert: true }
+    );
+  }
   return subscription;
 }
 
@@ -236,7 +253,7 @@ export async function getTenantPluginCatalog(db: Db, tenantId: string) {
     .find(superOrganization ? {} : { pluginId: { $in: [...new Set([...effectivePlan.visiblePluginIds, ...planAssignedIds, ...purchasedIds, ...manualGrantIds])] } })
     .project<{pluginId:string;globallyEnabled?:boolean}>({pluginId:1,globallyEnabled:1,_id:0}).toArray();
   const platformPackageIds = new Set(platformPackages.map(item => item.pluginId));
-  const visibleIds = [...new Set([...effectivePlan.visiblePluginIds, ...planAssignedIds, ...purchasedIds, ...manualGrantIds, ...(superOrganization ? [...platformPackageIds] : [])])];
+  const visibleIds = [...new Set([...effectivePlan.visiblePluginIds, ...planAssignedIds, ...purchasedIds, ...manualGrantIds, ...TRUSTED_PLUGIN_PACKAGES.filter(plugin => plugin.system).map(plugin => plugin.id), ...(superOrganization ? [...platformPackageIds] : [])])];
   const globallyEnabledByPlugin = new Map(platformPackages.map(item => [item.pluginId, item.globallyEnabled !== false]));
   const catalog = await db.collection<PluginPackageDefinition>("plugin_catalog")
     .find({ id: { $in: visibleIds }, status: "published", codeAvailable: true })
@@ -245,7 +262,7 @@ export async function getTenantPluginCatalog(db: Db, tenantId: string) {
   return catalog
     .filter(plugin => TRUSTED_PLUGIN_PACKAGES.some(definition => definition.id === plugin.id) || plugin.codeAvailable === true)
     .map(plugin => {
-      const planEntitled = effectivePlan.includedPluginIds.includes(plugin.id) || planAssignedIds.has(plugin.id);
+      const planEntitled = plugin.system === true || effectivePlan.includedPluginIds.includes(plugin.id) || planAssignedIds.has(plugin.id);
       const purchased = purchasedIds.has(plugin.id);
       const manual = manualGrantIds.has(plugin.id);
       const platformManaged = superOrganization && platformPackageIds.has(plugin.id);
@@ -259,6 +276,7 @@ export async function getTenantPluginCatalog(db: Db, tenantId: string) {
         permissions: Array.isArray(plugin.permissions) ? plugin.permissions : [],
         purchasable: plugin.purchasable,
         system: plugin.system,
+        marketplaceVisible: plugin.marketplaceVisible !== false,
         activationPolicy: plugin.activationPolicy ?? "manual",
         deviceConnector: plugin.deviceConnector === true,
         entitled: planEntitled || purchased || manual || platformManaged,

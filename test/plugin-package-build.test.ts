@@ -9,8 +9,56 @@ import { pathToFileURL } from "node:url";
 import { Script } from "node:vm";
 import { buildPluginPackages } from "../scripts/build-plugin-packages.mjs";
 import { installSignedPluginZip } from "../src/core/plugin-zip-installer.js";
+import { CORE_RUNTIME_PLUGIN_IDS } from "../src/core/plugin-package.js";
+import { BUILT_IN_PLANS, TRUSTED_PLUGIN_PACKAGES, resolvePluginDependencyOrder } from "../src/core/plugin-entitlements.js";
 
 const distReady = existsSync(join(process.cwd(), "dist/plugins/documents/documents.plugin.js"));
+
+
+
+test("system identity modules ship in Core, cannot be shadowed by ZIPs, and remain permission-aware", async () => {
+  const runtime = await readFile(join(process.cwd(), "src/index.ts"), "utf8");
+  const registry = await readFile(join(process.cwd(), "src/core/platform-plugin-registry.ts"), "utf8");
+  const entitlements = await readFile(join(process.cwd(), "src/core/plugin-entitlements.ts"), "utf8");
+  const tenantContext = await readFile(join(process.cwd(), "src/core/tenant-context.ts"), "utf8");
+  const organizations = await readFile(join(process.cwd(), "src/plugins/organizations/organizations.plugin.ts"), "utf8");
+  const platformAdmin = await readFile(join(process.cwd(), "src/plugins/platform-admin/platform-admin.plugin.ts"), "utf8");
+  for (const id of ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area", "bee-access"]) {
+    assert.equal(CORE_RUNTIME_PLUGIN_IDS.has(id), true);
+    const exportNames: Record<string, string> = {
+      "bee-identity": "beeIdentityPlugin",
+      "bee-relationships": "beeRelationshipsPlugin",
+      "bee-organizations": "beeOrganizationsPlugin",
+      "bee-accounts": "beeAccountsPlugin",
+      "bee-access": "beeAccessPlugin",
+      "bee-personal-area": "beePersonalAreaPlugin"
+    };
+    assert.ok(runtime.includes("plugins.register(" + exportNames[id] + ")"), id + " must be registered in the Core runtime");
+  }
+  assert.match(runtime, /pluginId:\s*\{\s*\$nin:\s*\[\.\.\.CORE_RUNTIME_PLUGIN_IDS\]/, "signed ZIPs must not shadow system modules bundled in Core");
+  assert.match(registry, /definition\.system\s*\?\s*\{\s*status:\s*"installed"/, "system packages must be installed in the platform registry at startup");
+  assert.match(entitlements, /\.filter\(plugin => plugin\.system\)/, "system packages must be provisioned regardless of tenant plan");
+  assert.match(tenantContext, /system:\s*true/, "system packages must remain entitled for authorization even under custom plans");
+  assert.match(organizations, /await getTenantSubscription\(db,id\)/, "new tenants must receive system plugin installations before activation");
+  assert.match(platformAdmin, /for\(const tenant of activeTenants\)await getTenantSubscription\(db,tenant\.id\)/, "existing tenants must be backfilled at startup");
+  assert.match(runtime, /plugin\.category !== "platform" \|\| plugin\.system/, "system package permissions must be available to tenant authorization");
+});
+
+test("all six Bee foundation modules are non-purchasable system packages included in every clean plan", () => {
+  const expected = ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area", "bee-access"];
+  for (const id of expected) {
+    const definition = TRUSTED_PLUGIN_PACKAGES.find(item => item.id === id);
+    assert.ok(definition, id + " must be present in the trusted system package registry");
+    assert.equal(definition.system, true);
+    assert.equal(definition.marketplaceVisible, false);
+    assert.equal(definition.purchasable, false);
+    assert.deepEqual(definition.includedInPlans.sort(), ["enterprise", "pro", "starter"]);
+    assert.equal(definition.activationPolicy, "automatic");
+    assert.deepEqual((definition.permissions ?? []).map(permission => permission.key).sort(), [id + ".read", id + ".write"]);
+    for (const plan of BUILT_IN_PLANS) assert.ok(plan.includedPluginIds.includes(id), plan.id + " must include " + id);
+  }
+  assert.deepEqual(resolvePluginDependencyOrder("bee-organizations"), ["bee-identity", "bee-relationships"]);
+});
 
 test("RSA publisher keys use SHA-256 and are accepted by the runtime ZIP verifier", { skip: !distReady }, async () => {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 3072 });
@@ -36,7 +84,7 @@ test("RSA publisher keys use SHA-256 and are accepted by the runtime ZIP verifie
   }
 });
 
-test("five first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
+test("eleven first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const root = await mkdtemp(join(tmpdir(), "bee-first-party-packages-"));
   try {
@@ -60,7 +108,7 @@ test("five first-party modules build as independently signed ZIP packages", { sk
       }),
       /does not match/
     );
-    assert.deepEqual(built.map(item => item.id).sort(), ["connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
+    assert.deepEqual(built.map(item => item.id).sort(), ["bee-access", "bee-accounts", "bee-identity", "bee-organizations", "bee-personal-area", "bee-relationships", "connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.0.zip")), false, "a stale Connected Devices ZIP must be removed after a successful release build");
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.2.zip")), false, "the previous Connected Devices release must be removed after a successful release build");
     assert.ok(existsSync(join(archivesDirectory, "connected-devices-0.4.1.zip")), "the current Connected Devices release must be the only ZIP left in the output directory");
@@ -187,6 +235,44 @@ test("five first-party modules build as independently signed ZIP packages", { sk
         assert.match(script, /saveFolderShares/);
         assert.match(script, /dragstart/);
         assert.doesNotThrow(() => new Script(script), "the standalone Documents frontend must be valid JavaScript");
+      } else if (item.id === "bee-identity") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, []);
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/identity"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-identity.read", "bee-identity.write"]);
+      } else if (item.id === "bee-relationships") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity"]);
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/relationships"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-relationships.read", "bee-relationships.write"]);
+      } else if (item.id === "bee-personal-area") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-accounts", "bee-identity", "bee-relationships", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships", "bee-accounts"]);
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/personal-area"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-personal-area.read", "bee-personal-area.write"]);
+      } else if (item.id === "bee-access") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "bee-organizations", "bee-relationships", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships", "bee-organizations"]);
+        assert.equal(installed.manifest.activationPolicy, "automatic");
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/access"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-access.read", "bee-access.write"]);
+      } else if (item.id === "bee-accounts") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity"]);
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/accounts"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-accounts.read", "bee-accounts.write"]);
+      } else if (item.id === "bee-organizations") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "bee-relationships", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships"]);
+        assert.equal(installed.manifest.activationPolicy, "automatic");
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/business-organizations"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-organizations.read", "bee-organizations.write"]);
       } else {
         assert.equal(installed.manifest.frontend.routes.length, 0);
       }

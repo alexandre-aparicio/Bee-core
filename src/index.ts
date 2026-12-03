@@ -26,6 +26,13 @@ import { notificationsPlugin } from "./plugins/notifications/notifications.plugi
 import { mailPlugin } from "./plugins/mail/mail.plugin.js";
 import { platformAdminPlugin } from "./plugins/platform-admin/platform-admin.plugin.js";
 import { localizationPlugin } from "./plugins/localization/localization.plugin.js";
+import { beeIdentityPlugin } from "./plugins/bee-identity/bee-identity.plugin.js";
+import { beeRelationshipsPlugin } from "./plugins/bee-relationships/bee-relationships.plugin.js";
+import { beeOrganizationsPlugin } from "./plugins/bee-organizations/bee-organizations.plugin.js";
+import { beeAccessPlugin } from "./plugins/bee-access/bee-access.plugin.js";
+
+import { beeAccountsPlugin } from "./plugins/bee-accounts/bee-accounts.plugin.js";
+import { beePersonalAreaPlugin } from "./plugins/bee-personal-area/bee-personal-area.plugin.js";
 
 const logger: BeeLogger = {
   info: (message, context) => console.log("[INFO]", message, context ?? ""),
@@ -176,6 +183,13 @@ plugins.register(platformAdminPlugin);
 plugins.register(notificationsPlugin);
 plugins.register(mailPlugin);
 plugins.register(localizationPlugin);
+// System identity modules ship in every Core image; signed ZIPs remain available for independent package distribution.
+plugins.register(beeIdentityPlugin);
+plugins.register(beeRelationshipsPlugin);
+plugins.register(beeOrganizationsPlugin);
+plugins.register(beeAccountsPlugin);
+plugins.register(beeAccessPlugin);
+plugins.register(beePersonalAreaPlugin);
 
 app.get("/health", async () => ({
   status: "ok",
@@ -278,7 +292,7 @@ async function loadSignedZipPlugins(): Promise<Map<string,string>> {
   const failures = new Map<string,string>();
   const db = mongoClient.db(environment.mongoDbName);
   const registry = db.collection("platform_plugin_packages");
-  const packages = await registry.find({ source: "zip", status: "installed" }).sort({ pluginId: 1 }).toArray();
+  const packages = await registry.find({ source: "zip", status: "installed", pluginId: { $nin: [...CORE_RUNTIME_PLUGIN_IDS] } }).sort({ pluginId: 1 }).toArray();
   for (const item of packages) {
     try {
       const plugin = await loadSignedZipPlugin(item);
@@ -331,7 +345,7 @@ async function bootstrap(): Promise<void> {
     },
     getTenantPluginPermissions: async (tenantId: string) => {
       const catalog = await getTenantPluginCatalog(db, tenantId);
-      return catalog.filter(plugin => plugin.category !== "platform" && plugin.entitled && plugin.installed && plugin.enabled)
+      return catalog.filter(plugin => (plugin.category !== "platform" || plugin.system) && plugin.entitled && plugin.installed && plugin.enabled)
         .flatMap(plugin => (plugin.permissions ?? []).map(permission => ({
           pluginId: plugin.id, key: permission.key, module: permission.module,
           resource: permission.resource, action: permission.action, label: permission.label

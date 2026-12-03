@@ -50,13 +50,14 @@ export async function seedBundledPlatformPackages(
     category: string;
     dependencies: string[];
     activationPolicy?: "automatic" | "manual";
+    system?: boolean;
   }>
 ): Promise<void> {
   const packages = db.collection<PlatformPluginPackage>("platform_plugin_packages");
   const now = new Date();
   for (const definition of definitions) {
     const existing = await packages.findOne({ pluginId: definition.id });
-    if (existing?.source === "zip" || existing?.status === "deprecated") continue;
+    if ((existing?.source === "zip" && !definition.system) || existing?.status === "deprecated") continue;
     await packages.updateOne(
       { pluginId: definition.id },
       {
@@ -67,13 +68,12 @@ export async function seedBundledPlatformPackages(
           category: definition.category,
           dependencies: definition.dependencies,
           ...(definition.activationPolicy ? { activationPolicy: definition.activationPolicy } : {}),
+          ...(definition.system ? { status: "installed", source: "bundled", runtimeState: "loaded", globallyEnabled: true, installedAt: existing?.installedAt ?? now } : {}),
           updatedAt: now
         },
         $setOnInsert: {
           pluginId: definition.id,
-          status: "available",
-          source: "bundled",
-          installedAt: null,
+          ...(!definition.system ? { status: "available", source: "bundled", installedAt: null } : {}),
           installedBy: null,
           createdAt: now
         }

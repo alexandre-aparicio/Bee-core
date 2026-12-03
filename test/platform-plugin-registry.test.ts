@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient } from "mongodb";
 import { BUILT_IN_PLANS, RETIRED_PACKAGE_POLICIES, TRUSTED_PLUGIN_PACKAGES } from "../src/plugins/plugin-manifest-registry.js";
+import { getTenantSubscription } from "../src/core/plugin-entitlements.js";
 import {
   ensurePlatformPluginRegistry,
   listPlatformPluginPackages,
@@ -13,6 +14,165 @@ import {
 } from "../src/core/platform-plugin-registry.js";
 
 const mongoUri = process.env.MONGODB_TEST_URI;
+
+test("clean tenant provisioning installs all six Bee foundation modules and is idempotent", { skip: !mongoUri }, async () => {
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_six_system_modules_" + Date.now());
+  const tenantId = "tenant-system-modules";
+  const expected = [
+    "bee-identity",
+    "bee-relationships",
+    "bee-organizations",
+    "bee-accounts",
+    "bee-access",
+    "bee-personal-area"
+  ];
+  try {
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+
+    for (const pluginId of expected) {
+      const globalPackage = await db.collection("platform_plugin_packages").findOne({ pluginId });
+      assert.equal(globalPackage?.status, "installed", pluginId + " must be installed in the Core package registry");
+      assert.equal(globalPackage?.source, "bundled", pluginId + " must ship with Core");
+      assert.equal(globalPackage?.runtimeState, "loaded", pluginId + " must be runtime-ready");
+      assert.equal(globalPackage?.version, "0.1.0");
+    }
+
+    await getTenantSubscription(db, tenantId);
+    await getTenantSubscription(db, tenantId);
+
+    for (const pluginId of expected) {
+      const installation = await db.collection("tenant_plugin_installations").findOne({ tenantId, pluginId });
+      assert.ok(installation, pluginId + " must be provisioned for a new Tenant");
+      assert.equal(installation?.version, "0.1.0");
+      assert.equal(installation?.status, "installed");
+      assert.equal(installation?.enabled, true);
+      assert.equal(
+        await db.collection("tenant_plugin_installations").countDocuments({ tenantId, pluginId }),
+        1,
+        pluginId + " provisioning must be idempotent"
+      );
+    }
+  } finally {
+    await db.dropDatabase();
+    await client.close();
+  }
+});
+
+test("existing tenant backfill preserves subscription and repairs all six system module installations", { skip: !mongoUri }, async () => {
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_existing_tenant_system_modules_" + Date.now());
+  const tenantId = "tenant-existing-system-modules";
+  const originalInstalledAt = new Date("2025-01-15T10:00:00.000Z");
+  try {
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+    await db.collection("tenant_subscriptions").insertOne({
+      id: "existing-subscription",
+      tenantId,
+      planId: "enterprise",
+      status: "active",
+      startedAt: originalInstalledAt,
+      currentPeriodEnd: null,
+      updatedAt: originalInstalledAt
+    });
+    // Simulate an older tenant: one outdated/disabled system module and no other system rows.
+    await db.collection("tenant_plugin_installations").insertOne({
+      id: "old-identity-installation",
+      tenantId,
+      pluginId: "bee-identity",
+      version: "0.0.1",
+      status: "installed",
+      enabled: false,
+      installedAt: originalInstalledAt,
+      updatedAt: originalInstalledAt
+    });
+
+    const subscription = await getTenantSubscription(db, tenantId);
+    assert.equal(subscription.id, "existing-subscription");
+    assert.equal(subscription.planId, "enterprise");
+    assert.equal(subscription.status, "active");
+
+    const expected = [
+      "bee-identity",
+      "bee-relationships",
+      "bee-organizations",
+      "bee-accounts",
+      "bee-access",
+      "bee-personal-area"
+    ];
+    for (const pluginId of expected) {
+      const installation = await db.collection("tenant_plugin_installations").findOne({ tenantId, pluginId });
+      assert.ok(installation, pluginId + " must be backfilled for an existing Tenant");
+      assert.equal(installation?.version, "0.1.0");
+      assert.equal(installation?.status, "installed");
+      assert.equal(installation?.enabled, true);
+      assert.equal(
+        await db.collection("tenant_plugin_installations").countDocuments({ tenantId, pluginId }),
+        1,
+        pluginId + " backfill must not create duplicates"
+      );
+    }
+    const repairedIdentity = await db.collection("tenant_plugin_installations").findOne({ tenantId, pluginId: "bee-identity" });
+    assert.equal(repairedIdentity?.id, "old-identity-installation");
+    assert.equal(repairedIdentity?.installedAt?.toISOString(), originalInstalledAt.toISOString());
+
+    // A second startup/backfill must leave the six installations stable.
+    await getTenantSubscription(db, tenantId);
+    assert.equal(await db.collection("tenant_plugin_installations").countDocuments({ tenantId, pluginId: { $in: expected } }), 6);
+    const subscriptionCount = await db.collection("tenant_subscriptions").countDocuments({ tenantId });
+    assert.equal(subscriptionCount, 1, "backfill must not replace or duplicate the existing subscription");
+  } finally {
+    await db.dropDatabase();
+    await client.close();
+  }
+});
+
+test("system module provisioning is isolated per tenant", { skip: !mongoUri }, async () => {
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_system_module_tenant_isolation_" + Date.now());
+  const tenantA = "tenant-isolation-a";
+  const tenantB = "tenant-isolation-b";
+  const expected = [
+    "bee-identity",
+    "bee-relationships",
+    "bee-organizations",
+    "bee-accounts",
+    "bee-access",
+    "bee-personal-area"
+  ];
+  try {
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+    await getTenantSubscription(db, tenantA);
+    await getTenantSubscription(db, tenantB);
+
+    for (const pluginId of expected) {
+      const rows = await db.collection("tenant_plugin_installations")
+        .find({ pluginId, tenantId: { $in: [tenantA, tenantB] } })
+        .toArray();
+      assert.deepEqual(rows.map(row => row.tenantId).sort(), [tenantA, tenantB].sort(),
+        pluginId + " must have an independent installation for each tenant");
+      assert.equal(await db.collection("tenant_plugin_installations").countDocuments({ tenantId: tenantA, pluginId }), 1);
+      assert.equal(await db.collection("tenant_plugin_installations").countDocuments({ tenantId: tenantB, pluginId }), 1);
+    }
+
+    await db.collection("tenant_plugin_installations").updateOne(
+      { tenantId: tenantA, pluginId: "bee-access" },
+      { $set: { enabled: false } }
+    );
+    assert.equal((await db.collection("tenant_plugin_installations").findOne({ tenantId: tenantA, pluginId: "bee-access" }))?.enabled, false);
+    assert.equal((await db.collection("tenant_plugin_installations").findOne({ tenantId: tenantB, pluginId: "bee-access" }))?.enabled, true,
+      "changing one tenant's installation must not alter another tenant's installation");
+  } finally {
+    await db.dropDatabase();
+    await client.close();
+  }
+});
 
 test("platform package registry separates global package state from tenant installations", { skip: !mongoUri }, async () => {
   const client = new MongoClient(mongoUri!);
@@ -325,4 +485,133 @@ test("Connected Devices is not a trusted bundle or built-in plan entitlement", (
   assert.equal(TRUSTED_PLUGIN_PACKAGES.some(plugin => plugin.id === "connected-devices"), false);
   assert.equal(BUILT_IN_PLANS.some(plan => plan.visiblePluginIds.includes("connected-devices") || plan.includedPluginIds.includes("connected-devices")), false);
   assert.equal(RETIRED_PACKAGE_POLICIES.some(policy => policy.id === "connected-devices"), false, "legacy feature packages are retired by generic ownership discovery, not a Connected Devices Core exception");
+});
+
+
+// End-to-end integration of the six foundation modules through their real Fastify routes.
+test("six Bee foundation modules integrate identity, account, relationship, organization, access and personal area flows", { skip: !mongoUri }, async () => {
+  const { default: Fastify } = await import("fastify");
+  const { default: fastifyJwt } = await import("@fastify/jwt");
+  const { beeIdentityPlugin } = await import("../src/plugins/bee-identity/bee-identity.plugin.js");
+  const { beeRelationshipsPlugin } = await import("../src/plugins/bee-relationships/bee-relationships.plugin.js");
+  const { beeOrganizationsPlugin } = await import("../src/plugins/bee-organizations/bee-organizations.plugin.js");
+  const { beeAccountsPlugin } = await import("../src/plugins/bee-accounts/bee-accounts.plugin.js");
+  const { beeAccessPlugin } = await import("../src/plugins/bee-access/bee-access.plugin.js");
+  const { beePersonalAreaPlugin } = await import("../src/plugins/bee-personal-area/bee-personal-area.plugin.js");
+  const { maskTenantId, maskUserId } = await import("../src/core/session-id.js");
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_six_modules_http_integration_" + Date.now());
+  const app = Fastify();
+  const secret = "integration-session-secret-that-is-at-least-32-chars";
+  const tenantId = "tenant-six-module-flow";
+  const userId = "user-six-module-flow";
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  const dashboardSessionId = "session-dashboard-six-modules";
+  const publicSessionId = "session-public-six-modules";
+  const expected = ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-access", "bee-personal-area"];
+  try {
+    await app.register(fastifyJwt, { secret: "integration-jwt-secret-that-is-at-least-32-chars" });
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+    await db.collection("tenants").insertOne({ id: tenantId, kind: "super", status: "active" });
+    await db.collection("users").insertOne({ id: userId, email: "integration@example.test", enabled: true, allowedClients: ["dashboard", "public"] });
+    await db.collection("memberships").insertOne({ userId, tenantId, role: "owner", status: "active" });
+    await db.collection("tenant_plugin_installations").insertMany(expected.map(pluginId => ({ tenantId, pluginId, version: "0.1.0", status: "installed", enabled: true })));
+    await db.collection("plugin_catalog").insertMany(TRUSTED_PLUGIN_PACKAGES.filter(item => expected.includes(item.id)).map(item => ({
+      id: item.id, name: item.name, version: item.version, status: "published", system: true, permissions: item.permissions ?? []
+    })));
+    await db.collection("refresh_sessions").insertMany([
+      { id: dashboardSessionId, userId, tenantId, client: "dashboard", expiresAt, revokedAt: null },
+      { id: publicSessionId, userId, tenantId, client: "public", expiresAt, revokedAt: null }
+    ]);
+    const ctx = {
+      appName: "Bee-Core integration", version: "0.3.1", events: {} as any,
+      logger: { info() {}, warn() {}, error() {} }, server: app, mongoClient: client,
+      config: { mongoDbName: db.databaseName, sessionIdSecret: secret }
+    } as any;
+    for (const plugin of [beeIdentityPlugin, beeRelationshipsPlugin, beeOrganizationsPlugin, beeAccountsPlugin, beeAccessPlugin, beePersonalAreaPlugin]) {
+      await plugin.initialize?.(ctx);
+    }
+    await app.ready();
+    const authHeader = async (sessionId: string, clientType: "dashboard" | "public") => {
+      const session = { sessionId, expiresAt };
+      const token = app.jwt.sign({
+        aud: "bee-core", client: clientType, sid: sessionId,
+        sub: maskUserId(userId, session, secret), tenantRef: maskTenantId(tenantId, session, secret)
+      });
+      return { authorization: "Bearer " + token };
+    };
+    const dashboard = await authHeader(dashboardSessionId, "dashboard");
+    const publicClient = await authHeader(publicSessionId, "public");
+
+    const accountResponse = await app.inject({ method: "GET", url: "/accounts/me", headers: dashboard });
+    assert.equal(accountResponse.statusCode, 200, accountResponse.body);
+    const accountIdentityId = accountResponse.json().identity.id as string;
+
+    // Enforce the client boundary: public sessions must not enter dashboard APIs,
+    // and dashboard sessions must not impersonate the public Personal Area client.
+    for (const [url, label] of [
+      ["/accounts/me", "Bee Accounts"],
+      ["/identity/parties", "Bee Identity"],
+      ["/access/permissions", "Bee Access"]
+    ] as const) {
+      const denied = await app.inject({ method: "GET", url, headers: publicClient });
+      assert.equal(denied.statusCode, 403, label + " must reject public-client sessions");
+    }
+    const dashboardPersonalArea = await app.inject({
+      method: "GET", url: "/personal-area/me", headers: dashboard
+    });
+    assert.equal(dashboardPersonalArea.statusCode, 403, "Bee Personal Area must reject dashboard sessions");
+
+    const businessResponse = await app.inject({
+      method: "POST", url: "/identity/parties", headers: dashboard,
+      payload: { type: "business", displayName: "Integration Business", business: { legalName: "Integration Business SL", taxCountry: "ES", taxId: "B12345678" } }
+    });
+    assert.equal(businessResponse.statusCode, 201, businessResponse.body);
+    const businessPartyId = businessResponse.json().party.id as string;
+
+    const relationshipResponse = await app.inject({
+      method: "POST", url: "/relationships", headers: dashboard,
+      payload: { fromPartyId: accountIdentityId, toPartyId: businessPartyId, type: "employment", title: "Integration tester" }
+    });
+    assert.equal(relationshipResponse.statusCode, 201, relationshipResponse.body);
+
+    const organizationResponse = await app.inject({
+      method: "POST", url: "/business-organizations", headers: dashboard,
+      payload: { businessPartyId }
+    });
+    assert.equal(organizationResponse.statusCode, 201, organizationResponse.body);
+    const organizationId = organizationResponse.json().organization.id as string;
+    const unitResponse = await app.inject({
+      method: "POST", url: "/business-organizations/" + organizationId + "/units", headers: dashboard,
+      payload: { name: "Integration Team", kind: "team", code: "INT" }
+    });
+    assert.equal(unitResponse.statusCode, 201, unitResponse.body);
+
+    const personalResponse = await app.inject({ method: "GET", url: "/personal-area/me", headers: publicClient });
+    assert.equal(personalResponse.statusCode, 200, personalResponse.body);
+    assert.equal(personalResponse.json().person.id, accountIdentityId);
+    const personalRelationships = await app.inject({ method: "GET", url: "/personal-area/relationships", headers: publicClient });
+    assert.equal(personalRelationships.statusCode, 200, personalRelationships.body);
+    assert.equal(personalRelationships.json().relationships.length, 1);
+    assert.equal(personalRelationships.json().relationships[0].business.id, businessPartyId);
+
+    const organizationList = await app.inject({ method: "GET", url: "/business-organizations", headers: dashboard });
+    assert.equal(organizationList.statusCode, 200, organizationList.body);
+    assert.equal(organizationList.json().organizations.length, 1);
+    assert.equal(organizationList.json().organizations[0].businessPartyId, businessPartyId);
+    const accessPermissions = await app.inject({ method: "GET", url: "/access/permissions", headers: dashboard });
+    assert.equal(accessPermissions.statusCode, 200, accessPermissions.body);
+    const permissionCatalog = accessPermissions.json().catalog as Array<{ key: string }>;
+    for (const permissionKey of ["bee-identity.read", "bee-relationships.read", "bee-organizations.read", "bee-accounts.read", "bee-access.read", "bee-personal-area.read"]) {
+      assert.ok(permissionCatalog.some(item => item.key === permissionKey), permissionKey + " must be exposed by Bee Access");
+    }
+    const registeredPermissions = await db.collection("plugin_catalog").find({ id: { $in: expected } }).toArray();
+    assert.equal(registeredPermissions.length, 6, "Bee Access must resolve all six registered system modules");
+  } finally {
+    await app.close();
+    await db.dropDatabase();
+    await client.close();
+  }
 });
