@@ -1,0 +1,66 @@
+<section class="profile-page">
+  <header class="profile-heading">
+    <div>
+      <p class="profile-eyebrow">BEE-CORE / CUENTA PERSONAL</p>
+      <h1>Mi perfil</h1>
+      <p class="profile-intro">Gestiona tu identidad personal y consulta los datos de tu cuenta.</p>
+    </div>
+    @if (profile) {
+      <div class="profile-summary">
+        <div class="profile-avatar">{{ initials }}</div>
+        <div><strong>{{ displayName }}</strong><span>{{ profile.account.email }}</span></div>
+      </div>
+    }
+  </header>
+
+  @if (loading) {
+    <div class="profile-state"><span class="profile-spinner"></span><span>Cargando tu perfil…</span></div>
+  } @else {
+    @if (error) { <div class="profile-message profile-message--error" role="alert">{{ error }}</div> }
+    @if (success) { <div class="profile-message profile-message--success" role="status">{{ success }}</div> }
+
+    @if (profile) {
+      <div class="profile-grid">
+        <section class="profile-card profile-card--identity">
+          <div class="profile-card-heading">
+            <span class="profile-card-icon"><bee-icon name="user" size="19px"></bee-icon></span>
+            <div><h2>Datos personales</h2><p>Información vinculada a tu identidad Bee.</p></div>
+          </div>
+          <form (submit)="saveProfile($event)">
+            <div class="profile-fields">
+              <label>Nombre legal<input name="legalFirstName" [(ngModel)]="legalFirstName" maxlength="120" autocomplete="given-name"></label>
+              <label>Apellidos<input name="legalLastName" [(ngModel)]="legalLastName" maxlength="120" autocomplete="family-name"></label>
+              <label class="profile-field--wide">Nombre preferido<input name="preferredName" [(ngModel)]="preferredName" maxlength="120" autocomplete="nickname"><small>Es el nombre que se utilizará para dirigirse a ti dentro de Bee.</small></label>
+            </div>
+            <div class="profile-actions"><button type="submit" [disabled]="busy">{{ busy ? 'Guardando…' : 'Guardar cambios' }}</button></div>
+          </form>
+        </section>
+
+        <section class="profile-card">
+          <div class="profile-card-heading">
+            <span class="profile-card-icon"><bee-icon name="security" size="19px"></bee-icon></span>
+            <div><h2>Cuenta de acceso</h2><p>Datos administrados por Core Auth.</p></div>
+          </div>
+          <div class="profile-details">
+            <div><span>Correo de acceso</span><strong>{{ profile.account.email }}</strong></div>
+            <div><span>Estado de la cuenta</span><strong class="profile-status" [class.profile-status--inactive]="!profile.account.enabled">{{ profile.account.enabled ? 'Activa' : 'Desactivada' }}</strong></div>
+            <div><span>Identificador de identidad</span><strong class="profile-id">{{ profile.identity.id }}</strong></div>
+          </div>
+          <p class="profile-note">El correo, la contraseña, la autenticación multifactor y las sesiones se gestionan desde Core Auth. Esta página no modifica credenciales.</p>
+        </section>
+
+        <section class="profile-card profile-card--workspace">
+          <div class="profile-card-heading">
+            <span class="profile-card-icon"><bee-icon name="company" size="19px"></bee-icon></span>
+            <div><h2>Espacio de trabajo actual</h2><p>Contexto activo de esta sesión.</p></div>
+          </div>
+          <div class="profile-workspace">
+            <div class="profile-workspace-mark">{{ (workspaceName || 'B').slice(0, 1).toUpperCase() }}</div>
+            <div><strong>{{ workspaceName || 'Bee workspace' }}</strong><span>{{ workspaceRole || 'Miembro' }}</span></div>
+          </div>
+          <p class="profile-note">Tu identidad personal es independiente de la empresa y del espacio de trabajo. Cambiar de espacio no crea otra cuenta de acceso.</p>
+        </section>
+      </div>
+    }
+  }
+</section>
