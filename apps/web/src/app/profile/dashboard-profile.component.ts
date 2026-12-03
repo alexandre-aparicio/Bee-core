@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BeeIconComponent } from '../core/icons/bee-icon.component';
 
@@ -21,6 +21,7 @@ type AccountProfile = {
   styleUrl: './dashboard-profile.component.css'
 })
 export class BeeDashboardProfileComponent implements OnChanges {
+  constructor(private readonly changeDetector: ChangeDetectorRef) {}
   @Input({ required: true }) accessToken = '';
   @Input({ required: true }) tenantId = '';
   @Input() workspaceName = '';
@@ -37,7 +38,9 @@ export class BeeDashboardProfileComponent implements OnChanges {
   private requestRevision = 0;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['accessToken'] || changes['tenantId']) void this.load();
+    // /accounts/me is account-scoped, not workspace-scoped. Changing workspace
+    // must not start a second request or leave an older request controlling the UI.
+    if (changes['accessToken']) void this.load();
   }
 
   private async request(path: string, init: RequestInit = {}): Promise<any> {
@@ -56,11 +59,13 @@ export class BeeDashboardProfileComponent implements OnChanges {
     this.error = '';
     this.success = '';
     this.profile = null;
-    if (!this.accessToken || !this.tenantId) {
+    if (!this.accessToken) {
       this.loading = false;
-      this.error = 'No hay una sesión o un espacio de trabajo activo.';
+      this.error = 'No hay una sesión activa.';
+      this.changeDetector.detectChanges();
       return;
     }
+    this.changeDetector.detectChanges();
     try {
       const result = await this.request('/accounts/me');
       if (revision !== this.requestRevision) return;
@@ -71,7 +76,12 @@ export class BeeDashboardProfileComponent implements OnChanges {
     } catch (error) {
       if (revision === this.requestRevision) this.error = error instanceof Error ? error.message : 'No se pudo cargar tu perfil.';
     } finally {
-      if (revision === this.requestRevision) this.loading = false;
+      if (revision === this.requestRevision) {
+        this.loading = false;
+        // The dashboard can run with eager/zoneless change detection. Explicitly
+        // publish the settled request state so the spinner cannot remain visible.
+        this.changeDetector.detectChanges();
+      }
     }
   }
 
