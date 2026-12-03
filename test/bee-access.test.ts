@@ -64,3 +64,35 @@ test("Bee Access user-specific policies do not constrain other users", () => {
   assert.equal(hasTenantPermissionForScope(manager([userPolicy]), "bee-organizations.read", { type: "organization", id: "org-2" }), false);
   assert.equal(hasTenantPermissionForScope({ ...manager([userPolicy]), userId: "manager-2" }, "bee-organizations.read", { type: "organization", id: "org-2" }), true);
 });
+
+test("Bee Access tenant-wide deny overrides narrower allow policies", () => {
+  const context = manager([
+    policy({ scopeType: "organization", scopeId: "org-1" }),
+    policy({ id: "deny-tenant", effect: "deny", scopeType: "tenant", scopeId: undefined })
+  ]);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.read", { type: "organization", id: "org-1" }), false);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.read", { type: "unit", id: "unit-1", organizationId: "org-1" }), false);
+});
+
+test("Bee Access tenant-wide allow covers organizations and units unless a narrower deny applies", () => {
+  const context = manager([
+    policy({ scopeType: "tenant", scopeId: undefined }),
+    policy({ id: "deny-unit", effect: "deny", scopeType: "unit", scopeId: "unit-secret", organizationId: "org-1" })
+  ]);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.read", { type: "organization", id: "org-2" }), true);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.read", { type: "unit", id: "unit-public", organizationId: "org-1" }), true);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.read", { type: "unit", id: "unit-secret", organizationId: "org-1" }), false);
+});
+
+test("Bee Access policies for another permission never narrow the requested permission", () => {
+  const context = manager([policy({ permissionKey: "bee-organizations.write" })]);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.read", { type: "organization", id: "org-99" }), true);
+  assert.equal(hasTenantPermissionForScope(context, "bee-organizations.write", { type: "organization", id: "org-99" }), false);
+});
+
+test("Bee Access protected owners bypass scope restrictions but never bypass missing base permissions", () => {
+  const owner = { ...manager([policy({ effect: "deny", scopeType: "tenant", scopeId: undefined })]), role: "owner" };
+  assert.equal(hasTenantPermissionForScope(owner, "bee-organizations.read", { type: "organization", id: "org-99" }), true);
+  assert.equal(hasTenantPermissionForScope({ ...owner, permissions: [] }, "bee-organizations.read", { type: "organization", id: "org-99" }), false);
+});
+
