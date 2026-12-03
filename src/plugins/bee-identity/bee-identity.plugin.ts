@@ -63,7 +63,7 @@ export const beeIdentityPlugin: BeePlugin = {
       if (!context?.tenantId || !context?.userId) {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
-      const requiredPermission = write ? "identity.write" : "identity.read";
+      const requiredPermission = write ? "bee-identity.write" : "bee-identity.read";
       if (!Array.isArray(context.permissions) || !context.permissions.includes(requiredPermission)) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
