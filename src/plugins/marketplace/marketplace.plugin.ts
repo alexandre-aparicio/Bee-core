@@ -309,7 +309,7 @@ export const marketplacePlugin: BeePlugin = {
     ctx.server.get("/marketplace/plugins", async (request: any, reply: any) => {
       const tenant = await authenticate(request, reply);
       if (!tenant) return;
-      return { tenantId: mask(tenant,tenant.tenantId,"tenant"), plugins: (await getTenantPluginCatalog(db, tenant.tenantId)).map(plugin=>publicPlugin(tenant,plugin)) };
+      return { tenantId: mask(tenant,tenant.tenantId,"tenant"), plugins: (await getTenantPluginCatalog(db, tenant.tenantId)).filter(plugin=>!plugin.system).map(plugin=>publicPlugin(tenant,plugin)) };
     });
     ctx.server.put<{Params:{pluginId:string};Body:{enabled?:boolean}}>("/marketplace/plugins/:pluginId/activation",async(request:any,reply:any)=>{
       const tenant=await authenticate(request,reply);if(!tenant)return;
