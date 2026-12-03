@@ -14,7 +14,7 @@ Bee Identity is a Bee-core system module bundled into every Core runtime. Clean 
 
 ## API
 
-All endpoints are mounted under `/identity` by the signed package runtime.
+All endpoints are mounted under `/identity` by the Bee-core runtime.
 
 ### Health
 
