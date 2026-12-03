@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient } from "mongodb";
 import { BUILT_IN_PLANS, RETIRED_PACKAGE_POLICIES, TRUSTED_PLUGIN_PACKAGES } from "../src/plugins/plugin-manifest-registry.js";
+import { getTenantSubscription } from "../src/core/plugin-entitlements.js";
 import {
   ensurePlatformPluginRegistry,
   listPlatformPluginPackages,
@@ -13,6 +14,52 @@ import {
 } from "../src/core/platform-plugin-registry.js";
 
 const mongoUri = process.env.MONGODB_TEST_URI;
+
+test("clean tenant provisioning installs all six Bee foundation modules and is idempotent", { skip: !mongoUri }, async () => {
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_six_system_modules_" + Date.now());
+  const tenantId = "tenant-system-modules";
+  const expected = [
+    "bee-identity",
+    "bee-relationships",
+    "bee-organizations",
+    "bee-accounts",
+    "bee-access",
+    "bee-personal-area"
+  ];
+  try {
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+
+    for (const pluginId of expected) {
+      const globalPackage = await db.collection("platform_plugin_packages").findOne({ pluginId });
+      assert.equal(globalPackage?.status, "installed", pluginId + " must be installed in the Core package registry");
+      assert.equal(globalPackage?.source, "bundled", pluginId + " must ship with Core");
+      assert.equal(globalPackage?.runtimeState, "loaded", pluginId + " must be runtime-ready");
+      assert.equal(globalPackage?.version, "0.1.0");
+    }
+
+    await getTenantSubscription(db, tenantId);
+    await getTenantSubscription(db, tenantId);
+
+    for (const pluginId of expected) {
+      const installation = await db.collection("tenant_plugin_installations").findOne({ tenantId, pluginId });
+      assert.ok(installation, pluginId + " must be provisioned for a new Tenant");
+      assert.equal(installation?.version, "0.1.0");
+      assert.equal(installation?.status, "installed");
+      assert.equal(installation?.enabled, true);
+      assert.equal(
+        await db.collection("tenant_plugin_installations").countDocuments({ tenantId, pluginId }),
+        1,
+        pluginId + " provisioning must be idempotent"
+      );
+    }
+  } finally {
+    await db.dropDatabase();
+    await client.close();
+  }
+});
 
 test("platform package registry separates global package state from tenant installations", { skip: !mongoUri }, async () => {
   const client = new MongoClient(mongoUri!);
