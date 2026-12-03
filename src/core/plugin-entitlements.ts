@@ -185,14 +185,16 @@ export async function getTenantSubscription(db: Db, tenantId: string): Promise<T
   const plan = plansById.get(subscription.planId);
   if (plan) {
     const systemPackages = TRUSTED_PLUGIN_PACKAGES
-      .filter(plugin => plugin.system && plugin.includedInPlans.includes(plan.id))
+      .filter(plugin => plugin.system)
       .sort((a, b) => resolvePluginDependencyOrder(a.id).length - resolvePluginDependencyOrder(b.id).length);
     for (const plugin of systemPackages) {
+      const existing = await installations.findOne({ pluginId: plugin.id });
+      if (existing?.status === "installed" && existing.enabled !== false && existing.version === plugin.version) continue;
       const now = new Date();
       await installations.updateOne(
         { pluginId: plugin.id },
         {
-          $set: { version: plugin.version, status: "installed", enabled: true, installedAt: now, updatedAt: now },
+          $set: { version: plugin.version, status: "installed", enabled: true, installedAt: existing?.installedAt ?? now, updatedAt: now },
           $setOnInsert: { id: randomUUID() }
         },
         { upsert: true }
