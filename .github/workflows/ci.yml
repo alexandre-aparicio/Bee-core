@@ -81,9 +81,10 @@ jobs:
           unzip -t artifacts/plugin-packages/documents-0.1.5.zip
           unzip -p artifacts/plugin-packages/documents-0.1.5.zip bee-plugin.json > /tmp/documents-manifest.json
           node -e 'const m=require("/tmp/documents-manifest.json"); if(m.id!=="documents"||m.version!=="0.1.5"||m.package.signature==="PENDING_PUBLISHER_SIGNATURE"||!m.dependencies.some(d=>d.pluginId==="files")) process.exit(1); console.log("Documents 0.1.5 signed package verified")'
-          unzip -t artifacts/plugin-packages/bee-organizations-0.1.0.zip
-          unzip -p artifacts/plugin-packages/bee-organizations-0.1.0.zip bee-plugin.json > /tmp/bee-organizations-manifest.json
-          node -e 'const m=require("/tmp/bee-organizations-manifest.json"); const keys=m.permissions.map(p=>p.key); if(m.id!=="bee-organizations"||m.version!=="0.1.0"||!m.package.signature||m.activationPolicy!=="automatic"||!m.dependencies.some(d=>d.pluginId==="bee-identity")||!m.dependencies.some(d=>d.pluginId==="bee-relationships")||!keys.includes("bee-organizations.read")||!keys.includes("bee-organizations.write")) process.exit(1); console.log("Bee Organizations 0.1.0 signed system package, dependencies and permissions verified")'
+          for id in bee-identity bee-relationships bee-organizations bee-accounts bee-access bee-personal-area; do
+            test ! -f "artifacts/plugin-packages/$id-0.1.0.zip"
+          done
+          node -e 'const fs=require("node:fs"); const runtime=fs.readFileSync("src/index.ts","utf8"); const registry=fs.readFileSync("src/core/plugin-package.ts","utf8"); const names=["beeIdentityPlugin","beeRelationshipsPlugin","beeOrganizationsPlugin","beeAccountsPlugin","beeAccessPlugin","beePersonalAreaPlugin"]; for(const name of names) if(!runtime.includes("plugins.register("+name+")")) throw new Error("Missing Core registration: "+name); for(const id of ["bee-identity","bee-relationships","bee-organizations","bee-accounts","bee-access","bee-personal-area"]) if(!registry.includes(id)) throw new Error("Missing Core system package ID: "+id); console.log("Six Bee system modules are registered in Core and excluded from distributable ZIPs")'
           test -f artifacts/plugin-packages/time-tracking-connected-0.1.4.zip
           test ! -f artifacts/plugin-packages/time-tracking-connected-0.1.2.zip
           unzip -t artifacts/plugin-packages/time-tracking-connected-0.1.4.zip

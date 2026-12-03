@@ -14,12 +14,6 @@ const PACKAGES = [
   { id: "time-tracking-connected", name: "Time Tracking Connected", version: "0.1.4", entry: "plugins/time-tracking-connected/time-tracking-connected.plugin.js", dependencies: ["connected-devices", "time-tracking"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: ["connected-devices", "time-tracking"], activationPolicy: "manual", category: "productivity", description: "Connected-device actions for Control Horario.", frontend: { routes: [], apiPrefixes: ["/time-tracking-connected/device"] } },
   { id: "hello-world", name: "Hola Mundo", version: "0.1.0", entry: "plugins/hello-world/hello-world.plugin.js", dependencies: ["auth", "organizations"], requiredServices: [], tenantDependencies: [], activationPolicy: "manual", category: "website", description: "Minimal tenant plugin used to verify the generic package lifecycle.", frontend: { routes: [{ path: "/hello-world", component: "hello-world" }], entrypoint: "frontend/index.html", assets: ["frontend/index.html", "frontend/main.js"], apiPrefixes: [] } },
   { id: "documents", name: "Documents", version: "0.1.5", entry: "plugins/documents/documents.plugin.js", dependencies: ["auth", "organizations", "files"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: [], activationPolicy: "manual", category: "platform", description: "Tenant document library, folder ACLs and controlled public delivery.", frontendSource: "src/plugins/documents/frontend", frontend: { routes: [{ path: "/dashboard/documents", component: "documents" }], entrypoint: "frontend/index.html", assets: ["frontend/index.html", "frontend/main.js"], apiPrefixes: ["/documents", "/public/documents"] } },
-  { id: "bee-identity", name: "Bee Identity", version: "0.1.0", entry: "plugins/bee-identity/bee-identity.plugin.js", dependencies: ["auth", "organizations"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: [], activationPolicy: "automatic", category: "platform", description: "Tenant-scoped person and business identities, independent from accounts and Tenant workspaces.", frontend: { routes: [], apiPrefixes: ["/identity"] } },
-  { id: "bee-relationships", name: "Bee Relationships", version: "0.1.0", entry: "plugins/bee-relationships/bee-relationships.plugin.js", dependencies: ["auth", "organizations", "bee-identity"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: ["bee-identity"], activationPolicy: "automatic", category: "platform", description: "Tenant-scoped, time-aware relationships between people and real-world businesses.", frontend: { routes: [], apiPrefixes: ["/relationships"] } },
-  { id: "bee-organizations", name: "Bee Organizations", version: "0.1.0", entry: "plugins/bee-organizations/bee-organizations.plugin.js", dependencies: ["auth", "organizations", "bee-identity", "bee-relationships"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: ["bee-identity", "bee-relationships"], activationPolicy: "automatic", category: "platform", description: "Formal structures for real-world businesses: departments, locations, teams and people assignments, separate from Bee-Core Tenants.", frontend: { routes: [], apiPrefixes: ["/business-organizations"] } },
-  { id: "bee-accounts", name: "Bee Accounts", version: "0.1.0", entry: "plugins/bee-accounts/bee-accounts.plugin.js", dependencies: ["auth", "organizations", "bee-identity"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: ["bee-identity"], activationPolicy: "automatic", category: "platform", description: "Account-to-person identity linkage and self-service profile integration; Core Auth remains the credential owner.", frontend: { routes: [], apiPrefixes: ["/accounts"] } },
-  { id: "bee-access", name: "Bee Access", version: "0.1.0", entry: "plugins/bee-access/bee-access.plugin.js", dependencies: ["auth", "organizations", "bee-identity", "bee-relationships", "bee-organizations"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: ["bee-identity", "bee-relationships", "bee-organizations"], activationPolicy: "automatic", category: "platform", description: "Central tenant access policies, role and permission catalog, and resource scopes.", frontend: { routes: [], apiPrefixes: ["/access"] } },
-  { id: "bee-personal-area", name: "Bee Personal Area", version: "0.1.0", entry: "plugins/bee-personal-area/bee-personal-area.plugin.js", dependencies: ["auth", "organizations", "bee-identity", "bee-relationships", "bee-accounts"], requiredServices: ["mongoDbName", "sessionIdSecret"], tenantDependencies: ["bee-identity", "bee-relationships", "bee-accounts"], activationPolicy: "automatic", category: "platform", description: "Secure self-service personal portal for authenticated people and their own business relationships.", frontend: { routes: [], apiPrefixes: ["/personal-area"] } }
 ];
 
 
@@ -252,13 +246,14 @@ export async function buildPluginPackages({ privateKeyPem, publicKeyPem, outputD
 
   // A previous release ZIP must never remain beside the current package: the
   // platform upload workflow can otherwise accidentally select a stale archive.
-  for (const definition of PACKAGES) {
-    const currentArchive = definition.id + "-" + definition.version + ".zip";
+  for (const packageId of [...PACKAGES.map(definition => definition.id), "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-access", "bee-personal-area"]) {
+    const currentArchive = PACKAGES.find(definition => definition.id === packageId);
+    const currentFilename = currentArchive ? packageId + "-" + currentArchive.version + ".zip" : null;
     for (const filename of await readdir(output)) {
-      const versionedArchive = filename.startsWith(definition.id + "-")
-        ? filename.slice((definition.id + "-").length)
+      const versionedArchive = filename.startsWith(packageId + "-")
+        ? filename.slice((packageId + "-").length)
         : "";
-      if (/^\d+\.\d+\.\d+\.zip$/.test(versionedArchive) && filename !== currentArchive) {
+      if (/^\d+\.\d+\.\d+\.zip$/.test(versionedArchive) && filename !== currentFilename) {
         await unlink(join(output, filename));
       }
     }
