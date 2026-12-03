@@ -32,6 +32,8 @@ The modules deliberately separate four concepts:
 
 A real-world business is represented as an identity party. Its formal divisions, departments, branches and teams are modeled by Bee Organizations. Neither is represented by creating a new Core Tenant.
 
+The existing Organization / Company profile remains the tenant-facing source for the company's name, legal name, tax identifier, contact details, address, industry and description. The Core Organizations API synchronizes that profile idempotently into a tenant-scoped Bee Identity business party and a Bee Organizations business structure. A `company_identity_links` record binds each Tenant to its business party and organization, so profile edits update the same records rather than creating duplicate companies. Tax identifiers are represented in Bee Identity only by a keyed HMAC when the country is supplied as an ISO two-letter code; the plaintext value remains in the existing protected company profile. The Tenant itself remains the workspace and is not duplicated.
+
 ## Authorization and client boundaries
 
 - Tenant context is derived from the verified request/session context; records and lookups are Tenant-scoped.
