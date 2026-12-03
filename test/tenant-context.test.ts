@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient } from "mongodb";
-import { hasTenantPermission, hasTenantPermissionForScope, resolveTenantContext, resolveTenantUserAccessContext, type TenantClaims } from "../src/core/tenant-context.js";
+import { hasTenantPermission, resolveTenantContext, resolveTenantUserAccessContext, type TenantClaims } from "../src/core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../src/core/access-policy.js";
 import { maskResourceId, maskTenantId } from "../src/core/session-id.js";
 
 const uri = process.env.MONGODB_TEST_URI;
