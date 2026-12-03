@@ -22,6 +22,6 @@ test("Bee Accounts is registered as an automatic non-purchasable system module",
     readFile(new URL("../scripts/build-plugin-packages.mjs", import.meta.url), "utf8")
   ]);
   assert.match(runtime, /plugins\.register\(beeAccountsPlugin\)/);
-  assert.match(registry, /id: "bee-accounts"[\\s\\S]*?purchasable: false[\\s\\S]*?system: true[\\s\\S]*?activationPolicy: "automatic"/);
+  assert.match(registry, /id: "bee-accounts"[\s\S]*?purchasable: false[\s\S]*?system: true[\s\S]*?activationPolicy: "automatic"/);
   assert.match(packageBuilder, /id: "bee-accounts"/);
 });
