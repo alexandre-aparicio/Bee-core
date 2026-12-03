@@ -30,6 +30,7 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     includedInPlans: ["starter", "pro", "enterprise"],
     purchasable: false,
     system: true,
+    marketplaceVisible: false,
     dependencies: [],
     activationPolicy: "automatic",
     permissions: [
@@ -49,6 +50,7 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     includedInPlans: ["starter", "pro", "enterprise"],
     purchasable: false,
     system: true,
+    marketplaceVisible: false,
     dependencies: ["bee-identity"],
     activationPolicy: "automatic",
     permissions: [
@@ -68,6 +70,7 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     includedInPlans: ["starter", "pro", "enterprise"],
     purchasable: false,
     system: true,
+    marketplaceVisible: false,
     dependencies: ["bee-identity", "bee-relationships"],
     activationPolicy: "automatic",
     permissions: [
