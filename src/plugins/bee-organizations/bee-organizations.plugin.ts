@@ -91,6 +91,12 @@ export const beeOrganizationsPlugin: BeePlugin = {
       return { tenantId: context.tenantId, userId: context.userId, context };
     };
 
+    const canReadOrganization = async (context: Awaited<ReturnType<typeof resolveTenantContext>> & {}, tenantId: string, organizationId: string) => {
+      if (hasTenantPermissionForScope(context, "bee-organizations.read", { type: "organization", id: organizationId })) return true;
+      const scopedUnits = await units.find({ tenantId, organizationId, status: "active" }).toArray();
+      return scopedUnits.some(unit => hasTenantPermissionForScope(context, "bee-organizations.read", { type: "unit", id: unit.id, organizationId }));
+    };
+
     ctx.server.get("/business-organizations/health", async () => ({ status: "ok", module: "bee-organizations", version: "0.1.0" }));
 
     ctx.server.get("/business-organizations", async (request: any, reply: any) => {
@@ -98,14 +104,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!auth) return;
       const rows = await organizations.find({ tenantId: auth.tenantId, status: "active" }).sort({ name: 1 }).limit(200).toArray();
       const visible = [];
-      for (const row of rows) {
-        if (hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "organization", id: row.id })) {
-          visible.push(row);
-          continue;
-        }
-        const scopedUnits = await units.find({ tenantId: auth.tenantId, organizationId: row.id, status: "active" }).toArray();
-        if (scopedUnits.some(unit => hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "unit", id: unit.id, organizationId: row.id }))) visible.push(row);
-      }
+      for (const row of rows) if (await canReadOrganization(auth.context, auth.tenantId, row.id)) visible.push(row);
       return { organizations: visible.map(row => ({ id: row.id, businessPartyId: row.businessPartyId, name: row.name, status: row.status, createdAt: row.createdAt, updatedAt: row.updatedAt })) };
     });
 
@@ -131,6 +130,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!organizationId) return reply.code(400).send({ error: "Invalid organizationId" });
       const organization = await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" });
       if (!organization) return reply.code(404).send({ error: "Organization not found" });
+      if (!await canReadOrganization(auth.context, auth.tenantId, organizationId)) return reply.code(404).send({ error: "Organization not found" });
       const rows = await units.find({ tenantId: auth.tenantId, organizationId, status: "active" }).sort({ name: 1 }).limit(500).toArray();
       const visible = rows.filter(row => hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "unit", id: row.id, organizationId }));
       return { units: await Promise.all(visible.map(async row => {
@@ -196,7 +196,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!auth) return;
       const organizationId = clean(request.params?.organizationId, 80);
       if (!organizationId) return reply.code(400).send({ error: "Invalid organizationId" });
-      if (!await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" })) return reply.code(404).send({ error: "Organization not found" });
+      if (!await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" }) || !await canReadOrganization(auth.context, auth.tenantId, organizationId)) return reply.code(404).send({ error: "Organization not found" });
       const rows = await memberships.find({ tenantId: auth.tenantId, organizationId, status: "active" }).sort({ createdAt: -1 }).limit(500).toArray();
       const visible = rows.filter(row => row.unitId
         ? hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "unit", id: row.unitId, organizationId })
