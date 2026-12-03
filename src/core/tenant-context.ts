@@ -181,3 +181,78 @@ export async function resolveTenantContext(
 export function hasTenantPermission(context: TenantContext, permission: string): boolean {
   return context.permissions.includes(permission);
 }
+
+
+/**
+ * Resolve the current effective authorization of an active tenant member without
+ * requiring an interactive dashboard session. Used only for delegated actions
+ * performed by a device on behalf of its linked owner.
+ */
+export async function resolveTenantUserAccessContext(
+  db: Db,
+  tenantId: string,
+  userId: string
+): Promise<{
+  tenantId: string;
+  userId: string;
+  role: MembershipRole;
+  customRoleId?: string;
+  permissions: readonly string[];
+  accessScopePolicies: readonly AccessScopePolicy[];
+} | null> {
+  const [tenant, user, membership] = await Promise.all([
+    db.collection<{ id: string; status?: string }>("tenants").findOne({ id: tenantId }),
+    db.collection<{ id: string; enabled: boolean; platformRole?: string }>("users").findOne({ id: userId, enabled: true }),
+    db.collection<{ role: MembershipRole; customRoleId?: string; restrictionRoleIds?: string[]; status: string }>("memberships").findOne({ tenantId, userId, status: "active" })
+  ]);
+  if (!tenant || tenant.status === "suspended" || !user || !membership) return null;
+  // A device session is not an MFA-verified platform-admin session.
+  if (membership.role === "super_admin" || user.platformRole === "superadmin") return null;
+
+  const sources = await activeTenantPluginPermissionSources(db, tenantId);
+  const pluginKeys = composePermissionCatalog(sources).filter(item => !CORE_PERMISSION_KEYS.includes(item.key)).map(item => item.key);
+  let permissions: readonly string[];
+  if (membership.role === "custom") {
+    if (!membership.customRoleId) return null;
+    const customRole = await db.collection<CustomRolePolicy>("company_roles").findOne({ id: membership.customRoleId, tenantId });
+    if (!customRole || customRole.mode === "restriction") return null;
+    const permissionPolicy = await db.collection<{ id: string; tenantAssignablePermissions: string[] }>("platform_permission_policies").findOne({ id: "global" }, { projection: { tenantAssignablePermissions: 1 } });
+    const allowed = permissionPolicy?.tenantAssignablePermissions;
+    const coreAllowed = CORE_PERMISSION_CATALOG.filter(item => item.customRoleAssignable).map(item => item.key);
+    permissions = permissionsForCustomRole(customRole, [...(Array.isArray(allowed) ? allowed : coreAllowed), ...pluginKeys]);
+  } else {
+    if (!Object.prototype.hasOwnProperty.call(COMPANY_ROLE_PERMISSIONS, membership.role)) return null;
+    const defaults = sources.flatMap(source => (source.permissions ?? [])
+      .filter(permission => permission.defaultGrants?.[membership.role as "owner" | "admin" | "manager" | "member"])
+      .map(permission => permission.key));
+    permissions = [...COMPANY_ROLE_PERMISSIONS[membership.role], ...defaults];
+  }
+
+  const restrictionRoleIds = Array.isArray(membership.restrictionRoleIds) ? [...new Set(membership.restrictionRoleIds)] : [];
+  if (restrictionRoleIds.length) {
+    if (membership.role === "owner") return null;
+    const restrictions = await db.collection<CustomRolePolicy>("company_roles")
+      .find({ id: { $in: restrictionRoleIds }, tenantId, mode: "restriction" }).toArray();
+    if (restrictions.length !== restrictionRoleIds.length) return null;
+    permissions = applyPermissionRestrictions(permissions, restrictions);
+  }
+
+  const accessScopePolicies = await db.collection<AccessScopePolicy>("access_scope_policies").find({
+    tenantId,
+    status: "active",
+    $or: [
+      { principalType: "membership_role", principalId: membership.role },
+      ...(membership.customRoleId ? [{ principalType: "custom_role", principalId: membership.customRoleId }] : []),
+      { principalType: "user", principalId: userId }
+    ]
+  } as import("mongodb").Filter<AccessScopePolicy>).toArray();
+
+  return {
+    tenantId,
+    userId,
+    role: membership.role,
+    ...(membership.customRoleId ? { customRoleId: membership.customRoleId } : {}),
+    permissions,
+    accessScopePolicies
+  };
+}
