@@ -9,8 +9,24 @@ import { pathToFileURL } from "node:url";
 import { Script } from "node:vm";
 import { buildPluginPackages } from "../scripts/build-plugin-packages.mjs";
 import { installSignedPluginZip } from "../src/core/plugin-zip-installer.js";
+import { BUILT_IN_PLANS, TRUSTED_PLUGIN_PACKAGES, resolvePluginDependencyOrder } from "../src/core/plugin-entitlements.js";
 
 const distReady = existsSync(join(process.cwd(), "dist/plugins/documents/documents.plugin.js"));
+
+
+test("Bee Identity, Relationships and Organizations are non-purchasable system packages included in every clean plan", () => {
+  const expected = ["bee-identity", "bee-relationships", "bee-organizations"];
+  for (const id of expected) {
+    const definition = TRUSTED_PLUGIN_PACKAGES.find(item => item.id === id);
+    assert.ok(definition, id + " must be present in the trusted system package registry");
+    assert.equal(definition.system, true);
+    assert.equal(definition.purchasable, false);
+    assert.deepEqual(definition.includedInPlans.sort(), ["enterprise", "pro", "starter"]);
+    assert.equal(definition.activationPolicy, "automatic");
+    for (const plan of BUILT_IN_PLANS) assert.ok(plan.includedPluginIds.includes(id), plan.id + " must include " + id);
+  }
+  assert.deepEqual(resolvePluginDependencyOrder("bee-organizations"), ["bee-identity", "bee-relationships"]);
+});
 
 test("RSA publisher keys use SHA-256 and are accepted by the runtime ZIP verifier", { skip: !distReady }, async () => {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 3072 });
