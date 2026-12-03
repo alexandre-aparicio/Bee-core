@@ -30,7 +30,7 @@ import { beeIdentityPlugin } from "./plugins/bee-identity/bee-identity.plugin.js
 import { beeRelationshipsPlugin } from "./plugins/bee-relationships/bee-relationships.plugin.js";
 import { beeOrganizationsPlugin } from "./plugins/bee-organizations/bee-organizations.plugin.js";
 import { beeAccessPlugin } from "./plugins/bee-access/bee-access.plugin.js";
-import { beeAccessPlugin } from "./plugins/bee-access/bee-access.plugin.js";
+
 import { beeAccountsPlugin } from "./plugins/bee-accounts/bee-accounts.plugin.js";
 import { beePersonalAreaPlugin } from "./plugins/bee-personal-area/bee-personal-area.plugin.js";
 
