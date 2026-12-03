@@ -26,6 +26,9 @@ import { notificationsPlugin } from "./plugins/notifications/notifications.plugi
 import { mailPlugin } from "./plugins/mail/mail.plugin.js";
 import { platformAdminPlugin } from "./plugins/platform-admin/platform-admin.plugin.js";
 import { localizationPlugin } from "./plugins/localization/localization.plugin.js";
+import { beeIdentityPlugin } from "./plugins/bee-identity/bee-identity.plugin.js";
+import { beeRelationshipsPlugin } from "./plugins/bee-relationships/bee-relationships.plugin.js";
+import { beeOrganizationsPlugin } from "./plugins/bee-organizations/bee-organizations.plugin.js";
 
 const logger: BeeLogger = {
   info: (message, context) => console.log("[INFO]", message, context ?? ""),
@@ -176,6 +179,10 @@ plugins.register(platformAdminPlugin);
 plugins.register(notificationsPlugin);
 plugins.register(mailPlugin);
 plugins.register(localizationPlugin);
+// System identity modules ship in every Core image; signed ZIPs remain available for independent package distribution.
+plugins.register(beeIdentityPlugin);
+plugins.register(beeRelationshipsPlugin);
+plugins.register(beeOrganizationsPlugin);
 
 app.get("/health", async () => ({
   status: "ok",
@@ -331,7 +338,7 @@ async function bootstrap(): Promise<void> {
     },
     getTenantPluginPermissions: async (tenantId: string) => {
       const catalog = await getTenantPluginCatalog(db, tenantId);
-      return catalog.filter(plugin => plugin.category !== "platform" && plugin.entitled && plugin.installed && plugin.enabled)
+      return catalog.filter(plugin => (plugin.category !== "platform" || plugin.system) && plugin.entitled && plugin.installed && plugin.enabled)
         .flatMap(plugin => (plugin.permissions ?? []).map(permission => ({
           pluginId: plugin.id, key: permission.key, module: permission.module,
           resource: permission.resource, action: permission.action, label: permission.label
