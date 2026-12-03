@@ -15,6 +15,7 @@ const ROLE_PRINCIPALS = new Set(["admin", "manager", "member", "guest"]);
 const SCOPE_TYPES = new Set<AccessScopeType>(["tenant", "organization", "unit"]);
 const EFFECTS = new Set<AccessPolicyEffect>(["allow", "deny"]);
 const PRINCIPAL_TYPES = new Set<AccessPolicyPrincipalType>(["membership_role", "custom_role", "user"]);
+const MAX_ACTIVE_ACCESS_POLICIES = 500;
 
 type PolicyBody = {
   principalType?: unknown;
@@ -189,6 +190,8 @@ export const beeAccessPlugin: BeePlugin = {
       let normalized: Awaited<ReturnType<typeof normalizePolicy>>;
       try { normalized = await normalizePolicy(request.body ?? {}, context.tenantId, context.userId); }
       catch (error) { return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid access policy" }); }
+      const activePolicyCount = await policies.countDocuments({ tenantId: context.tenantId, status: "active" });
+      if (activePolicyCount >= MAX_ACTIVE_ACCESS_POLICIES) return reply.code(409).send({ error: "This Tenant has reached the active access policy limit" });
       const now = new Date();
       const policy: AccessScopePolicy = { id: randomUUID(), tenantId: context.tenantId, ...normalized, status: "active", createdBy: context.userId, createdAt: now, updatedAt: now };
       try { await policies.insertOne(policy); }
