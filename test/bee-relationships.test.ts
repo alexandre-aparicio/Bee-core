@@ -33,4 +33,7 @@ test("invalid, normalized and non-ISO dates are rejected", () => {
   assert.equal(parseRelationshipDate("03/12/2026"), null);
   assert.equal(parseRelationshipDate(1764757800000), null);
   assert.equal(parseRelationshipDate("2026-12-03T10:30:00"), null);
+  assert.equal(parseRelationshipDate("2026-12-03T25:61:00Z"), null);
+  assert.equal(parseRelationshipDate("2026-12-03T10:30:00+99:99"), null);
+  assert.equal(parseRelationshipDate("2026-12-03".repeat(10)), null);
 });
