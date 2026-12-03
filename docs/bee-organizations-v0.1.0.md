@@ -26,4 +26,4 @@ All endpoints are under `/business-organizations` and require a dashboard sessio
 
 Collections are `business_organizations`, `business_organization_units`, and `business_organization_memberships`. Every record includes a Tenant ID, but the business identity ID is always a separate reference. Tenant membership and business employment are not interchangeable.
 
-The package depends on Bee Identity and Bee Relationships. It is a system package and is configured for automatic provisioning to eligible tenants once the signed package is installed at platform level.
+Bee Organizations depends on Bee Identity and Bee Relationships. It is bundled in the Bee-core runtime, marked installed in the platform registry at startup, and automatically installed and enabled for every Tenant. Existing Tenants are backfilled at startup; newly created Tenants receive it before activation. Its signed ZIP remains a release artifact, not a manual installation prerequisite.
