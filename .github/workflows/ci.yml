@@ -83,7 +83,7 @@ jobs:
           node -e 'const m=require("/tmp/documents-manifest.json"); if(m.id!=="documents"||m.version!=="0.1.5"||m.package.signature==="PENDING_PUBLISHER_SIGNATURE"||!m.dependencies.some(d=>d.pluginId==="files")) process.exit(1); console.log("Documents 0.1.5 signed package verified")'
           unzip -t artifacts/plugin-packages/bee-identity-0.1.0.zip
           unzip -p artifacts/plugin-packages/bee-identity-0.1.0.zip bee-plugin.json > /tmp/bee-identity-manifest.json
-          node -e 'const m=require("/tmp/bee-identity-manifest.json"); const keys=m.permissions.map(p=>p.key); if(m.id!=="bee-identity"||m.version!=="0.1.0"||!m.package.signature||!keys.includes("identity.read")||!keys.includes("identity.write")) process.exit(1); console.log("Bee Identity 0.1.0 signed package and permissions verified")'
+          node -e 'const m=require("/tmp/bee-identity-manifest.json"); const keys=m.permissions.map(p=>p.key); if(m.id!=="bee-identity"||m.version!=="0.1.0"||!m.package.signature||!keys.includes("bee-identity.read")||!keys.includes("bee-identity.write")) process.exit(1); console.log("Bee Identity 0.1.0 signed package and permissions verified")'
           if test -f artifacts/plugin-packages/bee-relationships-0.1.0.zip; then
             unzip -t artifacts/plugin-packages/bee-relationships-0.1.0.zip
             unzip -p artifacts/plugin-packages/bee-relationships-0.1.0.zip bee-plugin.json > /tmp/bee-relationships-manifest.json
