@@ -21,3 +21,8 @@ test("Bee Personal Area preference inputs are constrained and validated", async 
   assert.match(source, /validTimeZone\(timeZone\)/);
   assert.match(source, /typeof emailNotifications!=="boolean"/);
 });
+
+test("Bee Personal Area strips control characters from user-editable fields", async () => {
+  const source = await readFile(new URL("../src/plugins/bee-personal-area/bee-personal-area.plugin.ts", import.meta.url), "utf8");
+  assert.ok(source.includes(String.raw`replace(/[\u0000-\u001f\u007f]/g,"")`));
+});
