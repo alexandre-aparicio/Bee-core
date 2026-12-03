@@ -188,14 +188,15 @@ export async function getTenantSubscription(db: Db, tenantId: string): Promise<T
       .filter(plugin => plugin.system && plugin.includedInPlans.includes(plan.id))
       .sort((a, b) => resolvePluginDependencyOrder(a.id).length - resolvePluginDependencyOrder(b.id).length);
     for (const plugin of systemPackages) {
-      const installed = await installations.findOne({ pluginId: plugin.id, status: "installed" });
-      if (installed) continue;
       const now = new Date();
-      try {
-        await installations.insertOne({ id: randomUUID(), pluginId: plugin.id, version: plugin.version, status: "installed", installedAt: now, updatedAt: now });
-      } catch (error) {
-        if ((error as { code?: number }).code !== 11000) throw error;
-      }
+      await installations.updateOne(
+        { pluginId: plugin.id },
+        {
+          $set: { version: plugin.version, status: "installed", enabled: true, installedAt: now, updatedAt: now },
+          $setOnInsert: { id: randomUUID() }
+        },
+        { upsert: true }
+      );
     }
   }
   return subscription;
