@@ -1,0 +1,70 @@
+<main class="personal-page">
+  <header class="personal-header">
+    <a class="personal-brand" href="/">bee<span>-core</span></a>
+    <span class="personal-eyebrow">ÁREA PERSONAL</span>
+  </header>
+
+  @if (loading) {
+    <section class="personal-card loading"><div class="spinner"></div><p>Comprobando tu sesión…</p></section>
+  } @else if (!profile) {
+    <section class="personal-card login-card">
+      <div class="personal-icon">✦</div>
+      <p class="personal-kicker">BEE-CORE · ÁREA PERSONAL</p>
+      <h1>Tu espacio personal</h1>
+      <p class="personal-intro">Accede a tus datos personales y a las relaciones que mantienes con las empresas.</p>
+      <form (submit)="signIn($event)">
+        <label for="personal-email">Correo electrónico</label>
+        <input id="personal-email" type="email" name="email" [(ngModel)]="email" autocomplete="username" required>
+        <label for="personal-password">Contraseña</label>
+        <input id="personal-password" type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required>
+        @if (error) { <p class="personal-error" role="alert">{{error}}</p> }
+        <button type="submit" [disabled]="busy">{{busy ? 'Accediendo…' : 'Entrar en mi área'}}</button>
+      </form>
+      <a class="back-link" href="/">Volver al sitio web</a>
+    </section>
+  } @else {
+    <section class="personal-welcome">
+      <div><p class="personal-kicker">TU CUENTA</p><h1>Hola, {{profile.person.displayName}}</h1><p>{{profile.account.email}}</p></div>
+      <button class="logout-button" type="button" (click)="logout()">Cerrar sesión</button>
+    </section>
+    @if (error) { <p class="personal-error" role="alert">{{error}}</p> }
+    @if (success) { <p class="personal-success" role="status">{{success}}</p> }
+    <div class="personal-grid">
+      <section class="personal-card">
+        <p class="personal-kicker">IDENTIDAD</p><h2>Mis datos personales</h2>
+        <form (submit)="saveProfile($event)">
+          <label for="legal-first">Nombre</label><input id="legal-first" name="legalFirstName" [(ngModel)]="legalFirstName" maxlength="120">
+          <label for="legal-last">Apellidos</label><input id="legal-last" name="legalLastName" [(ngModel)]="legalLastName" maxlength="120">
+          <label for="preferred">Nombre preferido</label><input id="preferred" name="preferredName" [(ngModel)]="preferredName" maxlength="120">
+          <label>Correo de la cuenta</label><input [value]="profile.account.email" disabled>
+          <button type="submit" [disabled]="busy">{{busy ? 'Guardando…' : 'Guardar mis datos'}}</button>
+        </form>
+      </section>
+      <section class="personal-card">
+        <p class="personal-kicker">PREFERENCIAS</p><h2>Mi configuración</h2>
+        <form (submit)="savePreferences($event)">
+          <label for="personal-locale">Idioma</label>
+          <select id="personal-locale" name="locale" [(ngModel)]="locale"><option value="es">Español</option><option value="en">English</option></select>
+          <label for="personal-zone">Zona horaria</label><input id="personal-zone" name="timeZone" [(ngModel)]="timeZone" maxlength="80">
+          <label class="toggle-row"><input type="checkbox" name="emailNotifications" [(ngModel)]="emailNotifications"> Recibir notificaciones por correo</label>
+          <button type="submit" [disabled]="busy">{{busy ? 'Guardando…' : 'Guardar preferencias'}}</button>
+        </form>
+      </section>
+    </div>
+    <section class="personal-card relationship-card">
+      <p class="personal-kicker">MIS VÍNCULOS</p><h2>Empresas relacionadas</h2>
+      @if (relationships.length) {
+        <div class="relationship-list">
+          @for (relationship of relationships; track relationship.id) {
+            <article class="relationship-item">
+              <div class="business-mark">{{relationship.business.displayName.charAt(0).toUpperCase()}}</div>
+              <div class="relationship-copy"><strong>{{relationship.business.displayName}}</strong><span>{{relationship.business.legalName || relationship.business.tradingName || 'Empresa'}}</span></div>
+              <span class="relationship-role">{{relationshipLabel(relationship.type)}}</span>
+            </article>
+          }
+        </div>
+      } @else { <p class="empty-state">Todavía no hay empresas vinculadas a tu identidad personal.</p> }
+    </section>
+  }
+  <footer class="personal-footer">Bee-Core · Tu identidad, tus relaciones, tu espacio.</footer>
+</main>
