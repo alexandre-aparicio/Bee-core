@@ -25,8 +25,15 @@ test("system identity modules ship in Core, cannot be shadowed by ZIPs, and rema
   const platformAdmin = await readFile(join(process.cwd(), "src/plugins/platform-admin/platform-admin.plugin.ts"), "utf8");
   for (const id of ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area", "bee-access"]) {
     assert.equal(CORE_RUNTIME_PLUGIN_IDS.has(id), true);
-    const exportName = id === "bee-identity" ? "beeIdentityPlugin" : id === "bee-relationships" ? "beeRelationshipsPlugin" : "beeOrganizationsPlugin";
-    assert.ok(runtime.includes("plugins.register(" + exportName + ")"));
+    const exportNames: Record<string, string> = {
+      "bee-identity": "beeIdentityPlugin",
+      "bee-relationships": "beeRelationshipsPlugin",
+      "bee-organizations": "beeOrganizationsPlugin",
+      "bee-accounts": "beeAccountsPlugin",
+      "bee-access": "beeAccessPlugin",
+      "bee-personal-area": "beePersonalAreaPlugin"
+    };
+    assert.ok(runtime.includes("plugins.register(" + exportNames[id] + ")"), id + " must be registered in the Core runtime");
   }
   assert.match(runtime, /pluginId:\s*\{\s*\$nin:\s*\[\.\.\.CORE_RUNTIME_PLUGIN_IDS\]/, "signed ZIPs must not shadow system modules bundled in Core");
   assert.match(registry, /definition\.system\s*\?\s*\{\s*status:\s*"installed"/, "system packages must be installed in the platform registry at startup");
@@ -37,7 +44,7 @@ test("system identity modules ship in Core, cannot be shadowed by ZIPs, and rema
   assert.match(runtime, /plugin\.category !== "platform" \|\| plugin\.system/, "system package permissions must be available to tenant authorization");
 });
 
-test("Bee Identity, Relationships and Organizations are non-purchasable system packages included in every clean plan", () => {
+test("all six Bee foundation modules are non-purchasable system packages included in every clean plan", () => {
   const expected = ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area", "bee-access"];
   for (const id of expected) {
     const definition = TRUSTED_PLUGIN_PACKAGES.find(item => item.id === id);
