@@ -58,3 +58,8 @@ test("owner permission remains protected from tenant-authored scope restrictions
   ] };
   assert.equal(hasTenantPermissionForScope(context, "documents.read", { type: "tenant" }), true);
 });
+
+
+test("missing effective permissions fail closed without throwing", () => {
+  assert.equal(hasTenantPermissionForScope({ userId: "user-1", role: "admin" } as AccessPrincipalContext, "documents.read", { type: "tenant" }), false);
+});
