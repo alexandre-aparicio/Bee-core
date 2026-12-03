@@ -27,8 +27,8 @@ const clean = (value: unknown, max = 160): string | undefined => {
 };
 export function parseOrganizationDate(value: unknown): Date | null {
   if (typeof value !== "string" || value.length > 40) return null;
-  const dateOnly = /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
-  const dateTime = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const dateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value);
   if (!dateOnly && !dateTime) return null;
   const date = new Date(dateOnly ? value + "T00:00:00.000Z" : value);
   if (!Number.isFinite(date.getTime())) return null;
