@@ -31,6 +31,9 @@ test("dashboard Profile uses only the authenticated account's own Bee Accounts e
   assert.doesNotMatch(component, /personal-area/);
   assert.match(template, /Core Auth/);
   assert.match(template, /workspaceRole/);
+  assert.match(component, /get createdAtLabel\(\): string/);
+  assert.match(template, /Fecha de creación/);
+  assert.doesNotMatch(template, /Identificador de identidad/);
 });
 
 
