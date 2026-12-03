@@ -25,6 +25,7 @@ export type PluginPackageDefinition = Document & {
   includedInPlans: string[];
   purchasable: boolean;
   system: boolean;
+  marketplaceVisible?: boolean;
   dependencies: string[];
   activationPolicy?: "automatic" | "manual";
   /** True only when this package explicitly contributes Connected Devices capabilities. */
@@ -275,6 +276,7 @@ export async function getTenantPluginCatalog(db: Db, tenantId: string) {
         permissions: Array.isArray(plugin.permissions) ? plugin.permissions : [],
         purchasable: plugin.purchasable,
         system: plugin.system,
+        marketplaceVisible: plugin.marketplaceVisible !== false,
         activationPolicy: plugin.activationPolicy ?? "manual",
         deviceConnector: plugin.deviceConnector === true,
         entitled: planEntitled || purchased || manual || platformManaged,
