@@ -53,3 +53,14 @@ test("Bee Access policies are principal-specific and owners retain protected ful
   assert.equal(hasTenantPermissionForScope({ ...manager([customPolicy]), role: "custom", customRoleId: "custom-1" }, "bee-organizations.read", { type: "organization", id: "org-1" }), true);
   assert.equal(hasTenantPermissionForScope({ ...manager([customPolicy]), role: "custom", customRoleId: "custom-2" }, "bee-organizations.read", { type: "organization", id: "org-1" }), true);
 });
+
+test("Bee Access disabled policies do not constrain the principal", () => {
+  const disabled = policy({ status: "disabled" });
+  assert.equal(hasTenantPermissionForScope(manager([disabled]), "bee-organizations.read", { type: "organization", id: "org-2" }), true);
+});
+
+test("Bee Access user-specific policies do not constrain other users", () => {
+  const userPolicy = policy({ principalType: "user", principalId: "manager-1" });
+  assert.equal(hasTenantPermissionForScope(manager([userPolicy]), "bee-organizations.read", { type: "organization", id: "org-2" }), false);
+  assert.equal(hasTenantPermissionForScope({ ...manager([userPolicy]), userId: "manager-2" }, "bee-organizations.read", { type: "organization", id: "org-2" }), true);
+});
