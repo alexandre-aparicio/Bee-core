@@ -15,6 +15,7 @@ Bee Personal Area is the self-service portal for an authenticated person. It is 
 ## API
 
 - `GET /personal-area/me`: own person identity, account email and preferences.
+- `PATCH /personal-area/profile`: update the caller's own legal and preferred name fields.
 - `GET /personal-area/relationships`: active business relationships belonging to the caller's linked person identity.
 - `PATCH /personal-area/preferences`: update own locale (`es`/`en`), time zone and email-notification preference.
 - `GET /personal-area/health`: health.
