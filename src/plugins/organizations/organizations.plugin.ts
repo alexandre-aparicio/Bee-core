@@ -2,7 +2,7 @@ import type { BeePlugin } from "../../core/types.js";
 import { type Collection, type Db } from "mongodb";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { COMPANY_ROLE_PERMISSIONS, resolveTenantContext, activeTenantPluginPermissionSources, type TenantContext } from "../../core/tenant-context.js";
-import { getTenantUserLimit } from "../../core/plugin-entitlements.js";
+import { getTenantUserLimit, getTenantSubscription } from "../../core/plugin-entitlements.js";
 import { normalizeCustomRoleName, normalizeTenantCustomRolePermissions, normalizeRestrictionPermissions, type CustomRolePolicy } from "../../core/role-policy.js";
 import { CORE_PERMISSION_CATALOG, composePermissionCatalog } from "../../core/permission-catalog.js";
 import { appendTenantAuditEvent, ensureTenantAuditIndexes, AUDIT_ACTIONS, type TenantAuditEvent } from "../../core/audit-log.js";
@@ -523,6 +523,7 @@ export const organizationsPlugin:BeePlugin={
    await db.collection("tenants").insertOne(company);
    try{await memberships.insertOne(membership);}
    catch(error){await companies.deleteOne({id});throw error;}
+   await getTenantSubscription(db,id);
    return reply.code(201).send({company:{id:mask(auth,id,"tenant"),name,slug,status:"active"},membership:{role:"owner",status:"active"},next:"POST /companies/"+mask(auth,id,"tenant")+"/activate to switch the current session"});
   });
   ctx.server.post<{Params:{companyId:string}}>("/companies/:companyId/activate",async(req,reply)=>{
