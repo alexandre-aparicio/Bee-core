@@ -92,6 +92,15 @@ export const beeAccountsPlugin: BeePlugin = {
       }
     };
 
+    let linkedExistingAccounts = 0;
+    for await (const membership of memberships.find({ status: "active" }).project<{ tenantId: string; userId: string }>({ tenantId: 1, userId: 1, _id: 0 })) {
+      const existingUser = await users.findOne({ id: membership.userId, enabled: true });
+      if (!existingUser) continue;
+      await ensureIdentity(membership.tenantId, existingUser);
+      linkedExistingAccounts += 1;
+    }
+    if (linkedExistingAccounts) ctx.logger.info("Bee Accounts existing identity links ensured", { count: linkedExistingAccounts });
+
     ctx.server.get("/accounts/health", async () => ({ status: "ok", module: "bee-accounts", version: "0.1.0" }));
     ctx.server.get("/accounts/me", async (request: any, reply: any) => {
       const auth = await resolveAccount(request, reply);
