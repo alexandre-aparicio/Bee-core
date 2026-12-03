@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Collection, Db } from "mongodb";
 import { appendTenantAuditEvent, ensureTenantAuditIndexes, type TenantAuditEvent } from "../../core/audit-log.js";
-import { type AccessScopePolicy, type AccessScopeType, type AccessPolicyEffect, type AccessPolicyPrincipalType } from "../../core/access-policy.js";
+import { hasTenantPermissionForScope, type AccessScopePolicy, type AccessScopeType, type AccessPolicyEffect, type AccessPolicyPrincipalType } from "../../core/access-policy.js";
 import { resolveTenantContext, activeTenantPluginPermissionSources, COMPANY_ROLE_PERMISSIONS, type CompanyRole } from "../../core/tenant-context.js";
 import { composePermissionCatalog, CORE_PERMISSION_CATALOG } from "../../core/permission-catalog.js";
 import type { BeePlugin } from "../../core/types.js";
@@ -67,7 +67,7 @@ export const beeAccessPlugin: BeePlugin = {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
       const permission = write ? "bee-access.write" : "bee-access.read";
-      if (!context.permissions.includes(permission)) {
+      if (!hasTenantPermissionForScope(context, permission, { type: "tenant" })) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
       if (write && context.role !== "owner" && context.role !== "super_admin") {
