@@ -61,22 +61,13 @@ export const timeTrackingConnectedPlugin: BeePlugin = {
         reply.code(403).send({ error: "This device is not authorized for the requested Control Horario action." });
         return null;
       }
-      if (!await access.isTenantUserActive(device.tenantId, device.ownerUserId)) {
-        reply.code(403).send({ error: "The linked company membership is no longer active." });
+      const ownerContext = await access.resolveTenantUserContext(device.tenantId, device.ownerUserId);
+      const requiredPermission = operation === "read" ? "time-tracking.read" : "time-tracking.clock";
+      if (!ownerContext || !access.hasTenantPermissionForScope(ownerContext, requiredPermission, { type: "tenant" })) {
+        reply.code(403).send({ error: "The linked user does not have the effective Control Horario permission." });
         return null;
       }
-      // The current main-branch host contract exposes active membership but not
-      // effective user permissions to plugins. Fail closed for custom/guest roles.
-      const membership = await db.collection<{ role?: string; status?: string }>("memberships")
-        .findOne({ tenantId: device.tenantId, userId: device.ownerUserId, status: "active" });
-      const role = String(membership?.role ?? "");
-      const allowedRoles = operation === "read"
-        ? ["owner", "admin", "manager", "member"]
-        : ["owner", "admin", "manager", "member"];
-      if (!membership || !allowedRoles.includes(role)) {
-        reply.code(403).send({ error: "The linked user does not have the required Control Horario role." });
-        return null;
-      }
+      Object.assign(device, { authorizationContext: ownerContext });
       return device;
     };
 
@@ -101,7 +92,10 @@ export const timeTrackingConnectedPlugin: BeePlugin = {
           userId: device.ownerUserId,
           sessionId: "",
           sessionExpiresAt: new Date(Date.now() + 60_000),
-          permissions: []
+          role: (device as any).authorizationContext.role,
+          ...( (device as any).authorizationContext.customRoleId ? { customRoleId: (device as any).authorizationContext.customRoleId } : {}),
+          permissions: (device as any).authorizationContext.permissions,
+          accessScopePolicies: (device as any).authorizationContext.accessScopePolicies
         }
       };
       const result = await handler(internalRequest, internalReply);

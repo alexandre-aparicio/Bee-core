@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient } from "mongodb";
-import { hasTenantPermission, resolveTenantContext, type TenantClaims } from "../src/core/tenant-context.js";
+import { hasTenantPermission, resolveTenantContext, resolveTenantUserAccessContext, type TenantClaims } from "../src/core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../src/core/access-policy.js";
 import { maskResourceId, maskTenantId } from "../src/core/session-id.js";
 
 const uri = process.env.MONGODB_TEST_URI;
@@ -113,12 +114,39 @@ test("tenant context requires a valid session, active membership and company", {
       $unset: { customRoleId: "", restrictionRoleIds: "" }
     });
 
+    const deviceOwnerContext = await resolveTenantUserAccessContext(db, "company-one", "user-one");
+    assert.ok(deviceOwnerContext, "a linked device owner with active membership resolves without a dashboard JWT");
+    assert.equal(deviceOwnerContext.role, "manager");
+    assert.ok(hasTenantPermissionForScope(deviceOwnerContext, "documents.read", { type: "tenant" }));
+    assert.ok(hasTenantPermissionForScope(deviceOwnerContext, "documents.write", { type: "tenant" }));
+
+    await db.collection("access_scope_policies").insertOne({
+      id: "deny-documents-for-manager",
+      tenantId: "company-one",
+      principalType: "membership_role",
+      principalId: "manager",
+      permissionKey: "documents.read",
+      effect: "deny",
+      scopeType: "tenant",
+      status: "active",
+      createdBy: "owner-one",
+      updatedBy: "owner-one",
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+    const restrictedDeviceOwner = await resolveTenantUserAccessContext(db, "company-one", "user-one");
+    assert.ok(restrictedDeviceOwner);
+    assert.equal(hasTenantPermissionForScope(restrictedDeviceOwner, "documents.read", { type: "tenant" }), false,
+      "device authorization must apply Bee Access deny policies, not just role defaults");
+    await db.collection("access_scope_policies").deleteOne({ id: "deny-documents-for-manager" });
+
     assert.equal(await resolveTenantContext(db, { ...claims, tenantRef: maskTenantId("company-two",sessionContext,secret) }, {}, secret), null);
     assert.equal(await resolveTenantContext(db, { ...claims, sid: "unknown-session" }, {}, secret), null);
     assert.equal(await resolveTenantContext(db, { ...claims, client: "public" }, {}, secret), null);
 
     await db.collection("memberships").updateOne({ id: "membership-one" }, { $set: { status: "suspended" } });
     assert.equal(await resolveTenantContext(db, claims, {}, secret), null);
+    assert.equal(await resolveTenantUserAccessContext(db, "company-one", "user-one"), null, "device owner authorization must also fail when membership is suspended");
     await db.collection("memberships").updateOne({ id: "membership-one" }, { $set: { status: "active" } });
 
     await db.collection("users").updateOne({id:"user-one"},{$set:{platformRole:"superadmin"}});

@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Db } from "mongodb";
 import type { PluginTenantContext } from "../../core/plugin-services.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 import type { PluginAccessService } from "../../core/plugin-services.js";
 import { ConnectedDevicesRepository, type ConnectedDeviceRecord, type ConnectedDeviceStatus } from "./connected-devices.repository.js";
 
@@ -14,7 +15,7 @@ export function normalizeRequestedCapabilities(value:unknown,availablePermission
  if(result.some(item=>!allowed.has(item)))throw new Error("One or more requested permissions are not declared by an installed, enabled connector.");
  return result;
 }
-export function isDeviceAdministrator(tenant:PluginTenantContext):boolean{return tenant.role==="owner"||tenant.role==="admin"||tenant.role==="super_admin";}
+export function isDeviceAdministrator(tenant:PluginTenantContext):boolean{return hasTenantPermissionForScope(tenant,"connected-devices.manage",{type:"tenant"});}
 export function publicDevice(device:ConnectedDeviceRecord,availablePermissionKeys?:ReadonlySet<string>){
  const visible=(capabilities:string[])=>availablePermissionKeys?capabilities.filter(key=>availablePermissionKeys.has(key)):capabilities;
  return {id:device.id,name:device.name,deviceType:device.deviceType,platform:device.platform,appVersion:device.appVersion,

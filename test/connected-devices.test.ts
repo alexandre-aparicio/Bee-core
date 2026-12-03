@@ -18,7 +18,7 @@ test("pairing challenge endpoint rejects non-connector plugin permissions with H
   {pluginId:"time-tracking-connected",key:"time-tracking-connected.records.read",module:"time-tracking-connected",resource:"records",action:"read",label:"Read records"}
  ];
  registerConnectedDevicesRoutes({server,logger:{error(){}}} as any,{
-  repository:{},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"user-a",client:"dashboard",role:"owner"}),
+  repository:{},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"user-a",client:"dashboard",role:"owner",permissions:["connected-devices.manage"],accessScopePolicies:[]}),
   authenticateDevice:async()=>null,access:{},availablePermissions:async()=>connectorPermissions
  });
  const handler=routes.get("POST /connected-devices/pairing-challenges")!;
@@ -34,7 +34,7 @@ test("device approval rejects a non-connector permission with HTTP 400", async (
  const connectorPermissions=[{pluginId:"time-tracking-connected",key:"time-tracking-connected.clock-in",module:"time-tracking-connected",resource:"clock-in",action:"create",label:"Clock in"}];
  const device:any={id:"device-1",tenantId:"tenant-a",ownerUserId:"user-a",requestedCapabilities:["time-tracking-connected.clock-in"],grantedCapabilities:[],status:"pending",pairingExpiresAt:new Date(Date.now()+60000)};
  registerConnectedDevicesRoutes({server,logger:{error(){}}} as any,{
-  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner"}),
+  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner",permissions:["connected-devices.manage"],accessScopePolicies:[]}),
   authenticateDevice:async()=>null,access:{isTenantUserActive:async()=>true},availablePermissions:async()=>connectorPermissions
  });
  const handler=routes.get("POST /connected-devices/:deviceId/approve")!;
@@ -50,7 +50,7 @@ test("legacy pending requests with non-connector capabilities cannot be approved
  const connectorPermissions=[{pluginId:"time-tracking-connected",key:"time-tracking-connected.clock-in",module:"time-tracking-connected",resource:"clock-in",action:"create",label:"Clock in"}];
  const device:any={id:"device-1",tenantId:"tenant-a",ownerUserId:"user-a",requestedCapabilities:["time-tracking.manage"],grantedCapabilities:[],status:"pending",pairingExpiresAt:new Date(Date.now()+60000)};
  registerConnectedDevicesRoutes({server,logger:{error(){}}} as any,{
-  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner"}),
+  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner",permissions:["connected-devices.manage"],accessScopePolicies:[]}),
   authenticateDevice:async()=>null,access:{isTenantUserActive:async()=>true},availablePermissions:async()=>connectorPermissions
  });
  const handler=routes.get("POST /connected-devices/:deviceId/approve")!;
@@ -86,11 +86,12 @@ test("public device projection never exposes credential or pairing secrets",()=>
  assert.equal("pairingExpiresAt" in projected,false);
 });
 test("only tenant owners and admins can manage the tenant device registry",()=>{
- const context=(role:string)=>({role} as any);
- assert.equal(isDeviceAdministrator(context("owner")),true);
- assert.equal(isDeviceAdministrator(context("admin")),true);
+ const context=(role:string,permissions:string[]=[])=>({role,permissions,accessScopePolicies:[]} as any);
+ assert.equal(isDeviceAdministrator(context("owner",["connected-devices.manage"])),true);
+ assert.equal(isDeviceAdministrator(context("admin",["connected-devices.manage"])),true);
  assert.equal(isDeviceAdministrator(context("manager")),false);
  assert.equal(isDeviceAdministrator(context("member")),false);
+ assert.equal(isDeviceAdministrator(context("manager",["connected-devices.manage"])),true,"an explicit Bee Access grant is independent of the legacy role name");
 });
 test("device owner activity is delegated to the host access contract",async()=>{
  const device:any={tenantId:"tenant-1",ownerUserId:"user-1"};

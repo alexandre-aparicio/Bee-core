@@ -2,6 +2,7 @@ import type { BeePlugin } from "../../core/types.js";
 import type { Collection, Db } from "mongodb";
 import { randomUUID } from "node:crypto";
 import { resolveTenantContext } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 type User = { id: string; email: string; enabled: boolean; createdAt?: Date };
 type Membership = { userId: string; tenantId: string; status: string };
@@ -52,7 +53,7 @@ export const beeAccountsPlugin: BeePlugin = {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
       const requiredPermission = write ? "bee-accounts.write" : "bee-accounts.read";
-      if (!Array.isArray(context.permissions) || !context.permissions.includes(requiredPermission)) { reply.code(403).send({ error: "Insufficient permission" }); return null; }
+      if (!hasTenantPermissionForScope(context, requiredPermission, { type: "tenant" })) { reply.code(403).send({ error: "Insufficient permission" }); return null; }
       const membership = await memberships.findOne({ tenantId: context.tenantId, userId: context.userId, status: "active" });
       if (!membership) { reply.code(403).send({ error: "Active Tenant membership required" }); return null; }
       const user = await users.findOne({ id: context.userId, enabled: true });

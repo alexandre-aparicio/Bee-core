@@ -28,6 +28,31 @@ Current built-in defaults:
 - Time Tracking: automatic.
 - Connected Devices: manual, because device pairing and capability grants are operational choices for each company.
 
+## Core system modules versus distributable ZIPs
+
+The six foundation modules are part of the Bee Core runtime and are never emitted as tenant-installable ZIPs:
+
+- `bee-identity`
+- `bee-relationships`
+- `bee-organizations`
+- `bee-accounts`
+- `bee-access`
+- `bee-personal-area`
+
+They are registered and provisioned as Core system packages for every Tenant. The ZIP builder excludes them, removes stale archives for these IDs from its output directory, and CI verifies both their Core registration and the absence of their ZIP files.
+
+The current signed tenant-distribution set contains five packages:
+
+| Package | Version |
+|---|---:|
+| Connected Devices | 0.4.1 |
+| Control Horario | 0.2.3 |
+| Time Tracking Connected | 0.1.4 |
+| Documents | 0.1.5 |
+| Hola Mundo | 0.1.0 |
+
+Teams remains a Core capability rather than a sixth or seventh ZIP. Its existing team membership, application-assignment and resource-policy collections are preserved. Bee Access controls team administration; Documents continues to evaluate team grants and user overrides at resource level.
+
 ## Common plugin contract
 
 Every plugin has a stable identifier, semantic version, declared runtime dependencies, scope, activation policy, backend lifecycle entrypoint, frontend route registrations, tenant collections and versioned migrations.

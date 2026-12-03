@@ -59,7 +59,7 @@ export function hasTenantPermissionForScope(
   permissionKey: string,
   scope: AccessScopeRequest
 ): boolean {
-  if (!context.permissions.includes(permissionKey)) return false;
+  if (!Array.isArray(context.permissions) || !context.permissions.includes(permissionKey)) return false;
   if (context.role === "owner" || context.role === "super_admin") return true;
   const policies = (context.accessScopePolicies ?? []).filter(policy =>
     policy.status === "active" &&

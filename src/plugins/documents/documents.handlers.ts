@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { hasTenantPermission } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 import { evaluateResourceAccess } from "../../core/resource-access.js";
 import { unmaskResourceId } from "../../core/session-id.js";
 import type { Folder, BeeDocument } from "./documents.service.js";
@@ -11,7 +11,7 @@ export function createDocumentsHandlers(deps:any) {
  return {
   shareTargets: async(req:any,reply:any)=>{
    const tenant=await authenticate(req,reply);if(!tenant)return;
-   if(!hasTenantPermission(tenant,"members.read"))return reply.code(403).send({error:"Organization member read permission required"});
+   if(!hasTenantPermissionForScope(tenant,"members.read",{type:"tenant"}))return reply.code(403).send({error:"Organization member read permission required"});
    const query=clean(req.query?.q,100).toLowerCase();
    const [teamRows,memberships]=await Promise.all([
     repository.companyTeams.find({tenantId:tenant.tenantId,status:"active"}).sort({name:1}).toArray(),
@@ -95,7 +95,7 @@ export function createDocumentsHandlers(deps:any) {
   },
   foldersPost: async(req:any,reply:any)=>{
    const tenant=await authenticate(req,reply);if(!tenant)return;
-   if(!hasTenantPermission(tenant,"documents.write"))return reply.code(403).send({error:"Documents write permission required"});
+   if(!hasTenantPermissionForScope(tenant,"documents.write",{type:"tenant"}))return reply.code(403).send({error:"Documents write permission required"});
    const name=clean(req.body?.name,120);if(!name)return reply.code(400).send({error:"Folder name required"});
    let parentId:string|null=null;let parents:Folder[]=[];
    if(req.body?.parentId){try{parentId=unref(String(req.body.parentId),"folder",tenant);parents=await ancestors(tenant.tenantId,parentId);}catch{return reply.code(404).send({error:"Parent folder not found"});}
@@ -108,7 +108,7 @@ export function createDocumentsHandlers(deps:any) {
   },
   documentLocation: async(req:any,reply:any)=>{
    const tenant=await authenticate(req,reply);if(!tenant)return;
-   if(!hasTenantPermission(tenant,"documents.write"))return reply.code(403).send({error:"Documents write permission required"});
+   if(!hasTenantPermissionForScope(tenant,"documents.write",{type:"tenant"}))return reply.code(403).send({error:"Documents write permission required"});
    let id:string;try{id=unref(req.params.documentId,"document",tenant);}catch{return reply.code(404).send({error:"Document not found"});}
    const item=await docs(tenant.tenantId).findOne({id});if(!item)return reply.code(404).send({error:"Document not found"});
    const currentParents=await ancestors(tenant.tenantId,item.folderId);
@@ -127,7 +127,7 @@ export function createDocumentsHandlers(deps:any) {
   },
   folderLocation: async(req:any,reply:any)=>{
    const tenant=await authenticate(req,reply);if(!tenant)return;
-   if(!hasTenantPermission(tenant,"documents.write"))return reply.code(403).send({error:"Documents write permission required"});
+   if(!hasTenantPermissionForScope(tenant,"documents.write",{type:"tenant"}))return reply.code(403).send({error:"Documents write permission required"});
    let id:string;try{id=unref(req.params.folderId,"folder",tenant);}catch{return reply.code(404).send({error:"Folder not found"});}
    const folder=await folders(tenant.tenantId).findOne({id});if(!folder)return reply.code(404).send({error:"Folder not found"});
    const currentParents=await ancestors(tenant.tenantId,folder.parentId);
@@ -183,7 +183,7 @@ export function createDocumentsHandlers(deps:any) {
   },
   documentsPost: async(req:any,reply:any)=>{
    const tenant=await authenticate(req,reply);if(!tenant)return;
-   if(!hasTenantPermission(tenant,"documents.write"))return reply.code(403).send({error:"Documents write permission required"});
+   if(!hasTenantPermissionForScope(tenant,"documents.write",{type:"tenant"}))return reply.code(403).send({error:"Documents write permission required"});
    let fileId:string;try{fileId=unmaskResourceId(String(req.body?.fileId??""),"file",{sessionId:tenant.sessionId,expiresAt:tenant.sessionExpiresAt},secret);}catch{return reply.code(400).send({error:"A valid uploaded Files reference is required"});}
    const file=await storage.getMetadata(tenant.tenantId,fileId);if(!file)return reply.code(404).send({error:"Stored file not found"});
    const fileDecision=await evaluateResourceAccess(db,{tenantId:tenant.tenantId,userId:tenant.userId,pluginId:"files",resourceType:"file",resourceId:fileId,permission:"read"});
@@ -198,7 +198,7 @@ export function createDocumentsHandlers(deps:any) {
   },
   publication: async(req:any,reply:any)=>{
    const tenant=await authenticate(req,reply);if(!tenant)return;
-   if(!hasTenantPermission(tenant,"documents.write"))return reply.code(403).send({error:"Documents write permission required"});
+   if(!hasTenantPermissionForScope(tenant,"documents.write",{type:"tenant"}))return reply.code(403).send({error:"Documents write permission required"});
    let id:string;try{id=unref(req.params.documentId,"document",tenant);}catch{return reply.code(404).send({error:"Document not found"});}
    const item=await docs(tenant.tenantId).findOne({id});if(!item)return reply.code(404).send({error:"Document not found"});
    const parents=await ancestors(tenant.tenantId,item.folderId);if(!await canAccess(tenant,"document",id,"write",parents))return reply.code(404).send({error:"Document not found"});

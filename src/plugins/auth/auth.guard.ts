@@ -1,7 +1,8 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Db } from "mongodb";
 import type { BeeAuthClient } from "../../core/types.js";
-import { hasTenantPermission, resolveTenantContext, type TenantContext, type TenantClaims } from "../../core/tenant-context.js";
+import { resolveTenantContext, type TenantContext, type TenantClaims } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 type AuthClaims = TenantClaims & { roles?: string[]; client?: BeeAuthClient };
 export type AuthenticatedRequest = FastifyRequest & {
@@ -48,7 +49,7 @@ export function requireRoles(...allowed: TenantContext["role"][]) {
 export function requireTenantPermissions(...permissions: string[]) {
   return async (request: FastifyRequest, reply: FastifyReply) => {
     const context = (request as AuthenticatedRequest).tenantContext;
-    if (!context || !permissions.every(permission => hasTenantPermission(context, permission))) {
+    if (!context || !permissions.every(permission => hasTenantPermissionForScope(context, permission, { type: "tenant" }))) {
       return reply.code(403).send({ error: "Insufficient company permissions" });
     }
   };

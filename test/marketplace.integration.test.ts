@@ -135,7 +135,7 @@ test("company plans and purchases control plugin visibility, installation and ac
       },
       resolveTenantContext: async (user: unknown, sessionSecret: string) => {
         const tenant = await resolveTenantContext(db, user as TenantClaims, {}, sessionSecret);
-        return tenant ? { tenantId: tenant.tenantId, userId: tenant.userId, client: tenant.client, role: tenant.role } : null;
+        return tenant ? { tenantId: tenant.tenantId, userId: tenant.userId, client: tenant.client, role: tenant.role, ...(tenant.customRoleId ? { customRoleId: tenant.customRoleId } : {}), permissions: tenant.permissions, accessScopePolicies: tenant.accessScopePolicies } : null;
       },
       getTenantUserSummaries: async (tenantId: string, userIds: string[]) => {
         if (!userIds.length) return [];
@@ -187,6 +187,13 @@ test("company plans and purchases control plugin visibility, installation and ac
         action: "read",
         label: "View connected devices",
         defaultGrants: { owner: true, admin: true, manager: true, member: true }
+      }, {
+        key: "connected-devices.manage",
+        module: "connected-devices",
+        resource: "devices",
+        action: "manage",
+        label: "Manage connected devices",
+        defaultGrants: { owner: true, admin: true, manager: false, member: false }
       }],
       frontendRoutes: connectedDevicesRoutes,
       codeAvailable: true,

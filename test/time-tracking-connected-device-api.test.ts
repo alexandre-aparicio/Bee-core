@@ -20,6 +20,10 @@ test("Time Tracking Connected exposes the device history and correction workflow
   assert.match(plugin, /handlers\.myCorrections/);
   assert.match(plugin, /handlers\.requestCorrection/);
   assert.match(plugin, /userId: device\.ownerUserId/);
+  assert.match(plugin, /resolveTenantUserContext\(device\.tenantId, device\.ownerUserId\)/, "device actions must resolve the linked owner rather than trust the device or a fixed role");
+  assert.match(plugin, /time-tracking\.read/);
+  assert.match(plugin, /time-tracking\.clock/);
+  assert.doesNotMatch(plugin, /allowedRoles|membership\?\.role/, "fixed membership-role allowlists must not authorize device actions");
   assert.match(plugin, /source: "android"/);
   assert.match(manifest, /time-tracking-connected\.corrections\.request/);
   assert.match(manifest, /version: "0\.1\.4"/);

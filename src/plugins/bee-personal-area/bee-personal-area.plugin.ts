@@ -1,6 +1,7 @@
 import type { BeePlugin } from "../../core/types.js";
 import type { Collection, Db } from "mongodb";
 import { resolveTenantContext } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 type User={id:string;email:string;enabled:boolean};
 type Link={tenantId:string;userId:string;partyId:string};
@@ -38,7 +39,7 @@ export const beePersonalAreaPlugin:BeePlugin={
    const context=await resolveTenantContext(db,claims,{},secret);
    if(!context?.tenantId||!context?.userId||context.client!=="public"){reply.code(403).send({error:"Active personal account and Tenant membership required"});return null;}
    const requiredPermission=write?"bee-personal-area.write":"bee-personal-area.read";
-   if(!Array.isArray(context.permissions)||!context.permissions.includes(requiredPermission)){reply.code(403).send({error:"Personal Area permission denied"});return null;}
+   if(!hasTenantPermissionForScope(context,requiredPermission,{type:"tenant"})){reply.code(403).send({error:"Personal Area permission denied"});return null;}
    const user=await users.findOne({id:context.userId,enabled:true});
    if(!user){reply.code(404).send({error:"Active personal account not found"});return null;}
    const link=await links.findOne({tenantId:context.tenantId,userId:context.userId});

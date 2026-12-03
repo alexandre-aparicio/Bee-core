@@ -42,7 +42,9 @@ async function withFixture(run: (fixture: any) => Promise<void>): Promise<void> 
       client: "dashboard",
       role: String(claims.role),
       sessionId: "session-" + String(claims.tenantId) + "-" + String(claims.userId),
-      sessionExpiresAt: new Date(Date.now() + 60 * 60_000)
+      sessionExpiresAt: new Date(Date.now() + 60 * 60_000),
+      permissions: claims.role === "owner" || claims.role === "admin" ? ["connected-devices.manage"] : ["connected-devices.read"],
+      accessScopePolicies: []
     }),
     isPluginAvailable: async (tenantId: string, pluginId: string) => availability.get(tenantId + ":" + pluginId) ?? true,
     isTenantUserActive: async (tenantId: string, userId: string) =>

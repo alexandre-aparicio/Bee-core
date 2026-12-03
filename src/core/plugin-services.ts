@@ -49,11 +49,11 @@ export interface FilesStorageService {
 
 
 /** Stable host contract for plugins that need tenant/plugin lifecycle authorization. */
-export interface PluginTenantContext {
+import type { AccessPrincipalContext, AccessScopeRequest } from "./access-policy.js";
+
+export interface PluginTenantContext extends AccessPrincipalContext {
   tenantId: string;
-  userId: string;
   client: string;
-  role: string;
 }
 
 export interface PluginUserSummary {
@@ -73,6 +73,9 @@ export interface PluginAccessService {
   getTenantConnectorPermissions(tenantId: string): Promise<TenantPluginPermission[]>;
   isTenantUserActive(tenantId: string, userId: string): Promise<boolean>;
   resolveTenantContext(user: unknown, sessionSecret: string): Promise<PluginTenantContext | null>;
+  resolveTenantUserContext(tenantId: string, userId: string): Promise<PluginTenantContext | null>;
+  /** Evaluate an authenticated user's effective permission in a Bee Access scope. */
+  hasTenantPermissionForScope(context: PluginTenantContext, permissionKey: string, scope: AccessScopeRequest): boolean;
   getTenantUserSummaries(tenantId: string, userIds: string[]): Promise<PluginUserSummary[]>;
   listActiveTenantUsers(tenantId: string): Promise<Array<PluginUserSummary & { role: string }>>;
 }

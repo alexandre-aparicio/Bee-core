@@ -1,6 +1,7 @@
 import type { BeePlugin } from "../../core/types.js";
 import { randomUUID } from "node:crypto";
-import { resolveTenantContext, hasTenantPermission } from "../../core/tenant-context.js";
+import { resolveTenantContext } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 import { isPluginInstalled } from "../../core/plugin-entitlements.js";
 import { type ResourceAccessPolicy, type TeamResourceGrant, type UserResourceOverride } from "../../core/resource-access.js";
 import { maskResourceId, unmaskResourceId, unmaskTenantId } from "../../core/session-id.js";
@@ -63,8 +64,8 @@ export const teamsPlugin:BeePlugin = {
    if(companyId!==tenant.tenantId){reply.code(403).send({error:"Switch to this organization before managing its teams"});return false;}
    return true;
   };
-  const canRead=(tenant:any,reply:any)=>{if(!hasTenantPermission(tenant,"members.read")){reply.code(403).send({error:"Organization read permission required"});return false;}return true;};
-  const canManage=(tenant:any,reply:any)=>{if(!hasTenantPermission(tenant,"members.manage")){reply.code(403).send({error:"Organization management permission required"});return false;}return true;};
+  const canRead=(tenant:any,reply:any)=>{if(!hasTenantPermissionForScope(tenant,"members.read",{type:"tenant"})){reply.code(403).send({error:"Organization read permission required"});return false;}return true;};
+  const canManage=(tenant:any,reply:any)=>{if(!hasTenantPermissionForScope(tenant,"members.manage",{type:"tenant"})){reply.code(403).send({error:"Organization management permission required"});return false;}return true;};
   const publicTeam=(team:Team)=>({id:team.id,name:team.name,description:team.description,status:team.status,parentTeamId:team.parentTeamId??null,createdAt:team.createdAt,updatedAt:team.updatedAt});
   const createsParentCycle=async(tenantId:string,teamId:string,parentTeamId:string|null)=>{const seen=new Set<string>();let cursor=parentTeamId;while(cursor){if(cursor===teamId||seen.has(cursor))return true;seen.add(cursor);const parent=await teams.findOne({id:cursor,tenantId});cursor=parent?.parentTeamId??null;}return false;};
   ctx.server.get<{Params:{companyId:string}}>("/companies/:companyId/teams",async(req,reply)=>{
