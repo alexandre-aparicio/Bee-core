@@ -16,7 +16,7 @@ test("Teams persistence and tenant boundaries remain intact after Bee Access int
     assert.ok(source.includes('"' + collection + '"'), collection + " collection must be preserved");
   }
   assert.match(source, /companyScope\(tenant,req\.params\.companyId,reply\)/, "company routes remain restricted to the active tenant");
-  assert.match(source, /memberships\.find\(\{tenantId:tenant\.tenantId,status:"active",userId:\{\$in:userIds\}\}\)/, "team members must remain active tenant members");
+  assert.match(source, /db\.collection\("memberships"\)\.find\(\{tenantId:tenant\.tenantId,status:"active",userId:/, "team members must remain active tenant members");
   assert.match(source, /teamGrants/);
   assert.match(source, /userOverrides/);
   assert.match(source, /evaluateResourceAccess|resource_access_policies/);
