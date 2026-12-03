@@ -1,7 +1,8 @@
 import type { BeePlugin } from "../../core/types.js";
 import type { Collection, Db } from "mongodb";
 import { randomUUID } from "node:crypto";
-import { resolveTenantContext } from "../../core/tenant-context.js";
+import { resolveTenantContext, type TenantContext } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 type Party = { id: string; tenantId: string; type: "person" | "business"; status: string; displayName: string };
 type BusinessOrganization = {
@@ -87,7 +88,13 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!context.permissions.includes(permission)) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
-      return { tenantId: context.tenantId, userId: context.userId };
+      return { tenantId: context.tenantId, userId: context.userId, context };
+    };
+
+    const canReadOrganization = async (context: TenantContext, tenantId: string, organizationId: string) => {
+      if (hasTenantPermissionForScope(context, "bee-organizations.read", { type: "organization", id: organizationId })) return true;
+      const scopedUnits = await units.find({ tenantId, organizationId, status: "active" }).toArray();
+      return scopedUnits.some(unit => hasTenantPermissionForScope(context, "bee-organizations.read", { type: "unit", id: unit.id, organizationId }));
     };
 
     ctx.server.get("/business-organizations/health", async () => ({ status: "ok", module: "bee-organizations", version: "0.1.0" }));
@@ -96,12 +103,15 @@ export const beeOrganizationsPlugin: BeePlugin = {
       const auth = await authorize(request, reply);
       if (!auth) return;
       const rows = await organizations.find({ tenantId: auth.tenantId, status: "active" }).sort({ name: 1 }).limit(200).toArray();
-      return { organizations: rows.map(row => ({ id: row.id, businessPartyId: row.businessPartyId, name: row.name, status: row.status, createdAt: row.createdAt, updatedAt: row.updatedAt })) };
+      const visible = [];
+      for (const row of rows) if (await canReadOrganization(auth.context, auth.tenantId, row.id)) visible.push(row);
+      return { organizations: visible.map(row => ({ id: row.id, businessPartyId: row.businessPartyId, name: row.name, status: row.status, createdAt: row.createdAt, updatedAt: row.updatedAt })) };
     });
 
     ctx.server.post("/business-organizations", async (request: any, reply: any) => {
       const auth = await authorize(request, reply, true);
       if (!auth) return;
+      if (!hasTenantPermissionForScope(auth.context, "bee-organizations.write", { type: "tenant" })) return reply.code(403).send({ error: "Access policy denies creating organizations in this Tenant" });
       const businessPartyId = clean(request.body?.businessPartyId, 80);
       if (!businessPartyId) return reply.code(400).send({ error: "businessPartyId is required" });
       const party = await parties.findOne({ tenantId: auth.tenantId, id: businessPartyId, type: "business", status: "active" });
@@ -120,8 +130,13 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!organizationId) return reply.code(400).send({ error: "Invalid organizationId" });
       const organization = await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" });
       if (!organization) return reply.code(404).send({ error: "Organization not found" });
+      if (!await canReadOrganization(auth.context, auth.tenantId, organizationId)) return reply.code(404).send({ error: "Organization not found" });
       const rows = await units.find({ tenantId: auth.tenantId, organizationId, status: "active" }).sort({ name: 1 }).limit(500).toArray();
-      return { units: rows.map(row => ({ id: row.id, parentUnitId: row.parentUnitId, name: row.name, code: row.code, kind: row.kind, status: row.status })) };
+      const visible = rows.filter(row => hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "unit", id: row.id, organizationId }));
+      return { units: await Promise.all(visible.map(async row => {
+        const parentVisible = row.parentUnitId ? hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "unit", id: row.parentUnitId, organizationId }) : false;
+        return { id: row.id, parentUnitId: parentVisible ? row.parentUnitId : undefined, name: row.name, code: row.code, kind: row.kind, status: row.status };
+      })) };
     });
 
     ctx.server.post("/business-organizations/:organizationId/units", async (request: any, reply: any) => {
@@ -135,6 +150,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!organizationId || !name || !isValidOrganizationUnitKind(kind)) return reply.code(400).send({ error: "organizationId, name and a valid unit kind are required" });
       const organization = await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" });
       if (!organization) return reply.code(404).send({ error: "Organization not found" });
+      if (!hasTenantPermissionForScope(auth.context, "bee-organizations.write", { type: "organization", id: organizationId })) return reply.code(403).send({ error: "Access policy denies managing units in this organization" });
       if (parentUnitId && !await units.findOne({ tenantId: auth.tenantId, organizationId, id: parentUnitId, status: "active" })) {
         return reply.code(400).send({ error: "Parent unit must belong to this organization and be active" });
       }
@@ -163,6 +179,9 @@ export const beeOrganizationsPlugin: BeePlugin = {
       const person = await parties.findOne({ tenantId: auth.tenantId, id: personPartyId, type: "person", status: "active" });
       if (!person) return reply.code(404).send({ error: "Active person identity not found in the current Tenant" });
       if (unitId && !await units.findOne({ tenantId: auth.tenantId, organizationId, id: unitId, status: "active" })) return reply.code(400).send({ error: "Unit must belong to this organization and be active" });
+      const organizationScopeAllowed = hasTenantPermissionForScope(auth.context, "bee-organizations.write", { type: "organization", id: organizationId });
+      const unitScopeAllowed = unitId ? hasTenantPermissionForScope(auth.context, "bee-organizations.write", { type: "unit", id: unitId, organizationId }) : false;
+      if (!organizationScopeAllowed && !unitScopeAllowed) return reply.code(403).send({ error: "Access policy denies assigning members in this scope" });
       const relationship = await relationships.findOne({ tenantId: auth.tenantId, id: relationshipId, fromPartyId: personPartyId, toPartyId: organization.businessPartyId, type: { $in: ["employment", "representative", "owner"] }, status: "active", validFrom: { $lte: validFrom } });
       if (!relationship) return reply.code(409).send({ error: "An active employment, representative or owner relationship to this business is required" });
       const now = new Date();
@@ -177,9 +196,12 @@ export const beeOrganizationsPlugin: BeePlugin = {
       if (!auth) return;
       const organizationId = clean(request.params?.organizationId, 80);
       if (!organizationId) return reply.code(400).send({ error: "Invalid organizationId" });
-      if (!await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" })) return reply.code(404).send({ error: "Organization not found" });
+      if (!await organizations.findOne({ tenantId: auth.tenantId, id: organizationId, status: "active" }) || !await canReadOrganization(auth.context, auth.tenantId, organizationId)) return reply.code(404).send({ error: "Organization not found" });
       const rows = await memberships.find({ tenantId: auth.tenantId, organizationId, status: "active" }).sort({ createdAt: -1 }).limit(500).toArray();
-      return { memberships: rows.map(row => ({ id: row.id, personPartyId: row.personPartyId, unitId: row.unitId, relationshipId: row.relationshipId, role: row.role, title: row.title, validFrom: row.validFrom })) };
+      const visible = rows.filter(row => row.unitId
+        ? hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "unit", id: row.unitId, organizationId })
+        : hasTenantPermissionForScope(auth.context, "bee-organizations.read", { type: "organization", id: organizationId }));
+      return { memberships: visible.map(row => ({ id: row.id, personPartyId: row.personPartyId, unitId: row.unitId, relationshipId: row.relationshipId, role: row.role, title: row.title, validFrom: row.validFrom })) };
     });
 
     ctx.server.post("/business-organizations/:organizationId/memberships/:membershipId/end", async (request: any, reply: any) => {
@@ -188,6 +210,12 @@ export const beeOrganizationsPlugin: BeePlugin = {
       const organizationId = clean(request.params?.organizationId, 80);
       const membershipId = clean(request.params?.membershipId, 80);
       if (!organizationId || !membershipId) return reply.code(400).send({ error: "Invalid organizationId or membershipId" });
+      const existing = await memberships.findOne({ tenantId: auth.tenantId, organizationId, id: membershipId, status: "active" });
+      if (!existing) return reply.code(404).send({ error: "Active organization membership not found" });
+      const scopeAllowed = existing.unitId
+        ? hasTenantPermissionForScope(auth.context, "bee-organizations.write", { type: "unit", id: existing.unitId, organizationId })
+        : hasTenantPermissionForScope(auth.context, "bee-organizations.write", { type: "organization", id: organizationId });
+      if (!scopeAllowed) return reply.code(403).send({ error: "Access policy denies ending this membership" });
       const endedAt = new Date();
       const updated = await memberships.findOneAndUpdate(
         { tenantId: auth.tenantId, organizationId, id: membershipId, status: "active" },
