@@ -34,7 +34,7 @@ test("device approval rejects a non-connector permission with HTTP 400", async (
  const connectorPermissions=[{pluginId:"time-tracking-connected",key:"time-tracking-connected.clock-in",module:"time-tracking-connected",resource:"clock-in",action:"create",label:"Clock in"}];
  const device:any={id:"device-1",tenantId:"tenant-a",ownerUserId:"user-a",requestedCapabilities:["time-tracking-connected.clock-in"],grantedCapabilities:[],status:"pending",pairingExpiresAt:new Date(Date.now()+60000)};
  registerConnectedDevicesRoutes({server,logger:{error(){}}} as any,{
-  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner"}),
+  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner",permissions:["connected-devices.manage"],accessScopePolicies:[]}),
   authenticateDevice:async()=>null,access:{isTenantUserActive:async()=>true},availablePermissions:async()=>connectorPermissions
  });
  const handler=routes.get("POST /connected-devices/:deviceId/approve")!;
@@ -50,7 +50,7 @@ test("legacy pending requests with non-connector capabilities cannot be approved
  const connectorPermissions=[{pluginId:"time-tracking-connected",key:"time-tracking-connected.clock-in",module:"time-tracking-connected",resource:"clock-in",action:"create",label:"Clock in"}];
  const device:any={id:"device-1",tenantId:"tenant-a",ownerUserId:"user-a",requestedCapabilities:["time-tracking.manage"],grantedCapabilities:[],status:"pending",pairingExpiresAt:new Date(Date.now()+60000)};
  registerConnectedDevicesRoutes({server,logger:{error(){}}} as any,{
-  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner"}),
+  repository:{devices:{findOne:async()=>device}},dashboardTenant:async()=>({tenantId:"tenant-a",userId:"admin-a",client:"dashboard",role:"owner",permissions:["connected-devices.manage"],accessScopePolicies:[]}),
   authenticateDevice:async()=>null,access:{isTenantUserActive:async()=>true},availablePermissions:async()=>connectorPermissions
  });
  const handler=routes.get("POST /connected-devices/:deviceId/approve")!;
