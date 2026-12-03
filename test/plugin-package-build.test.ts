@@ -23,7 +23,7 @@ test("system identity modules ship in Core, cannot be shadowed by ZIPs, and rema
   const tenantContext = await readFile(join(process.cwd(), "src/core/tenant-context.ts"), "utf8");
   const organizations = await readFile(join(process.cwd(), "src/plugins/organizations/organizations.plugin.ts"), "utf8");
   const platformAdmin = await readFile(join(process.cwd(), "src/plugins/platform-admin/platform-admin.plugin.ts"), "utf8");
-  for (const id of ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"]) {
+  for (const id of ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area", "bee-access"]) {
     assert.equal(CORE_RUNTIME_PLUGIN_IDS.has(id), true);
     const exportName = id === "bee-identity" ? "beeIdentityPlugin" : id === "bee-relationships" ? "beeRelationshipsPlugin" : "beeOrganizationsPlugin";
     assert.ok(runtime.includes("plugins.register(" + exportName + ")"));
@@ -101,7 +101,7 @@ test("ten first-party modules build as independently signed ZIP packages", { ski
       }),
       /does not match/
     );
-    assert.deepEqual(built.map(item => item.id).sort(), ["bee-accounts", "bee-identity", "bee-organizations", "bee-personal-area", "bee-relationships", "connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
+    assert.deepEqual(built.map(item => item.id).sort(), ["bee-access", "bee-accounts", "bee-identity", "bee-organizations", "bee-personal-area", "bee-relationships", "connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.0.zip")), false, "a stale Connected Devices ZIP must be removed after a successful release build");
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.2.zip")), false, "the previous Connected Devices release must be removed after a successful release build");
     assert.ok(existsSync(join(archivesDirectory, "connected-devices-0.4.1.zip")), "the current Connected Devices release must be the only ZIP left in the output directory");
@@ -246,6 +246,13 @@ test("ten first-party modules build as independently signed ZIP packages", { ski
         assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships", "bee-accounts"]);
         assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/personal-area"]);
         assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-personal-area.read", "bee-personal-area.write"]);
+      } else if (item.id === "bee-access") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "bee-organizations", "bee-relationships", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships", "bee-organizations"]);
+        assert.equal(installed.manifest.activationPolicy, "automatic");
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/access"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-access.read", "bee-access.write"]);
       } else if (item.id === "bee-accounts") {
         assert.equal(installed.manifest.version, "0.1.0");
         assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "organizations"]);
