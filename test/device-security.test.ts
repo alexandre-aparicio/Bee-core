@@ -7,6 +7,7 @@ import { ConnectedDevicesRepository } from "../src/plugins/connected-devices/con
 import { createConnectedDevicesServices, hashDeviceSecret } from "../src/plugins/connected-devices/connected-devices.service.js";
 import { registerConnectedDevicesRoutes } from "../src/plugins/connected-devices/connected-devices.routes.js";
 import { timeTrackingConnectedPlugin } from "../src/plugins/time-tracking-connected/time-tracking-connected.plugin.js";
+import { hasTenantPermissionForScope } from "../src/core/access-policy.js";
 
 const uri = process.env.MONGODB_TEST_URI;
 const secret = "device-security-test-secret-at-least-32-characters";
@@ -28,8 +29,19 @@ test("Connected Devices pairing, approval, revocation, capabilities and Time Tra
     resolveTenantContext: async (claims: any) => ({
       tenantId: String(claims.tenantId), userId: String(claims.userId), client: "dashboard",
       role: String(claims.role), sessionId: "session-" + String(claims.tenantId) + "-" + String(claims.userId),
-      sessionExpiresAt: new Date(Date.now() + 60 * 60 * 1000)
+      sessionExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      permissions: claims.role === "owner" ? ["connected-devices.manage"] : ["connected-devices.read"],
+      accessScopePolicies: []
     }),
+    resolveTenantUserContext: async (tenantId: string, userId: string) => {
+      const membership = await memberships.findOne({ tenantId, userId, status: "active" });
+      return membership ? {
+        tenantId, userId, role: String(membership.role),
+        permissions: ["time-tracking.read", "time-tracking.clock"],
+        accessScopePolicies: [], client: "backend"
+      } : null;
+    },
+    hasTenantPermissionForScope,
     isPluginAvailable: async () => true,
     isTenantUserActive: async (tenantId: string, userId: string) =>
       Boolean(await memberships.findOne({ tenantId, userId, status: "active" })),
