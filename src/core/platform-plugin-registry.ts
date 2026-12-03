@@ -57,7 +57,7 @@ export async function seedBundledPlatformPackages(
   const now = new Date();
   for (const definition of definitions) {
     const existing = await packages.findOne({ pluginId: definition.id });
-    if (existing?.source === "zip" || existing?.status === "deprecated") continue;
+    if ((existing?.source === "zip" && !definition.system) || existing?.status === "deprecated") continue;
     await packages.updateOne(
       { pluginId: definition.id },
       {
