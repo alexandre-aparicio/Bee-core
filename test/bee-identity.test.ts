@@ -10,7 +10,7 @@ test("Bee Identity keeps person and business records tenant-scoped and dashboard
   assert.match(source, /bee-identity\.write/);
   assert.match(source, /parties\.find\(filter\)/);
   assert.match(source, /tenantId: auth\.tenantId, status: "active"/);
-  assert.match(source, /tenantId: auth\.tenantId, id: randomUUID\(\)/);
+  assert.match(source, /id: randomUUID\(\), tenantId: auth\.tenantId/);
   assert.doesNotMatch(source, /request\.body\?\.tenantId|request\.body\?\.id/);
 });
 
