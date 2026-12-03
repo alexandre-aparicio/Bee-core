@@ -7,6 +7,7 @@ type Link={tenantId:string;userId:string;partyId:string};
 type Party={id:string;tenantId:string;type:"person"|"business";status:string;displayName:string;person?:{legalFirstName?:string;legalLastName?:string;preferredName?:string};business?:{legalName?:string;tradingName?:string}};
 type Relationship={id:string;tenantId:string;fromPartyId:string;toPartyId:string;type:string;status:string;title?:string;department?:string;validFrom:Date;endedAt?:Date};
 type Preferences={tenantId:string;userId:string;locale:"es"|"en";timeZone:string;emailNotifications:boolean;updatedAt:Date};
+const clean=(value:unknown,max=120):string|undefined=>typeof value==="string"&&value.trim()?value.trim().replace(/[\\u0000-\\u001f\\u007f]/g,"").slice(0,max)||undefined:undefined;
 const validTimeZone=(value:unknown):value is string=>{
  if(typeof value!=="string"||value.length>80)return false;
  try{new Intl.DateTimeFormat("en-US",{timeZone:value});return true;}catch{return false;}
@@ -55,6 +56,20 @@ export const beePersonalAreaPlugin:BeePlugin={
     account:{email:auth.user.email},
     preferences:{locale:saved?.locale??"es",timeZone:saved?.timeZone??"Europe/Madrid",emailNotifications:saved?.emailNotifications??true}
    };
+  });
+  ctx.server.patch("/personal-area/profile",async(request:any,reply:any)=>{
+   const auth=await authorize(request,reply,true);if(!auth)return;
+   const body=request.body??{};
+   const legalFirstName=clean(body.legalFirstName),legalLastName=clean(body.legalLastName),preferredName=clean(body.preferredName);
+   if(!legalFirstName&&!legalLastName&&!preferredName)return reply.code(400).send({error:"At least one valid name field is required"});
+   const person={
+    ...(legalFirstName?{legalFirstName}:auth.person.person?.legalFirstName?{legalFirstName:auth.person.person.legalFirstName}:{}),
+    ...(legalLastName?{legalLastName}:auth.person.person?.legalLastName?{legalLastName:auth.person.person.legalLastName}:{}),
+    ...(preferredName?{preferredName}:auth.person.person?.preferredName?{preferredName:auth.person.person.preferredName}:{})
+   };
+   const nextName=preferredName??([person.legalFirstName,person.legalLastName].filter(Boolean).join(" ")||auth.person.displayName);
+   await parties.updateOne({tenantId:auth.tenantId,id:auth.person.id,type:"person",status:"active"},{$set:{person,displayName:nextName,updatedAt:new Date()}});
+   return {person:{id:auth.person.id,displayName:nextName,person}};
   });
   ctx.server.get("/personal-area/relationships",async(request:any,reply:any)=>{
    const auth=await authorize(request,reply);if(!auth)return;
