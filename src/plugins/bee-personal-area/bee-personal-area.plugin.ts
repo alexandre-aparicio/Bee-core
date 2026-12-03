@@ -31,11 +31,13 @@ export const beePersonalAreaPlugin:BeePlugin={
    preferences.createIndex({tenantId:1,userId:1},{unique:true,name:"personal_area_preferences_tenant_user_unique"}),
    preferences.createIndex({updatedAt:1},{name:"personal_area_preferences_updated"})
   ]);
-  const authorize=async(request:any,reply:any)=>{
+  const authorize=async(request:any,reply:any,write=false)=>{
    let claims:any;try{claims=await request.jwtVerify();}catch{reply.code(401).send({error:"Authentication required"});return null;}
    if(claims?.client!=="public"||typeof claims?.sub!=="string"){reply.code(403).send({error:"Personal Area requires a public-client session"});return null;}
    const context=await resolveTenantContext(db,claims,{},secret);
    if(!context?.tenantId||!context?.userId||context.client!=="public"){reply.code(403).send({error:"Active personal account and Tenant membership required"});return null;}
+   const requiredPermission=write?"bee-personal-area.write":"bee-personal-area.read";
+   if(!Array.isArray(context.permissions)||!context.permissions.includes(requiredPermission)){reply.code(403).send({error:"Personal Area permission denied"});return null;}
    const user=await users.findOne({id:context.userId,enabled:true});
    if(!user){reply.code(404).send({error:"Active personal account not found"});return null;}
    const link=await links.findOne({tenantId:context.tenantId,userId:context.userId});
@@ -66,7 +68,7 @@ export const beePersonalAreaPlugin:BeePlugin={
    })};
   });
   ctx.server.patch("/personal-area/preferences",async(request:any,reply:any)=>{
-   const auth=await authorize(request,reply);if(!auth)return;
+   const auth=await authorize(request,reply,true);if(!auth)return;
    const body=request.body??{};
    const locale=body.locale===undefined?undefined:body.locale;
    const timeZone=body.timeZone===undefined?undefined:body.timeZone;
