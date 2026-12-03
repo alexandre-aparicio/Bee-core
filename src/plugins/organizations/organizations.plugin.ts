@@ -71,8 +71,7 @@ export const organizationsPlugin:BeePlugin={
    companyIdentityLinks.createIndex({businessPartyId:1},{unique:true,name:"company_identity_link_party_unique"})
   ]);
   const syncCompanySystemIdentity=async(company:Company,actorId:string)=>{
-   const now=new Date();
-   const profile=company.profile??{};
+   const now=new Date(),profile=company.profile??{};
    const taxCountry=String(profile.country??"").trim().toUpperCase();
    const normalizedTaxId=String(profile.taxId??"").replace(/[\\s.-]/g,"").toUpperCase();
    const taxIdHash=normalizedTaxId&&/^[A-Z]{2}$/.test(taxCountry)
@@ -81,14 +80,12 @@ export const organizationsPlugin:BeePlugin={
    let link=await companyIdentityLinks.findOne({tenantId:company.id});
    let party=link?await identityParties.findOne({tenantId:company.id,id:link.businessPartyId,type:"business"}):null;
    if(!party){
-    const existing=taxIdHash?await identityParties.findOne({tenantId:company.id,type:"business","business.taxCountry":taxCountry,"business.taxIdHash":taxIdHash}):null;
-    party=existing??{
-     id:randomUUID(),tenantId:company.id,type:"business",status:"active",displayName:company.name,
-     business:{...(profile.legalName?{legalName:profile.legalName}:{}),tradingName:company.name,...(taxIdHash?{taxCountry,taxIdHash}:{})},
-     ...(profile.email||profile.phone||profile.website?{contact:{...(profile.email?{email:profile.email}:{}),...(profile.phone?{phone:profile.phone}:{}),...(profile.website?{website:profile.website}:{})}}:{}),
-     createdAt:now,updatedAt:now,createdBy:actorId
-    };
-    if(!existing){
+    party=taxIdHash?await identityParties.findOne({tenantId:company.id,type:"business","business.taxCountry":taxCountry,"business.taxIdHash":taxIdHash}):null;
+    if(!party){
+     party={id:randomUUID(),tenantId:company.id,type:"business",status:"active",displayName:company.name,
+      business:{...(profile.legalName?{legalName:profile.legalName}:{}),tradingName:company.name,...(taxIdHash?{taxCountry,taxIdHash}:{})},
+      ...(profile.email||profile.phone||profile.website?{contact:{...(profile.email?{email:profile.email}:{}),...(profile.phone?{phone:profile.phone}:{}),...(profile.website?{website:profile.website}:{})}}:{}),
+      createdAt:now,updatedAt:now,createdBy:actorId};
      try{await identityParties.insertOne(party);}
      catch(error:any){
       if(error?.code!==11000)throw error;
@@ -96,36 +93,36 @@ export const organizationsPlugin:BeePlugin={
       if(!party)throw error;
      }
     }
-    if(!link){
-     const existingOrganization=await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id,status:"active"});
-     const organization=existingOrganization??{id:randomUUID(),tenantId:company.id,businessPartyId:party.id,name:company.name,status:"active",createdAt:now,updatedAt:now,createdBy:actorId};
-     if(!existingOrganization){
-      try{await businessOrganizations.insertOne(organization);}
-      catch(error:any){if(error?.code!==11000)throw error;}
-     }
-     link={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,organizationId:organization.id,createdAt:now,updatedAt:now};
-     try{await companyIdentityLinks.insertOne(link);}
-     catch(error:any){
-      if(error?.code!==11000)throw error;
-      link=await companyIdentityLinks.findOne({tenantId:company.id});
-      if(!link)throw error;
-      party=await identityParties.findOne({tenantId:company.id,id:link.businessPartyId,type:"business"});
-      if(!party)throw new Error("Company identity link points to a missing Bee Identity party");
-     }
+   }
+   let organization=await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id});
+   if(!organization){
+    const candidate={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,name:company.name,status:"active",createdAt:now,updatedAt:now,createdBy:actorId};
+    try{await businessOrganizations.insertOne(candidate);organization=candidate;}
+    catch(error:any){
+     if(error?.code!==11000)throw error;
+     organization=await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id});
+     if(!organization)throw error;
     }
    }
-   if(!link){
-    const organization=await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id,status:"active"});
-    if(!organization)throw new Error("Bee Organizations structure could not be resolved for company");
-    link={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,organizationId:organization.id,createdAt:now,updatedAt:now};
-    await companyIdentityLinks.insertOne(link);
+   if(link){
+    await companyIdentityLinks.updateOne({tenantId:company.id},{$set:{businessPartyId:party.id,organizationId:organization.id,updatedAt:now}});
+   }else{
+    const candidate={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,organizationId:organization.id,createdAt:now,updatedAt:now};
+    try{await companyIdentityLinks.insertOne(candidate);link=candidate;}
+    catch(error:any){
+     if(error?.code!==11000)throw error;
+     link=await companyIdentityLinks.findOne({tenantId:company.id});
+     if(!link)throw error;
+     party=await identityParties.findOne({tenantId:company.id,id:link.businessPartyId,type:"business"});
+     organization=party?await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id}):null;
+     if(!party||!organization)throw new Error("Company identity link could not be resolved after concurrent provisioning");
+    }
    }
    const business={...(profile.legalName?{legalName:profile.legalName}:{}),tradingName:company.name,...(taxIdHash?{taxCountry,taxIdHash}:{})};
    const contact={...(profile.email?{email:profile.email}:{}),...(profile.phone?{phone:profile.phone}:{}),...(profile.website?{website:profile.website}:{})};
    await identityParties.updateOne({tenantId:company.id,id:party.id,type:"business"},{$set:{status:"active",displayName:company.name,business,contact,updatedAt:now}});
-   await businessOrganizations.updateOne({tenantId:company.id,businessPartyId:party.id},{$set:{name:company.name,status:"active",updatedAt:now}},{upsert:true});
-   await companyIdentityLinks.updateOne({tenantId:company.id},{$set:{updatedAt:now,organizationId:link.organizationId}});
-   return {businessPartyId:party.id,organizationId:link.organizationId};
+   await businessOrganizations.updateOne({tenantId:company.id,businessPartyId:party.id},{$set:{name:company.name,status:"active",updatedAt:now}});
+   return {businessPartyId:party.id,organizationId:organization.id};
   };
 
   const permissionPolicies=db.collection<{id:string;tenantAssignablePermissions:string[]}>("platform_permission_policies");
