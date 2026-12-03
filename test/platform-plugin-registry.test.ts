@@ -486,3 +486,112 @@ test("Connected Devices is not a trusted bundle or built-in plan entitlement", (
   assert.equal(BUILT_IN_PLANS.some(plan => plan.visiblePluginIds.includes("connected-devices") || plan.includedPluginIds.includes("connected-devices")), false);
   assert.equal(RETIRED_PACKAGE_POLICIES.some(policy => policy.id === "connected-devices"), false, "legacy feature packages are retired by generic ownership discovery, not a Connected Devices Core exception");
 });
+
+
+// End-to-end integration of the six foundation modules through their real Fastify routes.
+test("six Bee foundation modules integrate identity, account, relationship, organization, access and personal area flows", { skip: !mongoUri }, async () => {
+  const { default: Fastify } = await import("fastify");
+  const { default: fastifyJwt } = await import("@fastify/jwt");
+  const { beeIdentityPlugin } = await import("../src/plugins/bee-identity/bee-identity.plugin.js");
+  const { beeRelationshipsPlugin } = await import("../src/plugins/bee-relationships/bee-relationships.plugin.js");
+  const { beeOrganizationsPlugin } = await import("../src/plugins/bee-organizations/bee-organizations.plugin.js");
+  const { beeAccountsPlugin } = await import("../src/plugins/bee-accounts/bee-accounts.plugin.js");
+  const { beeAccessPlugin } = await import("../src/plugins/bee-access/bee-access.plugin.js");
+  const { beePersonalAreaPlugin } = await import("../src/plugins/bee-personal-area/bee-personal-area.plugin.js");
+  const { maskTenantId, maskUserId } = await import("../src/core/session-id.js");
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_six_modules_http_integration_" + Date.now());
+  const app = Fastify();
+  const secret = "integration-session-secret-that-is-at-least-32-chars";
+  const tenantId = "tenant-six-module-flow";
+  const userId = "user-six-module-flow";
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  const dashboardSessionId = "session-dashboard-six-modules";
+  const publicSessionId = "session-public-six-modules";
+  const expected = ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-access", "bee-personal-area"];
+  try {
+    await app.register(fastifyJwt, { secret: "integration-jwt-secret-that-is-at-least-32-chars" });
+    await app.ready();
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+    await db.collection("tenants").insertOne({ id: tenantId, kind: "super", status: "active" });
+    await db.collection("users").insertOne({ id: userId, email: "integration@example.test", enabled: true, allowedClients: ["dashboard", "public"] });
+    await db.collection("memberships").insertOne({ userId, tenantId, role: "owner", status: "active" });
+    await db.collection("tenant_plugin_installations").insertMany(expected.map(pluginId => ({ tenantId, pluginId, version: "0.1.0", status: "installed", enabled: true })));
+    await db.collection("plugin_catalog").insertMany(TRUSTED_PLUGIN_PACKAGES.filter(item => expected.includes(item.id)).map(item => ({
+      id: item.id, name: item.name, version: item.version, status: "published", system: true, permissions: item.permissions ?? []
+    })));
+    await db.collection("refresh_sessions").insertMany([
+      { id: dashboardSessionId, userId, tenantId, client: "dashboard", expiresAt, revokedAt: null },
+      { id: publicSessionId, userId, tenantId, client: "public", expiresAt, revokedAt: null }
+    ]);
+    const ctx = {
+      appName: "Bee-Core integration", version: "0.3.1", events: {} as any,
+      logger: { info() {}, warn() {}, error() {} }, server: app, mongoClient: client,
+      config: { mongoDbName: db.databaseName, sessionIdSecret: secret }
+    } as any;
+    for (const plugin of [beeIdentityPlugin, beeRelationshipsPlugin, beeOrganizationsPlugin, beeAccountsPlugin, beeAccessPlugin, beePersonalAreaPlugin]) {
+      await plugin.initialize?.(ctx);
+    }
+    const authHeader = async (sessionId: string, clientType: "dashboard" | "public") => {
+      const session = { sessionId, expiresAt };
+      const token = app.jwt.sign({
+        aud: "bee-core", client: clientType, sid: sessionId,
+        sub: maskUserId(userId, session, secret), tenantRef: maskTenantId(tenantId, session, secret)
+      });
+      return { authorization: "Bearer " + token };
+    };
+    const dashboard = await authHeader(dashboardSessionId, "dashboard");
+    const publicClient = await authHeader(publicSessionId, "public");
+
+    const accountResponse = await app.inject({ method: "GET", url: "/accounts/me", headers: dashboard });
+    assert.equal(accountResponse.statusCode, 200, accountResponse.body);
+    const accountIdentityId = accountResponse.json().identity.id as string;
+
+    const businessResponse = await app.inject({
+      method: "POST", url: "/identity/parties", headers: dashboard,
+      payload: { type: "business", displayName: "Integration Business", business: { legalName: "Integration Business SL", taxCountry: "ES", taxId: "B12345678" } }
+    });
+    assert.equal(businessResponse.statusCode, 201, businessResponse.body);
+    const businessPartyId = businessResponse.json().party.id as string;
+
+    const relationshipResponse = await app.inject({
+      method: "POST", url: "/relationships", headers: dashboard,
+      payload: { fromPartyId: accountIdentityId, toPartyId: businessPartyId, type: "employment", title: "Integration tester" }
+    });
+    assert.equal(relationshipResponse.statusCode, 201, relationshipResponse.body);
+
+    const organizationResponse = await app.inject({
+      method: "POST", url: "/business-organizations", headers: dashboard,
+      payload: { businessPartyId }
+    });
+    assert.equal(organizationResponse.statusCode, 201, organizationResponse.body);
+    const organizationId = organizationResponse.json().organization.id as string;
+    const unitResponse = await app.inject({
+      method: "POST", url: "/business-organizations/" + organizationId + "/units", headers: dashboard,
+      payload: { name: "Integration Team", kind: "team", code: "INT" }
+    });
+    assert.equal(unitResponse.statusCode, 201, unitResponse.body);
+
+    const personalResponse = await app.inject({ method: "GET", url: "/personal-area/me", headers: publicClient });
+    assert.equal(personalResponse.statusCode, 200, personalResponse.body);
+    assert.equal(personalResponse.json().person.id, accountIdentityId);
+    const personalRelationships = await app.inject({ method: "GET", url: "/personal-area/relationships", headers: publicClient });
+    assert.equal(personalRelationships.statusCode, 200, personalRelationships.body);
+    assert.equal(personalRelationships.json().relationships.length, 1);
+    assert.equal(personalRelationships.json().relationships[0].business.id, businessPartyId);
+
+    const organizationList = await app.inject({ method: "GET", url: "/business-organizations", headers: dashboard });
+    assert.equal(organizationList.statusCode, 200, organizationList.body);
+    assert.equal(organizationList.json().organizations.length, 1);
+    assert.equal(organizationList.json().organizations[0].businessPartyId, businessPartyId);
+    const registeredPermissions = await db.collection("plugin_catalog").find({ id: { $in: expected } }).toArray();
+    assert.equal(registeredPermissions.length, 6, "Bee Access must resolve all six registered system modules");
+    assert.ok(registeredPermissions.some(item => item.id === "bee-access" && item.permissions.some((permission: any) => permission.key === "bee-access.write")));
+  } finally {
+    await app.close();
+    await db.dropDatabase();
+    await client.close();
+  }
+});
