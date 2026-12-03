@@ -155,7 +155,7 @@ export const beeRelationshipsPlugin: BeePlugin = {
       const relatedParties = partyIds.length
         ? await parties.find({ tenantId: auth.tenantId, id: { $in: partyIds } }).project({ id: 1, displayName: 1, _id: 0 }).toArray()
         : [];
-      const names = new Map(relatedParties.map(party => [party.id, party.displayName]));
+      const names = new Map<string, string>(relatedParties.map(party => [party.id, party.displayName] as const));
       return { relationships: rows.map(row => safeRelationship(row, names)) };
     });
 
@@ -213,12 +213,11 @@ export const beeRelationshipsPlugin: BeePlugin = {
       const relationshipId = clean(request.params?.relationshipId, 80);
       if (!relationshipId) return reply.code(400).send({ error: "Invalid relationshipId" });
       const endedAt = new Date();
-      const result = await relationships.findOneAndUpdate(
+      const updated = await relationships.findOneAndUpdate(
         { tenantId: auth.tenantId, id: relationshipId, status: "active" },
         { $set: { status: "ended", endedAt, endedBy: auth.userId, updatedAt: endedAt } },
-        { returnDocument: "after" }
+        { returnDocument: "after", includeResultMetadata: false }
       );
-      const updated = result && "value" in result ? result.value : result;
       if (!updated) return reply.code(404).send({ error: "Active relationship not found" });
       return { relationship: safeRelationship(updated) };
     });
