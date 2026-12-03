@@ -253,7 +253,7 @@ export async function buildPluginPackages({ privateKeyPem, publicKeyPem, outputD
       const versionedArchive = filename.startsWith(packageId + "-")
         ? filename.slice((packageId + "-").length)
         : "";
-      if (/^\d+\.\d+\.\d+\.zip$/.test(versionedArchive) && filename !== currentArchive) {
+      if (/^\d+\.\d+\.\d+\.zip$/.test(versionedArchive) && filename !== currentFilename) {
         await unlink(join(output, filename));
       }
     }
