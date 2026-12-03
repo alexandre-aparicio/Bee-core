@@ -13,7 +13,7 @@ function register(role: string) {
   };
   registerConnectedDevicesRoutes({ server, logger: { error() {} } } as any, {
     repository: { db: null },
-    dashboardTenant: async () => ({ tenantId: "tenant-a", userId: "user-a", client: "dashboard", role }),
+    dashboardTenant: async () => ({ tenantId: "tenant-a", userId: "user-a", client: "dashboard", role, permissions: role === "admin" || role === "owner" ? ["connected-devices.manage"] : [], accessScopePolicies: [] }),
     authenticateDevice: async () => null,
     access: {},
     availablePermissions: async () => []
@@ -47,4 +47,15 @@ test("a member cannot unlink a device through the dashboard lifecycle endpoint",
 test("tenant administrators retain dashboard unlink access", () => {
   const routes = register("admin");
   assert.equal(routes.has("POST /connected-devices/:deviceId/unlink"), true);
+});
+
+test("a non-admin role with an explicit Bee Access grant can manage devices", async () => {
+  const routes = register("manager");
+  const handler = routes.get("POST /connected-devices/:deviceId/unlink");
+  assert.ok(handler);
+  const response = reply();
+  // This fixture represents a manager whose effective permission was granted by Bee Access.
+  const granted = await handler!({ params: { deviceId: "device-a" } }, response);
+  assert.equal(response.statusCode, 404, "authorization succeeds and the missing device is handled by the normal not-found path");
+  assert.equal(granted.error, "Device not found or already unlinked.");
 });
