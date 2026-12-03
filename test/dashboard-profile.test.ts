@@ -1,0 +1,34 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = async (path: string) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("dashboard Profile is routed through the active dashboard template", async () => {
+  const [app, engine, page] = await Promise.all([
+    source("../apps/web/src/app/app.component.ts"),
+    source("../apps/web/src/app/templates/template-engine.service.ts"),
+    source("../apps/web/src/app/templates/packages/shared/dashboard-page.component.ts")
+  ]);
+  assert.match(app, /get dashboard\(\): boolean \{ return this\.path === '\/profile'/);
+  assert.match(app, /profile: '\/profile'/);
+  assert.match(app, /this\.activeSection === 'profile' \? 'profile\.profile'/);
+  assert.match(engine, /pathname === '\/profile' \|\| pathname === '\/dashboard'/);
+  assert.match(page, /BeeDashboardProfileComponent/);
+  assert.match(page, /vm\.navigateSection\('profile'\)/);
+  assert.match(page, /activeSection==='profile'/);
+});
+
+test("dashboard Profile uses only the authenticated account's own Bee Accounts endpoints", async () => {
+  const [component, template] = await Promise.all([
+    source("../apps/web/src/app/profile/dashboard-profile.component.ts"),
+    source("../apps/web/src/app/profile/dashboard-profile.component.html")
+  ]);
+  assert.match(component, /this\.request\('\/accounts\/me'\)/);
+  assert.match(component, /this\.request\('\/accounts\/me\/profile'/);
+  assert.match(component, /authorization', 'Bearer ' \+ this\.accessToken/);
+  assert.match(component, /tenantId/);
+  assert.doesNotMatch(component, /personal-area/);
+  assert.match(template, /Core Auth/);
+  assert.match(template, /workspaceRole/);
+});
