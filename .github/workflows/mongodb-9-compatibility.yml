@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - ci/mongodb-9-validation
+      - feature/bee-access-foundation
   pull_request:
     branches:
       - main
