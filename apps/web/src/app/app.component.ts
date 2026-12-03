@@ -171,7 +171,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   t(key: string): string { return this.i18n.t(key); }
   get mode(): 'login'|'register'|'forgot' { return this.path === '/register' ? 'register' : this.path === '/forgot' ? 'forgot' : 'login'; }
-  get dashboard(): boolean { return this.path === '/profile' || this.path === '/dashboard' || this.path.startsWith('/dashboard/'); }
+  get dashboard(): boolean { return this.path === '/dashboard' || this.path.startsWith('/dashboard/'); }
   get signedEmail(): string { return this.auth?.user?.email || 'Workspace user'; }
   get firstName(): string { const name = this.auth?.user?.firstName || this.auth?.user?.first_name || this.auth?.user?.name || this.auth?.user?.displayName || ''; return name.trim().split(/\s+/)[0] || this.signedEmail.split('@')[0].split(/[._-]/)[0] || 'User'; }
   get avatarInitial(): string { return this.firstName.charAt(0).toUpperCase(); }
@@ -448,7 +448,7 @@ export class AppComponent implements OnInit, OnDestroy {
   activeSection = 'dashboard';
   expandedMenuId = '';
   private readonly sectionRoutes: Record<string, string> = {
-    dashboard: '/dashboard', profile: '/profile', plugins: '/dashboard/plugins', organization: '/dashboard/organization', 'organization-company':'/dashboard/organization/company', 'organization-users':'/dashboard/organization/users', 'organization-teams':'/dashboard/organization/teams', 'organization-roles':'/dashboard/organization/roles',
+    dashboard: '/dashboard', profile: '/dashboard/profile', plugins: '/dashboard/plugins', organization: '/dashboard/organization', 'organization-company':'/dashboard/organization/company', 'organization-users':'/dashboard/organization/users', 'organization-teams':'/dashboard/organization/teams', 'organization-roles':'/dashboard/organization/roles',
     activity: '/dashboard/activity', mail: '/dashboard/mail', notifications: '/dashboard/notifications', messages: '/dashboard/messages', 'settings-general': '/dashboard/settings/general',
     'settings-tenants': '/dashboard/settings/tenants', 'settings-users': '/dashboard/settings/users', 'settings-roles': '/dashboard/settings/roles-permissions', 'settings-plugins': '/dashboard/settings/plugins',
     'settings-plans': '/dashboard/settings/plans-licensing',

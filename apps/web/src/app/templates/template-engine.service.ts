@@ -325,7 +325,7 @@ export class BeeTemplateEngine {
     document.body.dataset['beePublicMode'] = this.getMode('public');
     document.body.dataset['beeDashboardMode'] = this.getMode('dashboard');
     const pathname = window.location.pathname;
-    const isDashboardSurface = pathname === '/profile' || pathname === '/dashboard' || pathname.startsWith('/dashboard/')
+    const isDashboardSurface = pathname === '/dashboard/profile' || pathname === '/dashboard' || pathname.startsWith('/dashboard/')
       || ['/login', '/register', '/forgot', '/invite/accept'].includes(pathname);
     const activeTarget: BeeTemplateTarget = isDashboardSurface ? 'dashboard' : 'public';
     document.documentElement.dataset['beeActiveTemplate'] = this.selection[activeTarget];

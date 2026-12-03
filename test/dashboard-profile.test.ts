@@ -10,10 +10,10 @@ test("dashboard Profile is routed through the active dashboard template", async 
     source("../apps/web/src/app/templates/template-engine.service.ts"),
     source("../apps/web/src/app/templates/packages/shared/dashboard-page.component.ts")
   ]);
-  assert.match(app, /get dashboard\(\): boolean \{ return this\.path === '\/profile'/);
-  assert.match(app, /profile: '\/profile'/);
+  assert.match(app, /get dashboard\(\): boolean \{ return this\.path === '\/dashboard'/);
+  assert.match(app, /profile: '\/dashboard\/profile'/);
   assert.match(app, /this\.activeSection === 'profile' \? 'profile\.profile'/);
-  assert.match(engine, /pathname === '\/profile' \|\| pathname === '\/dashboard'/);
+  assert.match(engine, /pathname === '\/dashboard\/profile' \|\| pathname === '\/dashboard'/);
   assert.match(page, /BeeDashboardProfileComponent/);
   assert.match(page, /vm\.navigateSection\('profile'\)/);
   assert.match(page, /activeSection==='profile'/);
