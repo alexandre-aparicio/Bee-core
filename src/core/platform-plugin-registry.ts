@@ -73,11 +73,8 @@ export async function seedBundledPlatformPackages(
         },
         $setOnInsert: {
           pluginId: definition.id,
-          status: definition.system ? "installed" : "available",
-          source: "bundled",
-          installedAt: definition.system ? now : null,
+          ...(!definition.system ? { status: "available", source: "bundled", installedAt: null } : {}),
           installedBy: null,
-          ...(definition.system ? { runtimeState: "loaded" } : {}),
           createdAt: now
         }
       },
