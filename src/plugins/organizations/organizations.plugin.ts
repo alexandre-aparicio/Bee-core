@@ -1,6 +1,6 @@
 import type { BeePlugin } from "../../core/types.js";
 import { type Collection, type Db } from "mongodb";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { COMPANY_ROLE_PERMISSIONS, resolveTenantContext, activeTenantPluginPermissionSources, type TenantContext } from "../../core/tenant-context.js";
 import { getTenantUserLimit, getTenantSubscription } from "../../core/plugin-entitlements.js";
 import { normalizeCustomRoleName, normalizeTenantCustomRolePermissions, normalizeRestrictionPermissions, type CustomRolePolicy } from "../../core/role-policy.js";
@@ -58,6 +58,76 @@ export const organizationsPlugin:BeePlugin={
   const memberships:Collection<Membership>=db.collection("memberships");
   const invitations:Collection<Invitation>=db.collection("company_invitations");
   const customRoles:Collection<CustomRolePolicy>=db.collection("company_roles");
+
+  // Bridge the legacy Company profile to the first-party Bee Identity and Bee Organizations
+  // models. The tenant remains the workspace; this creates/updates its real-world business
+  // identity and organization structure without creating another Tenant.
+  const identityParties=db.collection<any>("identity_parties");
+  const businessOrganizations=db.collection<any>("business_organizations");
+  const companyIdentityLinks=db.collection<{id:string;tenantId:string;businessPartyId:string;organizationId:string;createdAt:Date;updatedAt:Date}>("company_identity_links");
+  await Promise.all([
+   companyIdentityLinks.createIndex({id:1},{unique:true,name:"company_identity_link_id_unique"}),
+   companyIdentityLinks.createIndex({tenantId:1},{unique:true,name:"company_identity_link_tenant_unique"}),
+   companyIdentityLinks.createIndex({businessPartyId:1},{unique:true,name:"company_identity_link_party_unique"})
+  ]);
+  const syncCompanySystemIdentity=async(company:Company,actorId:string)=>{
+   const now=new Date();
+   const profile=company.profile??{};
+   const taxCountry=String(profile.country??"").trim().toUpperCase();
+   const normalizedTaxId=String(profile.taxId??"").replace(/[\\s.-]/g,"").toUpperCase();
+   const taxIdHash=normalizedTaxId&&/^[A-Z]{2}$/.test(taxCountry)
+    ?createHmac("sha256",sessionIdSecret).update(taxCountry+":"+normalizedTaxId).digest("hex")
+    :undefined;
+   let link=await companyIdentityLinks.findOne({tenantId:company.id});
+   let party=link?await identityParties.findOne({tenantId:company.id,id:link.businessPartyId,type:"business"}):null;
+   if(!party){
+    const existing=taxIdHash?await identityParties.findOne({tenantId:company.id,type:"business","business.taxCountry":taxCountry,"business.taxIdHash":taxIdHash}):null;
+    party=existing??{
+     id:randomUUID(),tenantId:company.id,type:"business",status:"active",displayName:company.name,
+     business:{...(profile.legalName?{legalName:profile.legalName}:{}),tradingName:company.name,...(taxIdHash?{taxCountry,taxIdHash}:{})},
+     ...(profile.email||profile.phone||profile.website?{contact:{...(profile.email?{email:profile.email}:{}),...(profile.phone?{phone:profile.phone}:{}),...(profile.website?{website:profile.website}:{})}}:{}),
+     createdAt:now,updatedAt:now,createdBy:actorId
+    };
+    if(!existing){
+     try{await identityParties.insertOne(party);}
+     catch(error:any){
+      if(error?.code!==11000)throw error;
+      party=taxIdHash?await identityParties.findOne({tenantId:company.id,type:"business","business.taxCountry":taxCountry,"business.taxIdHash":taxIdHash}):null;
+      if(!party)throw error;
+     }
+    }
+    if(!link){
+     const existingOrganization=await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id,status:"active"});
+     const organization=existingOrganization??{id:randomUUID(),tenantId:company.id,businessPartyId:party.id,name:company.name,status:"active",createdAt:now,updatedAt:now,createdBy:actorId};
+     if(!existingOrganization){
+      try{await businessOrganizations.insertOne(organization);}
+      catch(error:any){if(error?.code!==11000)throw error;}
+     }
+     link={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,organizationId:organization.id,createdAt:now,updatedAt:now};
+     try{await companyIdentityLinks.insertOne(link);}
+     catch(error:any){
+      if(error?.code!==11000)throw error;
+      link=await companyIdentityLinks.findOne({tenantId:company.id});
+      if(!link)throw error;
+      party=await identityParties.findOne({tenantId:company.id,id:link.businessPartyId,type:"business"});
+      if(!party)throw new Error("Company identity link points to a missing Bee Identity party");
+     }
+    }
+   }
+   if(!link){
+    const organization=await businessOrganizations.findOne({tenantId:company.id,businessPartyId:party.id,status:"active"});
+    if(!organization)throw new Error("Bee Organizations structure could not be resolved for company");
+    link={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,organizationId:organization.id,createdAt:now,updatedAt:now};
+    await companyIdentityLinks.insertOne(link);
+   }
+   const business={...(profile.legalName?{legalName:profile.legalName}:{}),tradingName:company.name,...(taxIdHash?{taxCountry,taxIdHash}:{})};
+   const contact={...(profile.email?{email:profile.email}:{}),...(profile.phone?{phone:profile.phone}:{}),...(profile.website?{website:profile.website}:{})};
+   await identityParties.updateOne({tenantId:company.id,id:party.id,type:"business"},{$set:{status:"active",displayName:company.name,business,contact,updatedAt:now}});
+   await businessOrganizations.updateOne({tenantId:company.id,businessPartyId:party.id},{$set:{name:company.name,status:"active",updatedAt:now}},{upsert:true});
+   await companyIdentityLinks.updateOne({tenantId:company.id},{$set:{updatedAt:now,organizationId:link.organizationId}});
+   return {businessPartyId:party.id,organizationId:link.organizationId};
+  };
+
   const permissionPolicies=db.collection<{id:string;tenantAssignablePermissions:string[]}>("platform_permission_policies");
   const getTenantPermissionCatalog=async(tenantId:string)=>composePermissionCatalog(await activeTenantPluginPermissionSources(db,tenantId));
   const getTenantAssignablePermissions=async(tenantId:string):Promise<string[]>=>{
@@ -481,6 +551,7 @@ export const organizationsPlugin:BeePlugin={
    const actor=await requireCompanyPermission(auth,req.params.companyId,"members.read",reply);if(!actor)return;
    const company=await companies.findOne({id:req.params.companyId});
    if(!company)return reply.code(404).send({error:"Company not found"});
+   await syncCompanySystemIdentity(company,auth.user!.id);
    return {name:company.name,profile:company.profile??{}};
   });
   ctx.server.patch<{Params:{companyId:string};Body:{name?:string;profile?:CompanyProfile}&CompanyProfile}>("/companies/:companyId/profile",async(req,reply)=>{
@@ -497,8 +568,9 @@ export const organizationsPlugin:BeePlugin={
    for(const field of fields){const value=bodyProfile?.[field];if(value!==undefined)profile[field]=String(value??"").trim().slice(0,field==="description"?1000:field==="addressLine1"||field==="addressLine2"?180:field==="website"?240:field==="email"?160:field==="legalName"?160:120);}
    if(profile.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email))return reply.code(400).send({error:"Enter a valid company email address"});
    if(profile.website){try{const parsed=new URL(profile.website);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch{return reply.code(400).send({error:"Website must be a valid http or https URL"});}}
-   await companies.updateOne({id:company.id},{$set:{profile}});
-   return {profile};
+   await companies.updateOne({id:company.id},{$set:{name:nextName,profile}});
+   await syncCompanySystemIdentity({...company,name:nextName,profile},auth.user!.id);
+   return {name:nextName,profile};
   });
   ctx.server.get("/companies",async(req,reply)=>{
    const auth=await authenticate(req,reply,{allowSuspendedCompany:true});if(!auth)return;
@@ -524,6 +596,7 @@ export const organizationsPlugin:BeePlugin={
    try{await memberships.insertOne(membership);}
    catch(error){await companies.deleteOne({id});throw error;}
    await getTenantSubscription(db,id);
+   await syncCompanySystemIdentity(company,auth.user!.id);
    return reply.code(201).send({company:{id:mask(auth,id,"tenant"),name,slug,status:"active"},membership:{role:"owner",status:"active"},next:"POST /companies/"+mask(auth,id,"tenant")+"/activate to switch the current session"});
   });
   ctx.server.post<{Params:{companyId:string}}>("/companies/:companyId/activate",async(req,reply)=>{
