@@ -91,11 +91,16 @@ export const beeIdentityPlugin: BeePlugin = {
         legalLastName: clean(body.person?.legalLastName),
         preferredName: clean(body.person?.preferredName)
       } : undefined;
+      const businessTaxId = clean(body.business?.taxId, 80);
+      const businessTaxCountry = clean(body.business?.taxCountry, 2)?.toUpperCase();
+      if (body.type === "business" && businessTaxId && !businessTaxCountry) {
+        return reply.code(400).send({ error: "taxCountry is required when taxId is supplied" });
+      }
       const business = body.type === "business" ? {
         legalName: clean(body.business?.legalName),
         tradingName: clean(body.business?.tradingName),
-        taxCountry: clean(body.business?.taxCountry, 2)?.toUpperCase(),
-        ...(clean(body.business?.taxId, 80) ? { taxIdHash: createHmac("sha256", secret).update(String(clean(body.business?.taxCountry, 2) ?? "").toUpperCase() + ":" + String(clean(body.business?.taxId, 80)).replace(/[\s.-]/g, "").toUpperCase()).digest("hex") } : {})
+        taxCountry: businessTaxCountry,
+        ...(businessTaxId ? { taxIdHash: createHmac("sha256", secret).update(businessTaxCountry + ":" + businessTaxId.replace(/[\\s.-]/g, "").toUpperCase()).digest("hex") } : {})
       } : undefined;
       const displayName = clean(body.displayName) ??
         (body.type === "person" ? [person?.legalFirstName, person?.legalLastName].filter(Boolean).join(" ") : business?.tradingName ?? business?.legalName);
