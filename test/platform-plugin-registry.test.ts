@@ -512,7 +512,6 @@ test("six Bee foundation modules integrate identity, account, relationship, orga
   const expected = ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-access", "bee-personal-area"];
   try {
     await app.register(fastifyJwt, { secret: "integration-jwt-secret-that-is-at-least-32-chars" });
-    await app.ready();
     await ensurePlatformPluginRegistry(db);
     await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
     await db.collection("tenants").insertOne({ id: tenantId, kind: "super", status: "active" });
@@ -534,6 +533,7 @@ test("six Bee foundation modules integrate identity, account, relationship, orga
     for (const plugin of [beeIdentityPlugin, beeRelationshipsPlugin, beeOrganizationsPlugin, beeAccountsPlugin, beeAccessPlugin, beePersonalAreaPlugin]) {
       await plugin.initialize?.(ctx);
     }
+    await app.ready();
     const authHeader = async (sessionId: string, clientType: "dashboard" | "public") => {
       const session = { sessionId, expiresAt };
       const token = app.jwt.sign({
