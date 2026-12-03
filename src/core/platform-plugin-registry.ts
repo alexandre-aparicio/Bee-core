@@ -68,7 +68,7 @@ export async function seedBundledPlatformPackages(
           category: definition.category,
           dependencies: definition.dependencies,
           ...(definition.activationPolicy ? { activationPolicy: definition.activationPolicy } : {}),
-          ...(definition.system ? { status: "installed", source: "bundled", runtimeState: "loaded", installedAt: existing?.installedAt ?? now } : {}),
+          ...(definition.system ? { status: "installed", source: "bundled", runtimeState: "loaded", globallyEnabled: true, installedAt: existing?.installedAt ?? now } : {}),
           updatedAt: now
         },
         $setOnInsert: {
