@@ -24,3 +24,8 @@ test("Bee Identity hashes business tax identifiers and never returns the hash", 
   assert.match(source, /identity_business_tax_identity_unique/);
   assert.match(source, /partialFilterExpression/);
 });
+
+test("Bee Identity strips control characters from identity fields", async () => {
+  const source = await readFile(new URL("../src/plugins/bee-identity/bee-identity.plugin.ts", import.meta.url), "utf8");
+  assert.ok(source.includes(String.raw`replace(/[\u0000-\u001f\u007f]/g, "")`));
+});
