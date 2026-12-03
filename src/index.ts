@@ -285,7 +285,7 @@ async function loadSignedZipPlugins(): Promise<Map<string,string>> {
   const failures = new Map<string,string>();
   const db = mongoClient.db(environment.mongoDbName);
   const registry = db.collection("platform_plugin_packages");
-  const packages = await registry.find({ source: "zip", status: "installed" }).sort({ pluginId: 1 }).toArray();
+  const packages = await registry.find({ source: "zip", status: "installed", pluginId: { $nin: [...CORE_RUNTIME_PLUGIN_IDS] } }).sort({ pluginId: 1 }).toArray();
   for (const item of packages) {
     try {
       const plugin = await loadSignedZipPlugin(item);
