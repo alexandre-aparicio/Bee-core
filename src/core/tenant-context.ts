@@ -1,5 +1,6 @@
 import type { Db } from "mongodb";
 import { applyPermissionRestrictions, permissionsForCustomRole, type CustomRolePolicy } from "./role-policy.js";
+import type { AccessScopePolicy } from "./access-policy.js";
 import { unmaskTenantId, unmaskUserId } from "./session-id.js";
 import { composePermissionCatalog, CORE_PERMISSION_KEYS, CORE_PERMISSION_CATALOG, type PluginPermissionSource } from "./permission-catalog.js";
 
@@ -66,6 +67,7 @@ export type TenantContext = {
   role: MembershipRole;
   customRoleId?: string;
   permissions: readonly string[];
+  accessScopePolicies?: readonly AccessScopePolicy[];
 };
 
 export type TenantContextOptions = {
@@ -151,6 +153,17 @@ export async function resolveTenantContext(
     if (!company || company.status === "suspended") return null;
   }
 
+  const accessPolicyFilter = {
+    tenantId,
+    status: "active",
+    $or: [
+      { principalType: "membership_role", principalId: membership.role },
+      ...(membership.customRoleId ? [{ principalType: "custom_role", principalId: membership.customRoleId }] : []),
+      { principalType: "user", principalId: user.id }
+    ]
+  } as import("mongodb").Filter<AccessScopePolicy>;
+  const accessScopePolicies = await db.collection<AccessScopePolicy>("access_scope_policies").find(accessPolicyFilter).toArray();
+
   return {
     userId: user.id,
     email: user.email,
@@ -160,7 +173,8 @@ export async function resolveTenantContext(
     client: claims.client,
     role: membership.role,
     ...(membership.customRoleId ? { customRoleId: membership.customRoleId } : {}),
-    permissions
+    permissions,
+    accessScopePolicies
   };
 }
 
