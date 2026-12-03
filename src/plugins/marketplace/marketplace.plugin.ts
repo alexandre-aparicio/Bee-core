@@ -323,6 +323,7 @@ export const marketplacePlugin: BeePlugin = {
       if(request.body.enabled&&!await hasPluginEntitlement(db,tenant.tenantId,pluginId))return reply.code(402).send({error:"This company plan or an active plugin purchase does not include this package"});
       const definition=await getMarketplacePackage(pluginId);
       if(!definition)return reply.code(404).send({error:"Plugin package is not available"});
+      if(definition.marketplaceVisible===false)return reply.code(409).send({error:"This system module is managed by Bee-core and cannot be changed through the optional marketplace"});
       const globalPackage=await db.collection("platform_plugin_packages").findOne({pluginId,status:"installed"});
       const builtInPackage=getTrustedPluginPackage(pluginId);
       if(!builtInPackage&&(!globalPackage||(globalPackage.source==="zip"&&globalPackage.runtimeState!=="loaded")))return reply.code(409).send({error:"Plugin package is not ready on the platform"});
@@ -419,7 +420,7 @@ export const marketplacePlugin: BeePlugin = {
     ctx.server.get<{ Params: { pluginId: string } }>("/marketplace/plugins/:pluginId/versions", async (request: any, reply: any) => {
       const tenant = await authenticate(request, reply);
       if (!tenant) return;
-      const plugin = (await getTenantPluginCatalog(db, tenant.tenantId)).find(item => item.id === request.params.pluginId);
+      const plugin = (await getTenantPluginCatalog(db, tenant.tenantId)).find(item => item.id === request.params.pluginId && item.marketplaceVisible !== false);
       if (!plugin || !plugin.entitled) return reply.code(404).send({ error: "Plugin version information is unavailable" });
       const publishedVersions = await db.collection("plugin_versions")
         .find({ pluginId: plugin.id, status: "published" })
