@@ -25,6 +25,7 @@ export class BeePersonalAreaPageComponent implements OnInit {
   accessToken = "";
   refreshToken = "";
   accessExpiresAt = 0;
+  private refreshPromise: Promise<void> | null = null;
   loading = true;
   busy = false;
   error = "";
@@ -82,7 +83,15 @@ export class BeePersonalAreaPageComponent implements OnInit {
     } finally { this.busy = false; }
   }
 
-  private async refreshSession(): Promise<void> {
+  private refreshSession(): Promise<void> {
+    if (this.refreshPromise) return this.refreshPromise;
+    this.refreshPromise = this.performRefresh()
+      .catch(error => { this.clearSession(); throw error; })
+      .finally(() => { this.refreshPromise = null; });
+    return this.refreshPromise;
+  }
+
+  private async performRefresh(): Promise<void> {
     if (!this.refreshToken) throw new Error("La sesión ha caducado. Inicia sesión de nuevo.");
     const response = await fetch(this.api + "/auth/refresh", {
       method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
