@@ -37,7 +37,7 @@ export const beeIdentityPlugin: BeePlugin = {
     name: "bee-identity", version: "0.1.0",
     description: "Person and business identities, separate from accounts and Tenant workspaces.",
     dependencies: ["auth", "organizations"], requiredServices: ["mongoDbName", "sessionIdSecret"],
-    scope: "tenant", activationPolicy: "manual",
+    scope: "tenant", activationPolicy: "automatic",
     apiPrefixes: ["/identity"]
   },
   async initialize(ctx) {
