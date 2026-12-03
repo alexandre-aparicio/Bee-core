@@ -85,7 +85,7 @@ export const beeRelationshipsPlugin: BeePlugin = {
     dependencies: ["auth", "organizations", "bee-identity"],
     requiredServices: ["mongoDbName", "sessionIdSecret"],
     scope: "tenant",
-    activationPolicy: "manual",
+    activationPolicy: "automatic",
     apiPrefixes: ["/relationships"]
   },
   async initialize(ctx) {
