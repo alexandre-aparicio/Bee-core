@@ -6,6 +6,7 @@ Bee Personal Area is the self-service portal for an authenticated person. It is 
 
 - Every endpoint requires a valid `public` client JWT, an active account, active Tenant membership and an existing account-to-person link.
 - The person identity is resolved from the verified account link. Request bodies cannot select a user or person.
+- Bee Accounts creates/backfills tenant-scoped person links for existing active memberships, so public users do not need dashboard access to initialize their own portal.
 - The portal exposes only the caller's own person identity, account email, preferences and active person-to-business relationships.
 - Business information is limited to display/legal/trading names. No business administration, employee directory, documents or financial records are exposed.
 - Dashboard sessions cannot use this API. Public sessions cannot manage Tenant roles, memberships or business access.
