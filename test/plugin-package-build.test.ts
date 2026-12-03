@@ -43,6 +43,7 @@ test("Bee Identity, Relationships and Organizations are non-purchasable system p
     const definition = TRUSTED_PLUGIN_PACKAGES.find(item => item.id === id);
     assert.ok(definition, id + " must be present in the trusted system package registry");
     assert.equal(definition.system, true);
+    assert.equal(definition.marketplaceVisible, false);
     assert.equal(definition.purchasable, false);
     assert.deepEqual(definition.includedInPlans.sort(), ["enterprise", "pro", "starter"]);
     assert.equal(definition.activationPolicy, "automatic");
