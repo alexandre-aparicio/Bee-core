@@ -49,7 +49,7 @@ export const beeIdentityPlugin: BeePlugin = {
       parties.createIndex({ id: 1 }, { unique: true, name: "identity_party_id_unique" }),
       parties.createIndex({ tenantId: 1, id: 1 }, { unique: true, name: "identity_party_tenant_id_unique" }),
       parties.createIndex({ tenantId: 1, type: 1, status: 1, displayName: 1 }, { name: "identity_party_tenant_type_status_name" }),
-      parties.createIndex({ tenantId: 1, "business.taxCountry": 1, "business.taxId": 1 }, { unique: true, sparse: true, name: "identity_business_tax_identity_unique" })
+      parties.createIndex({ tenantId: 1, "business.taxCountry": 1, "business.taxId": 1 }, { unique: true, partialFilterExpression: { "business.taxCountry": { $type: "string" }, "business.taxId": { $type: "string" } }, name: "identity_business_tax_identity_unique" })
     ]);
 
     const authorize = async (request: any, reply: any, write = false) => {
@@ -59,7 +59,7 @@ export const beeIdentityPlugin: BeePlugin = {
       if (claims?.client !== "dashboard" || typeof claims?.sub !== "string") {
         reply.code(403).send({ error: "Dashboard access required" }); return null;
       }
-      const context = await resolveTenantContext(db, claims, request, secret);
+      const context = await resolveTenantContext(db, claims, {}, secret);
       if (!context?.tenantId || !context?.userId) {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
