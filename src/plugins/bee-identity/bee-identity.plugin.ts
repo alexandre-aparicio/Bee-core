@@ -1,6 +1,6 @@
 import type { BeePlugin } from "../../core/types.js";
 import type { Db, Collection } from "mongodb";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { resolveTenantContext } from "../../core/tenant-context.js";
 
 type PartyType = "person" | "business";
@@ -12,7 +12,7 @@ type Party = {
   status: PartyStatus;
   displayName: string;
   person?: { legalFirstName?: string; legalLastName?: string; preferredName?: string };
-  business?: { legalName?: string; tradingName?: string; taxId?: string; taxCountry?: string };
+  business?: { legalName?: string; tradingName?: string; taxCountry?: string; taxIdHash?: string };
   contact?: { email?: string; phone?: string; website?: string };
   createdAt: Date;
   updatedAt: Date;
@@ -49,7 +49,7 @@ export const beeIdentityPlugin: BeePlugin = {
       parties.createIndex({ id: 1 }, { unique: true, name: "identity_party_id_unique" }),
       parties.createIndex({ tenantId: 1, id: 1 }, { unique: true, name: "identity_party_tenant_id_unique" }),
       parties.createIndex({ tenantId: 1, type: 1, status: 1, displayName: 1 }, { name: "identity_party_tenant_type_status_name" }),
-      parties.createIndex({ tenantId: 1, "business.taxCountry": 1, "business.taxId": 1 }, { unique: true, partialFilterExpression: { "business.taxCountry": { $type: "string" }, "business.taxId": { $type: "string" } }, name: "identity_business_tax_identity_unique" })
+      parties.createIndex({ tenantId: 1, "business.taxCountry": 1, "business.taxIdHash": 1 }, { unique: true, partialFilterExpression: { "business.taxCountry": { $type: "string" }, "business.taxIdHash": { $type: "string" } }, name: "identity_business_tax_identity_unique" })
     ]);
 
     const authorize = async (request: any, reply: any, write = false) => {
@@ -63,7 +63,8 @@ export const beeIdentityPlugin: BeePlugin = {
       if (!context?.tenantId || !context?.userId) {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
-      if (write && !["owner", "admin"].includes(String(context.role))) {
+      const requiredPermission = write ? "identity.write" : "identity.read";
+      if (!Array.isArray(context.permissions) || !context.permissions.includes(requiredPermission)) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
       return { tenantId: String(context.tenantId), userId: String(context.userId) };
@@ -93,8 +94,8 @@ export const beeIdentityPlugin: BeePlugin = {
       const business = body.type === "business" ? {
         legalName: clean(body.business?.legalName),
         tradingName: clean(body.business?.tradingName),
-        taxId: clean(body.business?.taxId, 80),
-        taxCountry: clean(body.business?.taxCountry, 2)?.toUpperCase()
+        taxCountry: clean(body.business?.taxCountry, 2)?.toUpperCase(),
+        ...(clean(body.business?.taxId, 80) ? { taxIdHash: createHmac("sha256", secret).update(String(clean(body.business?.taxCountry, 2) ?? "").toUpperCase() + ":" + String(clean(body.business?.taxId, 80)).replace(/[\s.-]/g, "").toUpperCase()).digest("hex") } : {})
       } : undefined;
       const displayName = clean(body.displayName) ??
         (body.type === "person" ? [person?.legalFirstName, person?.legalLastName].filter(Boolean).join(" ") : business?.tradingName ?? business?.legalName);
