@@ -549,6 +549,21 @@ test("six Bee foundation modules integrate identity, account, relationship, orga
     assert.equal(accountResponse.statusCode, 200, accountResponse.body);
     const accountIdentityId = accountResponse.json().identity.id as string;
 
+    // Enforce the client boundary: public sessions must not enter dashboard APIs,
+    // and dashboard sessions must not impersonate the public Personal Area client.
+    for (const [url, label] of [
+      ["/accounts/me", "Bee Accounts"],
+      ["/identity/parties", "Bee Identity"],
+      ["/access/permissions", "Bee Access"]
+    ] as const) {
+      const denied = await app.inject({ method: "GET", url, headers: publicClient });
+      assert.equal(denied.statusCode, 403, label + " must reject public-client sessions");
+    }
+    const dashboardPersonalArea = await app.inject({
+      method: "GET", url: "/personal-area/me", headers: dashboard
+    });
+    assert.equal(dashboardPersonalArea.statusCode, 403, "Bee Personal Area must reject dashboard sessions");
+
     const businessResponse = await app.inject({
       method: "POST", url: "/identity/parties", headers: dashboard,
       payload: { type: "business", displayName: "Integration Business", business: { legalName: "Integration Business SL", taxCountry: "ES", taxId: "B12345678" } }
