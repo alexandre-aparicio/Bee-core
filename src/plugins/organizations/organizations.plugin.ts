@@ -108,7 +108,7 @@ export const organizationsPlugin:BeePlugin={
     await companyIdentityLinks.updateOne({tenantId:company.id},{$set:{businessPartyId:party.id,organizationId:organization.id,updatedAt:now}});
    }else{
     const candidate={id:randomUUID(),tenantId:company.id,businessPartyId:party.id,organizationId:organization.id,createdAt:now,updatedAt:now};
-    try{await companyIdentityLinks.insertOne(candidate);link=candidate;}
+    try{await companyIdentityLinks.insertOne(candidate);}
     catch(error:any){
      if(error?.code!==11000)throw error;
      link=await companyIdentityLinks.findOne({tenantId:company.id});
