@@ -298,7 +298,7 @@ export const marketplacePlugin: BeePlugin = {
           status: subscription.status,
           currentPeriodEnd: subscription.currentPeriodEnd
         },
-        entitlements: catalog.filter(plugin => plugin.entitled).map(plugin => ({
+        entitlements: catalog.filter(plugin => plugin.entitled && plugin.marketplaceVisible !== false).map(plugin => ({
           pluginId: mask(tenant,plugin.id,"plugin"),
           source: plugin.accessSource,
           installed: plugin.installed
@@ -405,13 +405,13 @@ export const marketplacePlugin: BeePlugin = {
       else if (!hostname.endsWith("." + baseDomain) && hostname !== baseDomain) company = await db.collection("tenants").findOne({ domains: hostname, status: { $ne: "suspended" } });
       if (!company) return reply.code(404).send({ error: "Public tenant not found" });
       const plugins = await getTenantPluginCatalog(db, String(company.id));
-      return { pluginIds: plugins.filter((plugin: any) => plugin.installed && plugin.enabled && plugin.entitled).map((plugin: any) => plugin.id) };
+      return { pluginIds: plugins.filter((plugin: any) => plugin.marketplaceVisible !== false && plugin.installed && plugin.enabled && plugin.entitled).map((plugin: any) => plugin.id) };
     });
 
     ctx.server.get<{ Params: { pluginId: string } }>("/marketplace/plugins/:pluginId", async (request: any, reply: any) => {
       const tenant = await authenticate(request, reply);
       if (!tenant) return;
-      const plugin = (await getTenantPluginCatalog(db, tenant.tenantId)).find(item => item.id === request.params.pluginId);
+      const plugin = (await getTenantPluginCatalog(db, tenant.tenantId)).find(item => item.id === request.params.pluginId && item.marketplaceVisible !== false);
       if (!plugin) return reply.code(404).send({ error: "Plugin not visible to this company" });
       return { plugin: publicPlugin(tenant,plugin) };
     });
@@ -445,7 +445,7 @@ export const marketplacePlugin: BeePlugin = {
       }
       const pluginId = String(request.params.pluginId ?? "");
       const catalog = await getTenantPluginCatalog(db, tenant.tenantId);
-      const plugin = catalog.find(item => item.id === pluginId);
+      const plugin = catalog.find(item => item.id === pluginId && item.marketplaceVisible !== false);
       if (!plugin) return reply.code(404).send({ error: "Plugin not visible to this company" });
       if (!plugin.entitled) return reply.code(402).send({ error: "An active plan entitlement or plugin purchase is required" });
       const externalPackage = await db.collection("platform_plugin_packages").findOne({ pluginId, source: "zip" });
