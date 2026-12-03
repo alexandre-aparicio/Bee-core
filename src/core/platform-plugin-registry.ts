@@ -50,6 +50,7 @@ export async function seedBundledPlatformPackages(
     category: string;
     dependencies: string[];
     activationPolicy?: "automatic" | "manual";
+    system?: boolean;
   }>
 ): Promise<void> {
   const packages = db.collection<PlatformPluginPackage>("platform_plugin_packages");
@@ -67,14 +68,16 @@ export async function seedBundledPlatformPackages(
           category: definition.category,
           dependencies: definition.dependencies,
           ...(definition.activationPolicy ? { activationPolicy: definition.activationPolicy } : {}),
+          ...(definition.system ? { status: "installed", source: "bundled", runtimeState: "loaded", installedAt: existing?.installedAt ?? now } : {}),
           updatedAt: now
         },
         $setOnInsert: {
           pluginId: definition.id,
-          status: "available",
+          status: definition.system ? "installed" : "available",
           source: "bundled",
-          installedAt: null,
+          installedAt: definition.system ? now : null,
           installedBy: null,
+          ...(definition.system ? { runtimeState: "loaded" } : {}),
           createdAt: now
         }
       },
