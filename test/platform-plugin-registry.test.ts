@@ -61,6 +61,76 @@ test("clean tenant provisioning installs all six Bee foundation modules and is i
   }
 });
 
+test("existing tenant backfill preserves subscription and repairs all six system module installations", { skip: !mongoUri }, async () => {
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_existing_tenant_system_modules_" + Date.now());
+  const tenantId = "tenant-existing-system-modules";
+  const originalInstalledAt = new Date("2025-01-15T10:00:00.000Z");
+  try {
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+    await db.collection("tenant_subscriptions").insertOne({
+      id: "existing-subscription",
+      tenantId,
+      planId: "enterprise",
+      status: "active",
+      startedAt: originalInstalledAt,
+      currentPeriodEnd: null,
+      updatedAt: originalInstalledAt
+    });
+    // Simulate an older tenant: one outdated/disabled system module and no other system rows.
+    await db.collection("tenant_plugin_installations").insertOne({
+      id: "old-identity-installation",
+      tenantId,
+      pluginId: "bee-identity",
+      version: "0.0.1",
+      status: "installed",
+      enabled: false,
+      installedAt: originalInstalledAt,
+      updatedAt: originalInstalledAt
+    });
+
+    const subscription = await getTenantSubscription(db, tenantId);
+    assert.equal(subscription.id, "existing-subscription");
+    assert.equal(subscription.planId, "enterprise");
+    assert.equal(subscription.status, "active");
+
+    const expected = [
+      "bee-identity",
+      "bee-relationships",
+      "bee-organizations",
+      "bee-accounts",
+      "bee-access",
+      "bee-personal-area"
+    ];
+    for (const pluginId of expected) {
+      const installation = await db.collection("tenant_plugin_installations").findOne({ tenantId, pluginId });
+      assert.ok(installation, pluginId + " must be backfilled for an existing Tenant");
+      assert.equal(installation?.version, "0.1.0");
+      assert.equal(installation?.status, "installed");
+      assert.equal(installation?.enabled, true);
+      assert.equal(
+        await db.collection("tenant_plugin_installations").countDocuments({ tenantId, pluginId }),
+        1,
+        pluginId + " backfill must not create duplicates"
+      );
+    }
+    const repairedIdentity = await db.collection("tenant_plugin_installations").findOne({ tenantId, pluginId: "bee-identity" });
+    assert.equal(repairedIdentity?.id, "old-identity-installation");
+    assert.equal(repairedIdentity?.installedAt?.toISOString(), originalInstalledAt.toISOString());
+
+    // A second startup/backfill must leave the six installations stable.
+    await getTenantSubscription(db, tenantId);
+    assert.equal(await db.collection("tenant_plugin_installations").countDocuments({ tenantId, pluginId: { $in: expected } }), 6);
+    const subscriptionCount = await db.collection("tenant_subscriptions").countDocuments({ tenantId });
+    assert.equal(subscriptionCount, 1, "backfill must not replace or duplicate the existing subscription");
+  } finally {
+    await db.dropDatabase();
+    await client.close();
+  }
+});
+
 test("platform package registry separates global package state from tenant installations", { skip: !mongoUri }, async () => {
   const client = new MongoClient(mongoUri!);
   await client.connect();
