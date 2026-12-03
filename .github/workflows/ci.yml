@@ -16,7 +16,7 @@ on:
       - "tsconfig.json"
       - ".github/workflows/ci.yml"
   push:
-    branches: [main, refactor/template-base-and-packages, integration/template-refactor-into-main, refactor/native-angular-plugin-runtime, feature/bee-organizations-foundation, feature/bee-accounts-foundation, feature/bee-personal-area-foundation]
+    branches: [main, refactor/template-base-and-packages, integration/template-refactor-into-main, refactor/native-angular-plugin-runtime, feature/bee-organizations-foundation, feature/bee-accounts-foundation, feature/bee-personal-area-foundation, feature/bee-access-foundation, feature/bee-system-modules-foundation]
 
 permissions:
   contents: read
