@@ -44,7 +44,10 @@ export async function activeTenantPluginPermissionSources(db: Db, tenantId: stri
     const purchases = await db.collection<{pluginId:string}>("plugin_purchases")
       .find({tenantId,status:"active",$or:[{expiresAt:null},{expiresAt:{$gt:new Date()}}]})
       .project<{pluginId:string}>({pluginId:1,_id:0}).toArray();
-    const entitled = new Set([...(plan?.includedPluginIds??[]),...assignments.map(item=>item.pluginId),...grants.map(item=>item.pluginId),...purchases.map(item=>item.pluginId)]);
+    const systemPackages = await db.collection<{id:string}>("plugin_catalog")
+      .find({id:{$in:[...globallyAvailable]},status:"published",system:true})
+      .project<{id:string}>({id:1,_id:0}).toArray();
+    const entitled = new Set([...(plan?.includedPluginIds??[]),...assignments.map(item=>item.pluginId),...grants.map(item=>item.pluginId),...purchases.map(item=>item.pluginId),...systemPackages.map(item=>item.id)]);
     for (const id of [...globallyAvailable]) if (!entitled.has(id)) globallyAvailable.delete(id);
   }
   if (!globallyAvailable.size) return [];
