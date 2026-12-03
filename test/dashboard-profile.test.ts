@@ -32,3 +32,13 @@ test("dashboard Profile uses only the authenticated account's own Bee Accounts e
   assert.match(template, /Core Auth/);
   assert.match(template, /workspaceRole/);
 });
+
+
+test("dashboard Profile settles loading independently of workspace changes and publishes async state", async () => {
+  const component = await source("../apps/web/src/app/profile/dashboard-profile.component.ts");
+  assert.match(component, /if \(changes\['accessToken'\]\) void this\.load\(\)/);
+  assert.doesNotMatch(component, /if \(changes\['accessToken'\] \|\| changes\['tenantId'\]\)/);
+  assert.match(component, /constructor\(private readonly changeDetector: ChangeDetectorRef\)/);
+  assert.match(component, /this\.changeDetector\.detectChanges\(\)/);
+  assert.match(component, /if \(revision === this\.requestRevision\) \{\s*this\.loading = false;/);
+});
