@@ -1,6 +1,6 @@
 # Bee Identity v0.1.0
 
-Bee Identity is an installable signed Bee-Core package. It introduces tenant-scoped identity records for natural persons and real-world businesses. It does not create authentication accounts and does not use the `tenants` collection for commercial businesses.
+Bee Identity is a Bee-core system module bundled into every Core runtime. Clean installations start with it installed globally and provisioned for every Tenant; existing Tenants are backfilled during startup. The release pipeline also emits a signed ZIP artifact, but this system module is not an optional marketplace install and cannot be shadowed by a ZIP. It introduces tenant-scoped identity records for natural persons and real-world businesses. It does not create authentication accounts and does not use the `tenants` collection for commercial businesses.
 
 ## Boundaries
 
@@ -24,7 +24,7 @@ All endpoints are mounted under `/identity` by the signed package runtime.
 
 `GET /identity/parties?type=person|business`
 
-Requires a dashboard session, active Tenant membership, and `identity.read`. Results are limited to 200 active records in the current Tenant.
+Requires a dashboard session, active Tenant membership, and `bee-identity.read`. Results are limited to 200 active records in the current Tenant.
 
 ### Create a person
 
@@ -61,7 +61,7 @@ Requires a dashboard session, active Tenant membership, and `identity.read`. Res
 }
 ```
 
-Requires `identity.write`. Tenant identity is resolved from the verified session and is never accepted from the request body.
+Requires `bee-identity.write`. Tenant identity is resolved from the verified session and is never accepted from the request body.
 
 ## Not yet included
 
