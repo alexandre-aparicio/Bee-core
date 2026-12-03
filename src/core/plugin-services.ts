@@ -73,6 +73,7 @@ export interface PluginAccessService {
   getTenantConnectorPermissions(tenantId: string): Promise<TenantPluginPermission[]>;
   isTenantUserActive(tenantId: string, userId: string): Promise<boolean>;
   resolveTenantContext(user: unknown, sessionSecret: string): Promise<PluginTenantContext | null>;
+  resolveTenantUserContext(tenantId: string, userId: string): Promise<PluginTenantContext | null>;
   /** Evaluate an authenticated user's effective permission in a Bee Access scope. */
   hasTenantPermissionForScope(context: PluginTenantContext, permissionKey: string, scope: AccessScopeRequest): boolean;
   getTenantUserSummaries(tenantId: string, userIds: string[]): Promise<PluginUserSummary[]>;
