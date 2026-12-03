@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { BeeIconComponent } from "../core/icons/bee-icon.component";
 
 type PersonalProfile = {
   person: { id: string; displayName: string; person: { legalFirstName?: string; legalLastName?: string; preferredName?: string } };
@@ -15,7 +16,7 @@ type PersonalRelationship = {
 @Component({
   selector: "bee-personal-area-page",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, BeeIconComponent],
   templateUrl: "./personal-area-page.component.html",
   styleUrl: "./personal-area-page.component.css"
 })

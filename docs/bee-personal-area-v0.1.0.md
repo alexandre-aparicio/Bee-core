@@ -21,3 +21,7 @@ Bee Personal Area is the self-service portal for an authenticated person. It is 
 - `GET /personal-area/health`: health.
 
 Business portal operations and delegated business data remain subject to separate Bee Access policies and are not included in this personal self-service release.
+
+## Native UI
+
+The public self-service portal is available at `/personal-area` in the native Angular application. It uses a public-client login, keeps the rotating refresh token in tab-scoped session storage, and provides profile editing, language/time-zone/notification preferences, and the caller's own business relationships. It does not use an iframe or the dashboard session.

@@ -34,3 +34,7 @@ Bee Organizations uses this evaluator when listing organizations and units and w
 ## System installation
 
 Bee Access is bundled in the Bee-core runtime, registered as an installed platform system package at startup, and automatically installed and enabled for new and existing Tenants regardless of plan. Its signed ZIP is also generated and verified as a release artifact; manual marketplace installation is not required.
+
+## Native UI
+
+The scoped policy editor is integrated into **Organization → Roles & Permissions → Scoped Access**. Tenant owners can create and disable policies for membership roles, custom roles or individual users, and scope them to the Tenant, an organization or a unit. The UI never exposes policy creation to members without the corresponding owner-level API authorization.
