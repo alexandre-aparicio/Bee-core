@@ -23,6 +23,7 @@ test("Bee Identity, Relationships and Organizations are non-purchasable system p
     assert.equal(definition.purchasable, false);
     assert.deepEqual(definition.includedInPlans.sort(), ["enterprise", "pro", "starter"]);
     assert.equal(definition.activationPolicy, "automatic");
+    assert.deepEqual((definition.permissions ?? []).map(permission => permission.key).sort(), [id + ".read", id + ".write"]);
     for (const plan of BUILT_IN_PLANS) assert.ok(plan.includedPluginIds.includes(id), plan.id + " must include " + id);
   }
   assert.deepEqual(resolvePluginDependencyOrder("bee-organizations"), ["bee-identity", "bee-relationships"]);
