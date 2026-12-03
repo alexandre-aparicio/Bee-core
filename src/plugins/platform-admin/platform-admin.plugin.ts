@@ -61,6 +61,9 @@ export const platformAdminPlugin:BeePlugin={
   if(!superOrganization)throw new Error("Platform admin: failed to initialize the Super Organization.");
   await ensurePlatformPluginRegistry(db);
   await seedBundledPlatformPackages(db,TRUSTED_PLUGIN_PACKAGES);
+  const activeTenants=await companies.find({kind:{$ne:"super"},status:"active"}).project<{id:string}>({id:1,_id:0}).toArray();
+  for(const tenant of activeTenants)await getTenantSubscription(db,tenant.id);
+  if(activeTenants.length)ctx.logger.info("System plugins preinstalled for existing tenants",{count:activeTenants.length});
   const migratedPlatformPackages=await migrateLegacyPlatformPackageInstalls(db,superOrganization.id);
   if(migratedPlatformPackages)ctx.logger.info("Legacy platform package installations migrated",{count:migratedPlatformPackages});
   // Legacy modules must only be available as separately uploaded, signed ZIP packages.
