@@ -36,7 +36,7 @@ test("RSA publisher keys use SHA-256 and are accepted by the runtime ZIP verifie
   }
 });
 
-test("seven first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
+test("eight first-party modules build as independently signed ZIP packages", { skip: !distReady }, async () => {
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
   const root = await mkdtemp(join(tmpdir(), "bee-first-party-packages-"));
   try {
@@ -60,7 +60,7 @@ test("seven first-party modules build as independently signed ZIP packages", { s
       }),
       /does not match/
     );
-    assert.deepEqual(built.map(item => item.id).sort(), ["bee-identity", "bee-relationships", "connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
+    assert.deepEqual(built.map(item => item.id).sort(), ["bee-identity", "bee-organizations", "bee-relationships", "connected-devices", "documents", "hello-world", "time-tracking", "time-tracking-connected"]);
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.0.zip")), false, "a stale Connected Devices ZIP must be removed after a successful release build");
     assert.equal(existsSync(join(archivesDirectory, "connected-devices-0.3.2.zip")), false, "the previous Connected Devices release must be removed after a successful release build");
     assert.ok(existsSync(join(archivesDirectory, "connected-devices-0.4.1.zip")), "the current Connected Devices release must be the only ZIP left in the output directory");
@@ -199,6 +199,13 @@ test("seven first-party modules build as independently signed ZIP packages", { s
         assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity"]);
         assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/relationships"]);
         assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-relationships.read", "bee-relationships.write"]);
+      } else if (item.id === "bee-organizations") {
+        assert.equal(installed.manifest.version, "0.1.0");
+        assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "bee-relationships", "organizations"]);
+        assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity", "bee-relationships"]);
+        assert.equal(installed.manifest.activationPolicy, "automatic");
+        assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/business-organizations"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-organizations.read", "bee-organizations.write"]);
       } else {
         assert.equal(installed.manifest.frontend.routes.length, 0);
       }
