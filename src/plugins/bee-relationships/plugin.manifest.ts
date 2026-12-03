@@ -10,7 +10,7 @@ export const PLUGIN_MANIFEST = {
   tenantDependencies: ["bee-identity"],
   activationPolicy: "manual" as const,
   permissions: [
-    { key: "relationships.read", module: "relationships", resource: "relationships", action: "read", label: "View business and personal relationships", defaultGrants: { owner: true, admin: true, manager: true, member: false } },
-    { key: "relationships.write", module: "relationships", resource: "relationships", action: "write", label: "Manage business and personal relationships", defaultGrants: { owner: true, admin: true, manager: false, member: false } }
+    { key: "bee-relationships.read", module: "bee-relationships", resource: "relationships", action: "read", label: "View business and personal relationships", defaultGrants: { owner: true, admin: true, manager: true, member: false } },
+    { key: "bee-relationships.write", module: "bee-relationships", resource: "relationships", action: "write", label: "Manage business and personal relationships", defaultGrants: { owner: true, admin: true, manager: false, member: false } }
   ]
 };
