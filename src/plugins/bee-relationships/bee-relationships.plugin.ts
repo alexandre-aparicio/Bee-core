@@ -117,7 +117,7 @@ export const beeRelationshipsPlugin: BeePlugin = {
       if (!context?.tenantId || !context?.userId) {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
-      const permission = write ? "relationships.write" : "relationships.read";
+      const permission = write ? "bee-relationships.write" : "bee-relationships.read";
       if (!context.permissions.includes(permission)) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
