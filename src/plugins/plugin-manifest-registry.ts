@@ -1,6 +1,6 @@
 import type { PluginPlan, PluginPackageDefinition } from "../core/plugin-entitlements.js";
 export const BUILT_IN_PLANS: PluginPlan[] = [
-  { id: "starter", name: "Starter", includedPluginIds: ["files"], visiblePluginIds: ["files"], maxUsers: 5, storageMb: 100 },
+  { id: "starter", name: "Starter", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], maxUsers: 5, storageMb: 100 },
   { id: "pro", name: "Pro", includedPluginIds: ["files"], visiblePluginIds: ["files"], maxUsers: 25, storageMb: 1024 },
   { id: "enterprise", name: "Enterprise", includedPluginIds: ["files"], visiblePluginIds: ["files"], maxUsers: null, storageMb: 10240 }
 ];
@@ -17,6 +17,51 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     purchasable: false,
     system: true,
     dependencies: [],
+    codeAvailable: true,
+    status: "published"
+  },
+  {
+    id: "bee-identity",
+    name: "Bee Identity",
+    version: "0.1.0",
+    description: "Core person and business identities, separate from accounts and Tenant workspaces",
+    category: "platform",
+    visibleInPlans: ["starter", "pro", "enterprise"],
+    includedInPlans: ["starter", "pro", "enterprise"],
+    purchasable: false,
+    system: true,
+    dependencies: [],
+    activationPolicy: "automatic",
+    codeAvailable: true,
+    status: "published"
+  },
+  {
+    id: "bee-relationships",
+    name: "Bee Relationships",
+    version: "0.1.0",
+    description: "Core relationships between people and real-world businesses",
+    category: "platform",
+    visibleInPlans: ["starter", "pro", "enterprise"],
+    includedInPlans: ["starter", "pro", "enterprise"],
+    purchasable: false,
+    system: true,
+    dependencies: ["bee-identity"],
+    activationPolicy: "automatic",
+    codeAvailable: true,
+    status: "published"
+  },
+  {
+    id: "bee-organizations",
+    name: "Bee Organizations",
+    version: "0.1.0",
+    description: "Core real-business departments, locations, teams and people assignments",
+    category: "platform",
+    visibleInPlans: ["starter", "pro", "enterprise"],
+    includedInPlans: ["starter", "pro", "enterprise"],
+    purchasable: false,
+    system: true,
+    dependencies: ["bee-identity", "bee-relationships"],
+    activationPolicy: "automatic",
     codeAvailable: true,
     status: "published"
   },
