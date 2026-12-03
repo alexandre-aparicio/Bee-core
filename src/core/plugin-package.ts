@@ -72,7 +72,7 @@ export interface BeeBusinessPluginManifest {
 export const CORE_RUNTIME_PLUGIN_IDS = new Set([
   "auth", "organizations", "teams", "files", "marketplace",
   "platform-admin", "notifications", "mail", "localization", "hello",
-  "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts", "bee-personal-area"
+  "bee-identity", "bee-relationships", "bee-organizations", "bee-access", "bee-accounts", "bee-personal-area"
 ]);
 
 export const PLUGIN_HOST_SERVICE_KEYS: ReadonlySet<string> = new Set(["mongoDbName","defaultTenantId","authAdminEmail","authAdminPassword","authMfaEncryptionKey","publicBaseDomain","fileStoragePath","billingWebhookSecret","pluginPackagePath","pluginPublisherPublicKey","sessionIdSecret"]);
