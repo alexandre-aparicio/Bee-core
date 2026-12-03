@@ -20,6 +20,7 @@ test("system identity modules ship in Core, cannot be shadowed by ZIPs, and rema
   const runtime = await readFile(join(process.cwd(), "src/index.ts"), "utf8");
   const registry = await readFile(join(process.cwd(), "src/core/platform-plugin-registry.ts"), "utf8");
   const entitlements = await readFile(join(process.cwd(), "src/core/plugin-entitlements.ts"), "utf8");
+  const tenantContext = await readFile(join(process.cwd(), "src/core/tenant-context.ts"), "utf8");
   for (const id of ["bee-identity", "bee-relationships", "bee-organizations"]) {
     assert.equal(CORE_RUNTIME_PLUGIN_IDS.has(id), true);
     const exportName = id === "bee-identity" ? "beeIdentityPlugin" : id === "bee-relationships" ? "beeRelationshipsPlugin" : "beeOrganizationsPlugin";
@@ -28,6 +29,7 @@ test("system identity modules ship in Core, cannot be shadowed by ZIPs, and rema
   assert.match(runtime, /pluginId:\s*\{\s*\$nin:\s*\[\.\.\.CORE_RUNTIME_PLUGIN_IDS\]/, "signed ZIPs must not shadow system modules bundled in Core");
   assert.match(registry, /definition\.system\s*\?\s*\{\s*status:\s*"installed"/, "system packages must be installed in the platform registry at startup");
   assert.match(entitlements, /\.filter\(plugin => plugin\.system\)/, "system packages must be provisioned regardless of tenant plan");
+  assert.match(tenantContext, /system:\s*true/, "system packages must remain entitled for authorization even under custom plans");
   assert.match(runtime, /plugin\.category !== "platform" \|\| plugin\.system/, "system package permissions must be available to tenant authorization");
 });
 
