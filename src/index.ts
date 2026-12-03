@@ -29,6 +29,7 @@ import { localizationPlugin } from "./plugins/localization/localization.plugin.j
 import { beeIdentityPlugin } from "./plugins/bee-identity/bee-identity.plugin.js";
 import { beeRelationshipsPlugin } from "./plugins/bee-relationships/bee-relationships.plugin.js";
 import { beeOrganizationsPlugin } from "./plugins/bee-organizations/bee-organizations.plugin.js";
+import { beeAccountsPlugin } from "./plugins/bee-accounts/bee-accounts.plugin.js";
 
 const logger: BeeLogger = {
   info: (message, context) => console.log("[INFO]", message, context ?? ""),
@@ -183,6 +184,7 @@ plugins.register(localizationPlugin);
 plugins.register(beeIdentityPlugin);
 plugins.register(beeRelationshipsPlugin);
 plugins.register(beeOrganizationsPlugin);
+plugins.register(beeAccountsPlugin);
 
 app.get("/health", async () => ({
   status: "ok",
