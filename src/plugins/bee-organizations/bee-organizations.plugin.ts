@@ -1,7 +1,7 @@
 import type { BeePlugin } from "../../core/types.js";
 import type { Collection, Db } from "mongodb";
 import { randomUUID } from "node:crypto";
-import { resolveTenantContext } from "../../core/tenant-context.js";
+import { resolveTenantContext, type TenantContext } from "../../core/tenant-context.js";
 import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 type Party = { id: string; tenantId: string; type: "person" | "business"; status: string; displayName: string };
@@ -91,7 +91,7 @@ export const beeOrganizationsPlugin: BeePlugin = {
       return { tenantId: context.tenantId, userId: context.userId, context };
     };
 
-    const canReadOrganization = async (context: Awaited<ReturnType<typeof resolveTenantContext>> & {}, tenantId: string, organizationId: string) => {
+    const canReadOrganization = async (context: TenantContext, tenantId: string, organizationId: string) => {
       if (hasTenantPermissionForScope(context, "bee-organizations.read", { type: "organization", id: organizationId })) return true;
       const scopedUnits = await units.find({ tenantId, organizationId, status: "active" }).toArray();
       return scopedUnits.some(unit => hasTenantPermissionForScope(context, "bee-organizations.read", { type: "unit", id: unit.id, organizationId }));
