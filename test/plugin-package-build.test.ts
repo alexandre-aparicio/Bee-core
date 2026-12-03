@@ -192,13 +192,13 @@ test("seven first-party modules build as independently signed ZIP packages", { s
         assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "organizations"]);
         assert.deepEqual(installed.manifest.tenantDependencies, []);
         assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/identity"]);
-        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["identity.read", "identity.write"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-identity.read", "bee-identity.write"]);
       } else if (item.id === "bee-relationships") {
         assert.equal(installed.manifest.version, "0.1.0");
         assert.deepEqual(installed.manifest.dependencies.map(dependency => dependency.pluginId).sort(), ["auth", "bee-identity", "organizations"]);
         assert.deepEqual(installed.manifest.tenantDependencies, ["bee-identity"]);
         assert.deepEqual(installed.manifest.frontend.apiPrefixes, ["/relationships"]);
-        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["relationships.read", "relationships.write"]);
+        assert.deepEqual(installed.manifest.permissions.map(permission => permission.key).sort(), ["bee-relationships.read", "bee-relationships.write"]);
       } else {
         assert.equal(installed.manifest.frontend.routes.length, 0);
       }
