@@ -140,7 +140,7 @@ function canonicalPayload(manifest) {
   return Buffer.from(["bee-plugin-package-v1", manifest.id, manifest.version, manifest.publisher, manifest.package.sha256].join("\n"), "utf8");
 }
 function exportName(id) {
-  return { "connected-devices": "connectedDevicesPlugin", "time-tracking": "timeTrackingPlugin", "time-tracking-connected": "timeTrackingConnectedPlugin", "hello-world": "helloWorldPlugin", documents: "documentsPlugin", "bee-identity": "beeIdentityPlugin", "bee-relationships": "beeRelationshipsPlugin", "bee-organizations": "beeOrganizationsPlugin", "bee-accounts": "beeAccountsPlugin", "bee-personal-area": "beePersonalAreaPlugin" }[id];
+  return { "connected-devices": "connectedDevicesPlugin", "time-tracking": "timeTrackingPlugin", "time-tracking-connected": "timeTrackingConnectedPlugin", "hello-world": "helloWorldPlugin", documents: "documentsPlugin", "bee-identity": "beeIdentityPlugin", "bee-relationships": "beeRelationshipsPlugin", "bee-organizations": "beeOrganizationsPlugin", "bee-accounts": "beeAccountsPlugin", "bee-personal-area": "beePersonalAreaPlugin", "bee-access": "beeAccessPlugin" }[id];
 }
 
 export async function buildPluginPackages({ privateKeyPem, publicKeyPem, outputDir = OUTPUT, distDir = DIST, runtimeVersion = RUNTIME_VERSION }) {
