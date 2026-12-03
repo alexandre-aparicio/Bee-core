@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerConnectedDevicesRoutes } from "../src/plugins/connected-devices/connected-devices.routes.js";
 
-function register(role: string) {
+function register(role: string, permissions: string[] = role === "admin" || role === "owner" ? ["connected-devices.manage"] : []) {
   const routes = new Map<string, (request: any, reply: any) => Promise<any>>();
   const server = {
     get: (path: string, handler: any) => routes.set("GET " + path, handler),
@@ -12,8 +12,8 @@ function register(role: string) {
     patch: (path: string, handler: any) => routes.set("PATCH " + path, handler)
   };
   registerConnectedDevicesRoutes({ server, logger: { error() {} } } as any, {
-    repository: { db: null },
-    dashboardTenant: async () => ({ tenantId: "tenant-a", userId: "user-a", client: "dashboard", role, permissions: role === "admin" || role === "owner" ? ["connected-devices.manage"] : [], accessScopePolicies: [] }),
+    repository: { db: null, devices: { findOne: async () => null } },
+    dashboardTenant: async () => ({ tenantId: "tenant-a", userId: "user-a", client: "dashboard", role, permissions, accessScopePolicies: [] }),
     authenticateDevice: async () => null,
     access: {},
     availablePermissions: async () => []
@@ -50,7 +50,7 @@ test("tenant administrators retain dashboard unlink access", () => {
 });
 
 test("a non-admin role with an explicit Bee Access grant can manage devices", async () => {
-  const routes = register("manager");
+  const routes = register("manager", ["connected-devices.manage"]);
   const handler = routes.get("POST /connected-devices/:deviceId/unlink");
   assert.ok(handler);
   const response = reply();
