@@ -153,7 +153,7 @@ export async function resolveTenantContext(
     if (!company || company.status === "suspended") return null;
   }
 
-  const accessScopePolicies = await db.collection<AccessScopePolicy>("access_scope_policies").find({
+  const accessPolicyFilter = {
     tenantId,
     status: "active",
     $or: [
@@ -161,7 +161,8 @@ export async function resolveTenantContext(
       ...(membership.customRoleId ? [{ principalType: "custom_role", principalId: membership.customRoleId }] : []),
       { principalType: "user", principalId: user.id }
     ]
-  }).toArray();
+  } as import("mongodb").Filter<AccessScopePolicy>;
+  const accessScopePolicies = await db.collection<AccessScopePolicy>("access_scope_policies").find(accessPolicyFilter).toArray();
 
   return {
     userId: user.id,
