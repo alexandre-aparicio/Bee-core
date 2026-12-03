@@ -255,7 +255,7 @@ export async function getTenantPluginCatalog(db: Db, tenantId: string) {
     .find(superOrganization ? {} : { pluginId: { $in: [...new Set([...effectivePlan.visiblePluginIds, ...planAssignedIds, ...purchasedIds, ...manualGrantIds])] } })
     .project<{pluginId:string;globallyEnabled?:boolean}>({pluginId:1,globallyEnabled:1,_id:0}).toArray();
   const platformPackageIds = new Set(platformPackages.map(item => item.pluginId));
-  const visibleIds = [...new Set([...effectivePlan.visiblePluginIds, ...planAssignedIds, ...purchasedIds, ...manualGrantIds, ...(superOrganization ? [...platformPackageIds] : [])])];
+  const visibleIds = [...new Set([...effectivePlan.visiblePluginIds, ...planAssignedIds, ...purchasedIds, ...manualGrantIds, ...TRUSTED_PLUGIN_PACKAGES.filter(plugin => plugin.system).map(plugin => plugin.id), ...(superOrganization ? [...platformPackageIds] : [])])];
   const globallyEnabledByPlugin = new Map(platformPackages.map(item => [item.pluginId, item.globallyEnabled !== false]));
   const catalog = await db.collection<PluginPackageDefinition>("plugin_catalog")
     .find({ id: { $in: visibleIds }, status: "published", codeAvailable: true })
@@ -264,7 +264,7 @@ export async function getTenantPluginCatalog(db: Db, tenantId: string) {
   return catalog
     .filter(plugin => TRUSTED_PLUGIN_PACKAGES.some(definition => definition.id === plugin.id) || plugin.codeAvailable === true)
     .map(plugin => {
-      const planEntitled = effectivePlan.includedPluginIds.includes(plugin.id) || planAssignedIds.has(plugin.id);
+      const planEntitled = plugin.system === true || effectivePlan.includedPluginIds.includes(plugin.id) || planAssignedIds.has(plugin.id);
       const purchased = purchasedIds.has(plugin.id);
       const manual = manualGrantIds.has(plugin.id);
       const platformManaged = superOrganization && platformPackageIds.has(plugin.id);
