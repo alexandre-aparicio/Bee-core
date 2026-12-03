@@ -29,6 +29,7 @@ import { localizationPlugin } from "./plugins/localization/localization.plugin.j
 import { beeIdentityPlugin } from "./plugins/bee-identity/bee-identity.plugin.js";
 import { beeRelationshipsPlugin } from "./plugins/bee-relationships/bee-relationships.plugin.js";
 import { beeOrganizationsPlugin } from "./plugins/bee-organizations/bee-organizations.plugin.js";
+import { beeAccessPlugin } from "./plugins/bee-access/bee-access.plugin.js";
 import { beeAccountsPlugin } from "./plugins/bee-accounts/bee-accounts.plugin.js";
 import { beePersonalAreaPlugin } from "./plugins/bee-personal-area/bee-personal-area.plugin.js";
 
@@ -186,6 +187,7 @@ plugins.register(beeIdentityPlugin);
 plugins.register(beeRelationshipsPlugin);
 plugins.register(beeOrganizationsPlugin);
 plugins.register(beeAccountsPlugin);
+plugins.register(beeAccessPlugin);
 plugins.register(beePersonalAreaPlugin);
 
 app.get("/health", async () => ({
