@@ -30,7 +30,7 @@ The `fromPartyId` and `toPartyId` fields are intentional and preserve direction:
 
 ## API
 
-All endpoints are mounted under `/relationships`. Dashboard JWT, active Tenant membership and plugin permissions are required.
+All endpoints are mounted under `/relationships`. Dashboard JWT, active Tenant membership and the `bee-relationships.read` or `bee-relationships.write` permission are required.
 
 - `GET /relationships/health`
 - `GET /relationships?partyId=<id>&type=<type>&status=active|ended|all`
