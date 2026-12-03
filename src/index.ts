@@ -15,6 +15,7 @@ import { verifyStoredPluginDirectory } from "./core/plugin-zip-installer.js";
 import { replaceRuntimePlugin, unregisterRuntimePlugin } from "./core/runtime-plugin-registry.js";
 import { getTenantConnectorPermissionsFromCatalog, getTenantPluginCatalog, hasPluginEntitlement, isPluginInstalled, isPluginEnabled, isPlatformPluginEnabled, syncAutomaticPluginProvisioning, syncPluginPackageVersionUpdates } from "./core/plugin-entitlements.js";
 import { resolveTenantContext, type TenantClaims } from "./core/tenant-context.js";
+import { hasTenantPermissionForScope as evaluateTenantPermissionForScope } from "./core/access-policy.js";
 import { CORE_RUNTIME_PLUGIN_IDS, satisfiesPluginVersion } from "./core/plugin-package.js";
 import { helloPlugin } from "./plugins/hello.plugin.js";
 import { authPlugin } from "./plugins/auth/auth.plugin.js";
@@ -367,8 +368,9 @@ async function bootstrap(): Promise<void> {
     resolveTenantContext: async (user: unknown, sessionSecret: string) => {
       const tenant = await resolveTenantContext(db, user as TenantClaims, {}, sessionSecret);
       if (!tenant) return null;
-      return { tenantId: tenant.tenantId, userId: tenant.userId, client: tenant.client, role: tenant.role };
+      return { tenantId: tenant.tenantId, userId: tenant.userId, client: tenant.client, role: tenant.role, ...(tenant.customRoleId ? { customRoleId: tenant.customRoleId } : {}), permissions: tenant.permissions, accessScopePolicies: tenant.accessScopePolicies };
     },
+    hasTenantPermissionForScope: (context: any, permissionKey: string, scope: any) => evaluateTenantPermissionForScope(context, permissionKey, scope),
     listActiveTenantUsers: async (tenantId: string) => {
       const memberships = await db.collection("memberships").find({ tenantId, status: "active" }, { projection: { userId: 1, role: 1 } }).toArray();
       const ids = memberships.map((membership: any) => String(membership.userId));
