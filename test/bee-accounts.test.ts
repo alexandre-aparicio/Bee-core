@@ -7,6 +7,7 @@ test("Bee Accounts remains an adapter over Core Auth and tenant-scoped Bee Ident
   assert.match(source, /db\.collection\("users"\)/, "Core Auth users remain the account source");
   assert.match(source, /db\.collection\("identity_parties"\)/, "person identities are owned by Bee Identity");
   assert.match(source, /account_identity_links/);
+  assert.match(source, /for await \(const membership of memberships\.find\(\{ status: "active" \}\)/, "existing active account memberships are backfilled");
   assert.match(source, /claims\?\.client !== "dashboard"/);
   assert.match(source, /bee-accounts\.read/);
   assert.match(source, /bee-accounts\.write/);
@@ -21,6 +22,6 @@ test("Bee Accounts is registered as an automatic non-purchasable system module",
     readFile(new URL("../scripts/build-plugin-packages.mjs", import.meta.url), "utf8")
   ]);
   assert.match(runtime, /plugins\.register\(beeAccountsPlugin\)/);
-  assert.match(registry, /id: "bee-accounts"[\s\S]*?system: true[\s\S]*?purchasable: false[\s\S]*?activationPolicy: "automatic"/);
+  assert.match(registry, /id: "bee-accounts"[\s\S]*?purchasable: false[\s\S]*?system: true[\s\S]*?activationPolicy: "automatic"/);
   assert.match(packageBuilder, /id: "bee-accounts"/);
 });
