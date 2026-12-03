@@ -38,7 +38,7 @@ test("system identity modules ship in Core, cannot be shadowed by ZIPs, and rema
 });
 
 test("Bee Identity, Relationships and Organizations are non-purchasable system packages included in every clean plan", () => {
-  const expected = ["bee-identity", "bee-relationships", "bee-organizations"];
+  const expected = ["bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"];
   for (const id of expected) {
     const definition = TRUSTED_PLUGIN_PACKAGES.find(item => item.id === id);
     assert.ok(definition, id + " must be present in the trusted system package registry");
