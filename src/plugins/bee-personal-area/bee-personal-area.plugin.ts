@@ -7,7 +7,7 @@ type Link={tenantId:string;userId:string;partyId:string};
 type Party={id:string;tenantId:string;type:"person"|"business";status:string;displayName:string;person?:{legalFirstName?:string;legalLastName?:string;preferredName?:string};business?:{legalName?:string;tradingName?:string}};
 type Relationship={id:string;tenantId:string;fromPartyId:string;toPartyId:string;type:string;status:string;title?:string;department?:string;validFrom:Date;endedAt?:Date};
 type Preferences={tenantId:string;userId:string;locale:"es"|"en";timeZone:string;emailNotifications:boolean;updatedAt:Date};
-const clean=(value:unknown,max=120):string|undefined=>typeof value==="string"&&value.trim()?value.trim().replace(/[\\u0000-\\u001f\\u007f]/g,"").slice(0,max)||undefined:undefined;
+const clean=(value:unknown,max=120):string|undefined=>typeof value==="string"&&value.trim()?value.trim().replace(/[\u0000-\u001f\u007f]/g,"").slice(0,max)||undefined:undefined;
 const validTimeZone=(value:unknown):value is string=>{
  if(typeof value!=="string"||value.length>80)return false;
  try{new Intl.DateTimeFormat("en-US",{timeZone:value});return true;}catch{return false;}
