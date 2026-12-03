@@ -2,6 +2,7 @@ import type { BeePlugin } from "../../core/types.js";
 import type { Collection, Db } from "mongodb";
 import { randomUUID } from "node:crypto";
 import { resolveTenantContext } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 export type RelationshipType =
   | "employment"
@@ -118,7 +119,7 @@ export const beeRelationshipsPlugin: BeePlugin = {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
       const permission = write ? "bee-relationships.write" : "bee-relationships.read";
-      if (!context.permissions.includes(permission)) {
+      if (!hasTenantPermissionForScope(context, permission, { type: "tenant" })) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
       return { tenantId: context.tenantId, userId: context.userId };
