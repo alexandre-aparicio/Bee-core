@@ -40,7 +40,7 @@ export const beeAccountsPlugin: BeePlugin = {
       links.createIndex({ tenantId: 1, partyId: 1 }, { unique: true, name: "account_identity_link_tenant_party_unique" })
     ]);
 
-    const resolveAccount = async (request: any, reply: any) => {
+    const resolveAccount = async (request: any, reply: any, write = false) => {
       let claims: any;
       try { claims = await request.jwtVerify(); }
       catch { reply.code(401).send({ error: "Authentication required" }); return null; }
@@ -51,6 +51,8 @@ export const beeAccountsPlugin: BeePlugin = {
       if (!context?.tenantId || !context?.userId) {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
+      const requiredPermission = write ? "bee-accounts.write" : "bee-accounts.read";
+      if (!Array.isArray(context.permissions) || !context.permissions.includes(requiredPermission)) { reply.code(403).send({ error: "Insufficient permission" }); return null; }
       const membership = await memberships.findOne({ tenantId: context.tenantId, userId: context.userId, status: "active" });
       if (!membership) { reply.code(403).send({ error: "Active Tenant membership required" }); return null; }
       const user = await users.findOne({ id: context.userId, enabled: true });
@@ -101,7 +103,7 @@ export const beeAccountsPlugin: BeePlugin = {
       };
     });
     ctx.server.patch("/accounts/me/profile", async (request: any, reply: any) => {
-      const auth = await resolveAccount(request, reply);
+      const auth = await resolveAccount(request, reply, true);
       if (!auth) return;
       const firstName = clean(request.body?.legalFirstName);
       const lastName = clean(request.body?.legalLastName);
