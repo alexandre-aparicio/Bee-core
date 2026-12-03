@@ -194,7 +194,7 @@ export async function getTenantSubscription(db: Db, tenantId: string): Promise<T
       { pluginId: plugin.id },
       {
         $set: { version: plugin.version, status: "installed", enabled: true, installedAt: existing?.installedAt ?? now, updatedAt: now },
-        $setOnInsert: { id: randomUUID(), enabled: true }
+        $setOnInsert: { id: randomUUID() }
       },
       { upsert: true }
     );
