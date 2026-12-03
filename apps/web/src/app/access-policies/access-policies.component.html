@@ -1,0 +1,50 @@
+<section class="access-policies">
+ <header class="access-policies__header"><div><p class="access-policies__eyebrow">BEE ACCESS</p><h3>Resource access policies</h3><p>Restrict already-granted permissions to specific roles, people, organizations or units. A policy never grants a permission that Core has not already granted.</p></div><button type="button" class="access-policies__refresh" (click)="load()" [disabled]="loading||busy">Refresh</button></header>
+ @if(error){<p class="access-policies__message access-policies__message--error" role="alert">{{error}}</p>}
+ @if(message){<p class="access-policies__message access-policies__message--success" role="status">{{message}}</p>}
+ @if(!canRead){<p class="access-policies__notice">Your role does not have permission to view access policies.</p>}
+ @else {
+  @if(canManage){
+   <form class="access-policies__form" (submit)="save($event)">
+    <div class="access-policies__form-heading"><strong>Create policy</strong><span>Owner-controlled</span></div>
+    <div class="access-policies__form-grid">
+     <label>Principal type<select name="principalType" [(ngModel)]="principalType" (ngModelChange)="changePrincipalType()"><option value="membership_role">Membership role</option><option value="custom_role">Custom role</option><option value="user">Individual user</option></select></label>
+     @if(principalType==="membership_role"){
+      <label>Role<select name="principalId" [(ngModel)]="principalId"><option value="admin">Admin</option><option value="manager">Manager</option><option value="member">Member</option><option value="guest">Guest</option></select></label>
+     } @else if(principalType==="custom_role"){
+      <label>Custom role<select name="principalId" [(ngModel)]="principalId"><option value="">Select a role</option>@for(item of customRoles;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+     } @else {
+      <label>Active member user ID<input name="userId" [(ngModel)]="userId" placeholder="User ID" maxlength="120"></label>
+     }
+     <label>Permission<select name="permissionKey" [(ngModel)]="permissionKey">@for(item of permissions;track item.key){<option [value]="item.key">{{item.label}} · {{item.key}}</option>}</select></label>
+     <label>Effect<select name="effect" [(ngModel)]="effect"><option value="deny">Deny</option><option value="allow">Allow within scope</option></select></label>
+     <label>Scope<select name="scopeType" [(ngModel)]="scopeType" (ngModelChange)="changeScopeType()"><option value="tenant">Entire Tenant</option><option value="organization">Organization</option><option value="unit">Organization unit</option></select></label>
+     @if(scopeType==="organization"){
+      <label>Organization<select name="organizationId" [(ngModel)]="scopeId"><option value="">Select organization</option>@for(item of organizations;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+     } @else if(scopeType==="unit"){
+      <label>Organization<select name="organizationId" [(ngModel)]="organizationId" (ngModelChange)="selectOrganization()"><option value="">Select organization</option>@for(item of organizations;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+      <label>Unit<select name="scopeId" [(ngModel)]="scopeId" [disabled]="!organizationId||!units.length"><option value="">Select unit</option>@for(item of units;track item.id){<option [value]="item.id">{{item.name}}</option>}</select></label>
+     }
+    </div>
+    <p class="access-policies__hint">Explicit deny policies override matching allow policies. Without a matching policy, existing Tenant permission behavior remains unchanged.</p>
+    <button type="submit" [disabled]="busy||loading||!permissions.length">{{busy?"Saving…":"Create access policy"}}</button>
+   </form>
+  } @else {
+   <p class="access-policies__notice">You can review policies. Only the Tenant owner or Super Admin can create, edit or disable them.</p>
+  }
+  <section class="access-policies__list">
+   <header><strong>Active policies</strong><span>{{policies.length}}</span></header>
+   @if(loading){<p class="access-policies__empty">Loading access policies…</p>}
+   @else if(!policies.length){<p class="access-policies__empty">No scoped access policies have been configured. Existing Tenant permissions remain in effect.</p>}
+   @else {
+    @for(policy of policies;track policy.id){
+     <article class="access-policies__item">
+      <div class="access-policies__item-main"><strong>{{permissionLabel(policy.permissionKey)}}</strong><code>{{policy.permissionKey}}</code><span>{{principalLabel(policy)}}</span><small>{{scopeLabel(policy)}}</small></div>
+      <span class="access-policies__effect" [class.is-deny]="policy.effect==='deny'">{{policy.effect}}</span>
+      @if(canManage){<button type="button" class="access-policies__disable" (click)="disable(policy)" [disabled]="busy">Disable</button>}
+     </article>
+    }
+   }
+  </section>
+ }
+</section>
