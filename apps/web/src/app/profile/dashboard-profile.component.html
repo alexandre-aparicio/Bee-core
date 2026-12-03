@@ -44,7 +44,7 @@
           <div class="profile-details">
             <div><span>Correo de acceso</span><strong>{{ profile.account.email }}</strong></div>
             <div><span>Estado de la cuenta</span><strong class="profile-status" [class.profile-status--inactive]="!profile.account.enabled">{{ profile.account.enabled ? 'Activa' : 'Desactivada' }}</strong></div>
-            <div><span>Identificador de identidad</span><strong class="profile-id">{{ profile.identity.id }}</strong></div>
+            <div><span>Fecha de creación</span><strong>{{ createdAtLabel }}</strong></div>
           </div>
           <p class="profile-note">El correo, la contraseña, la autenticación multifactor y las sesiones se gestionan desde Core Auth. Esta página no modifica credenciales.</p>
         </section>
