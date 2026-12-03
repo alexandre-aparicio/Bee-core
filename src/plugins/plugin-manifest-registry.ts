@@ -1,7 +1,7 @@
 import type { PluginPlan, PluginPackageDefinition } from "../core/plugin-entitlements.js";
 export const BUILT_IN_PLANS: PluginPlan[] = [
   { id: "starter", name: "Starter", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], maxUsers: 5, storageMb: 100 },
-  { id: "pro", name: "Pro", includedPluginIds: ["files"], visiblePluginIds: ["files"], maxUsers: 25, storageMb: 1024 },
+  { id: "pro", name: "Pro", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], maxUsers: 25, storageMb: 1024 },
   { id: "enterprise", name: "Enterprise", includedPluginIds: ["files"], visiblePluginIds: ["files"], maxUsers: null, storageMb: 10240 }
 ];
 
