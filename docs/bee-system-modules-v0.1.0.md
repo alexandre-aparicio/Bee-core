@@ -19,7 +19,7 @@ This document describes the six first-party Bee Core system modules delivered to
 - Clean Tenant provisioning installs the system module set automatically.
 - Existing Tenants are backfilled during the provisioning/startup path without replacing their existing Core Auth accounts or workspace records.
 - System modules are not optional marketplace installs and cannot be replaced by uploading a similarly named plugin package.
-- The package build pipeline also emits signed release ZIP artifacts for distribution and verification.
+- The six system modules are deliberately excluded from signed tenant ZIPs. They are delivered and upgraded with the Bee Core runtime; signed ZIP distribution is reserved for tenant-installable feature packages.
 
 ## Identity and tenancy model
 
@@ -58,7 +58,8 @@ Detailed endpoint contracts, payloads, permissions, validation and lifecycle rul
 - Account-to-person links are unique per account and Tenant; the same account can have a distinct person identity in another Tenant.
 - Personal preferences are stored per account and Tenant.
 - Bee Accounts does not modify email, password, MFA, account status or credentials.
-- Existing role-management routes remain compatible in v0.1.0 while Bee Access centralizes permission discovery and scoped policy management.
+- Existing Tenant memberships and role-management routes remain compatible. Bee Access is the shared permission evaluator used by Core guards and feature modules; it narrows existing grants by Tenant, organization or unit scope without replacing membership records.
+- Teams remains a Core capability. Its `company_teams`, `company_team_members`, `team_app_assignments` and resource-level grants remain intact; Bee Access governs who may administer them, while Documents continues to evaluate the Teams/user ACLs for individual resources.
 
 ## Validation
 
