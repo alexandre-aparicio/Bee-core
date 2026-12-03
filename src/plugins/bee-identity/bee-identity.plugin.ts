@@ -2,6 +2,7 @@ import type { BeePlugin } from "../../core/types.js";
 import type { Db, Collection } from "mongodb";
 import { createHmac, randomUUID } from "node:crypto";
 import { resolveTenantContext } from "../../core/tenant-context.js";
+import { hasTenantPermissionForScope } from "../../core/access-policy.js";
 
 type PartyType = "person" | "business";
 type PartyStatus = "active" | "archived";
@@ -64,7 +65,7 @@ export const beeIdentityPlugin: BeePlugin = {
         reply.code(403).send({ error: "Active Tenant membership required" }); return null;
       }
       const requiredPermission = write ? "bee-identity.write" : "bee-identity.read";
-      if (!Array.isArray(context.permissions) || !context.permissions.includes(requiredPermission)) {
+      if (!hasTenantPermissionForScope(context, requiredPermission, { type: "tenant" })) {
         reply.code(403).send({ error: "Insufficient permission" }); return null;
       }
       return { tenantId: String(context.tenantId), userId: String(context.userId) };
