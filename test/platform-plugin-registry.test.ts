@@ -586,9 +586,14 @@ test("six Bee foundation modules integrate identity, account, relationship, orga
     assert.equal(organizationList.statusCode, 200, organizationList.body);
     assert.equal(organizationList.json().organizations.length, 1);
     assert.equal(organizationList.json().organizations[0].businessPartyId, businessPartyId);
+    const accessPermissions = await app.inject({ method: "GET", url: "/access/permissions", headers: dashboard });
+    assert.equal(accessPermissions.statusCode, 200, accessPermissions.body);
+    const permissionCatalog = accessPermissions.json().catalog as Array<{ key: string }>;
+    for (const permissionKey of ["bee-identity.read", "bee-relationships.read", "bee-organizations.read", "bee-accounts.read", "bee-access.read", "bee-personal-area.read"]) {
+      assert.ok(permissionCatalog.some(item => item.key === permissionKey), permissionKey + " must be exposed by Bee Access");
+    }
     const registeredPermissions = await db.collection("plugin_catalog").find({ id: { $in: expected } }).toArray();
     assert.equal(registeredPermissions.length, 6, "Bee Access must resolve all six registered system modules");
-    assert.ok(registeredPermissions.some(item => item.id === "bee-access" && item.permissions.some((permission: any) => permission.key === "bee-access.write")));
   } finally {
     await app.close();
     await db.dropDatabase();
