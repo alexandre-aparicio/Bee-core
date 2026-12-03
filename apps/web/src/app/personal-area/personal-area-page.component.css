@@ -1,0 +1,29 @@
+:host{display:block;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(106,91,255,.16),transparent 42%),var(--bg,#080a12);color:var(--text,#f3f4fa);font-family:Inter,system-ui,sans-serif}
+.personal-page{max-width:1080px;margin:0 auto;padding:32px 24px 48px;min-height:100vh;box-sizing:border-box}
+.personal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:54px}
+.personal-brand{font-size:23px;font-weight:850;letter-spacing:-1.2px;color:var(--text,#f3f4fa);text-decoration:none}.personal-brand span{color:#8e7cff}
+.personal-eyebrow,.personal-kicker{font-size:11px;font-weight:800;letter-spacing:1.6px;color:#8e7cff}
+.personal-card{background:rgba(20,23,37,.88);border:1px solid rgba(151,157,190,.18);border-radius:20px;padding:28px;box-shadow:0 18px 60px rgba(0,0,0,.18)}
+.login-card{max-width:460px;margin:0 auto;padding:40px}
+.personal-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(142,124,255,.16);color:#a99cff;font-size:26px}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.4px;margin:10px 0 8px}h2{font-size:21px;letter-spacing:-.5px;margin:6px 0 24px}
+.personal-intro,.personal-welcome p{color:var(--muted,#a1a6b8);line-height:1.6}
+form{display:grid;gap:10px;margin-top:24px}label{font-size:13px;font-weight:650;color:#d9dced;margin-top:5px}
+input,select{width:100%;box-sizing:border-box;border:1px solid rgba(151,157,190,.24);background:#0d101b;color:#f5f6fc;border-radius:10px;padding:12px 13px;font:inherit;outline:none}
+input:focus,select:focus{border-color:#8e7cff;box-shadow:0 0 0 3px rgba(142,124,255,.13)}
+input:disabled{opacity:.7}
+button{border:0;border-radius:10px;padding:13px 17px;background:linear-gradient(110deg,#8e7cff,#5d91e9);color:white;font-weight:750;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.55;cursor:wait}.back-link{display:block;text-align:center;margin-top:24px;color:#a99cff;text-decoration:none;font-size:13px}
+.personal-welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:20px}.personal-welcome h1{margin-top:0}.personal-welcome p{margin:0}
+.logout-button{background:transparent;border:1px solid rgba(151,157,190,.28);margin:0}
+.personal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.relationship-card{margin-top:20px}.relationship-list{display:grid;gap:0}
+.relationship-item{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid rgba(151,157,190,.14)}
+.business-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(105,220,210,.13);color:#75d8d0;font-weight:800}
+.relationship-copy{display:grid;gap:4px;flex:1}.relationship-copy span,.empty-state{font-size:13px;color:var(--muted,#a1a6b8)}
+.relationship-role{font-size:12px;padding:6px 9px;border-radius:99px;background:rgba(142,124,255,.13);color:#b4a8ff}
+.toggle-row{display:flex;align-items:center;gap:10px}.toggle-row input{width:auto}
+.personal-error,.personal-success{padding:11px 14px;border-radius:10px;font-size:13px}.personal-error{background:rgba(255,87,110,.12);color:#ff9aaa}.personal-success{background:rgba(72,194,151,.12);color:#7ee0b6}
+.loading{max-width:420px;margin:20vh auto;text-align:center}.spinner{width:28px;height:28px;border:3px solid rgba(142,124,255,.22);border-top-color:#8e7cff;border-radius:50%;margin:0 auto;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}.personal-footer{text-align:center;color:var(--muted,#a1a6b8);font-size:12px;margin-top:44px}
+@media(max-width:700px){.personal-page{padding:22px 15px 36px}.personal-header{margin-bottom:34px}.personal-grid{grid-template-columns:1fr}.login-card{padding:26px}.personal-welcome{align-items:flex-start;flex-direction:column}.relationship-item{align-items:flex-start;flex-wrap:wrap}.relationship-role{margin-left:56px}}
