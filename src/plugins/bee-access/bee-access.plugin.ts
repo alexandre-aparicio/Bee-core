@@ -114,6 +114,8 @@ export const beeAccessPlugin: BeePlugin = {
         if (!scopeId) throw new Error("Unit scope requires scopeId");
         const unit = await units.findOne({ tenantId, id: scopeId, status: "active" });
         if (!unit) throw new Error("Active organization unit not found in this Tenant");
+        const organization = await organizations.findOne({ tenantId, id: unit.organizationId, status: "active" });
+        if (!organization) throw new Error("The unit's business organization is not active in this Tenant");
         organizationId = unit.organizationId;
       }
 
@@ -206,9 +208,21 @@ export const beeAccessPlugin: BeePlugin = {
       try { normalized = await normalizePolicy(request.body ?? {}, context.tenantId, context.userId); }
       catch (error) { return reply.code(400).send({ error: error instanceof Error ? error.message : "Invalid access policy" }); }
       const updatedAt = new Date();
-      const result = await policies.updateOne({ tenantId: context.tenantId, id: policyId, status: "active" }, { $set: { ...normalized, updatedAt } });
+      const unset: Record<string, ""> = {};
+      if (!normalized.scopeId) unset.scopeId = "";
+      if (!normalized.organizationId) unset.organizationId = "";
+      let result;
+      try {
+        result = await policies.updateOne(
+          { tenantId: context.tenantId, id: policyId, status: "active" },
+          { $set: { ...normalized, updatedAt }, ...(Object.keys(unset).length ? { $unset: unset } : {}) }
+        );
+      } catch (error: any) {
+        if (error?.code === 11000) return reply.code(409).send({ error: "An active policy with the same principal, permission, effect and scope already exists" });
+        throw error;
+      }
       if (!result.matchedCount) return reply.code(404).send({ error: "Active access policy not found" });
-      const updated: AccessScopePolicy = { ...existing, ...normalized, updatedAt };
+      const updated: AccessScopePolicy = { ...existing, ...normalized, ...(normalized.scopeId ? {} : { scopeId: undefined }), ...(normalized.organizationId ? {} : { organizationId: undefined }), updatedAt };
       await auditChange(context.tenantId, context.userId, "updated", updated);
       return { policy: { id: updated.id, principalType: updated.principalType, principalId: updated.principalId, permissionKey: updated.permissionKey, effect: updated.effect, scopeType: updated.scopeType, scopeId: updated.scopeId, organizationId: updated.organizationId, status: updated.status } };
     });
