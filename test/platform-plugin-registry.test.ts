@@ -131,6 +131,49 @@ test("existing tenant backfill preserves subscription and repairs all six system
   }
 });
 
+test("system module provisioning is isolated per tenant", { skip: !mongoUri }, async () => {
+  const client = new MongoClient(mongoUri!);
+  await client.connect();
+  const db = client.db("bee_system_module_tenant_isolation_" + Date.now());
+  const tenantA = "tenant-isolation-a";
+  const tenantB = "tenant-isolation-b";
+  const expected = [
+    "bee-identity",
+    "bee-relationships",
+    "bee-organizations",
+    "bee-accounts",
+    "bee-access",
+    "bee-personal-area"
+  ];
+  try {
+    await ensurePlatformPluginRegistry(db);
+    await seedBundledPlatformPackages(db, TRUSTED_PLUGIN_PACKAGES);
+    await getTenantSubscription(db, tenantA);
+    await getTenantSubscription(db, tenantB);
+
+    for (const pluginId of expected) {
+      const rows = await db.collection("tenant_plugin_installations")
+        .find({ pluginId, tenantId: { $in: [tenantA, tenantB] } })
+        .toArray();
+      assert.deepEqual(rows.map(row => row.tenantId).sort(), [tenantA, tenantB].sort(),
+        pluginId + " must have an independent installation for each tenant");
+      assert.equal(await db.collection("tenant_plugin_installations").countDocuments({ tenantId: tenantA, pluginId }), 1);
+      assert.equal(await db.collection("tenant_plugin_installations").countDocuments({ tenantId: tenantB, pluginId }), 1);
+    }
+
+    await db.collection("tenant_plugin_installations").updateOne(
+      { tenantId: tenantA, pluginId: "bee-access" },
+      { $set: { enabled: false } }
+    );
+    assert.equal((await db.collection("tenant_plugin_installations").findOne({ tenantId: tenantA, pluginId: "bee-access" }))?.enabled, false);
+    assert.equal((await db.collection("tenant_plugin_installations").findOne({ tenantId: tenantB, pluginId: "bee-access" }))?.enabled, true,
+      "changing one tenant's installation must not alter another tenant's installation");
+  } finally {
+    await db.dropDatabase();
+    await client.close();
+  }
+});
+
 test("platform package registry separates global package state from tenant installations", { skip: !mongoUri }, async () => {
   const client = new MongoClient(mongoUri!);
   await client.connect();
