@@ -10,5 +10,5 @@
 .access-policies__message--error{color:var(--bee-status-danger)}.access-policies__message--success{color:var(--bee-status-success)}
 .access-policies__item{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--bee-border)}.access-policies__item-main{display:grid;gap:4px;flex:1;min-width:0}.access-policies__item-main strong{font-size:11px}.access-policies__item-main code,.access-policies__item-main small,.access-policies__item-main span{font-size:9px;color:var(--bee-text-muted);overflow-wrap:anywhere}
 .access-policies__effect{padding:5px 8px;border-radius:20px;background:color-mix(in srgb,var(--bee-status-success) 12%,transparent);color:var(--bee-status-success);font-size:9px;font-weight:800}.access-policies__effect.is-deny{background:color-mix(in srgb,var(--bee-status-danger) 12%,transparent);color:var(--bee-status-danger)}
-.access-policies__disable{font-size:9px!important;padding:6px 9px!important}
+.access-policies__disable{font-size:9px;padding:6px 9px}
 @media(max-width:700px){.access-policies__form-grid{grid-template-columns:1fr}.access-policies__header{align-items:flex-start;flex-direction:column}.access-policies__item{align-items:flex-start;flex-wrap:wrap}.access-policies__disable{margin-left:auto}}
