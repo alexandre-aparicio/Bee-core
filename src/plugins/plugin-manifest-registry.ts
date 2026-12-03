@@ -1,8 +1,8 @@
 import type { PluginPlan, PluginPackageDefinition } from "../core/plugin-entitlements.js";
 export const BUILT_IN_PLANS: PluginPlan[] = [
-  { id: "starter", name: "Starter", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], maxUsers: 5, storageMb: 100 },
-  { id: "pro", name: "Pro", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], maxUsers: 25, storageMb: 1024 },
-  { id: "enterprise", name: "Enterprise", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations"], maxUsers: null, storageMb: 10240 }
+  { id: "starter", name: "Starter", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], maxUsers: 5, storageMb: 100 },
+  { id: "pro", name: "Pro", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], maxUsers: 25, storageMb: 1024 },
+  { id: "enterprise", name: "Enterprise", includedPluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], visiblePluginIds: ["files", "bee-identity", "bee-relationships", "bee-organizations", "bee-accounts"], maxUsers: null, storageMb: 10240 }
 ];
 
 export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
@@ -76,6 +76,26 @@ export const TRUSTED_PLUGIN_PACKAGES: PluginPackageDefinition[] = [
     permissions: [
       { key: "bee-organizations.read", module: "bee-organizations", resource: "structure", action: "read", label: "View business organization structures", defaultGrants: { owner: true, admin: true, manager: true, member: false } },
       { key: "bee-organizations.write", module: "bee-organizations", resource: "structure", action: "write", label: "Manage business organization structures", defaultGrants: { owner: true, admin: true, manager: false, member: false } }
+    ],
+    codeAvailable: true,
+    status: "published"
+  },
+  {
+    id: "bee-accounts",
+    name: "Bee Accounts",
+    version: "0.1.0",
+    description: "Account-to-person identity linkage and self-service profile integration; Core Auth remains the credential owner",
+    category: "platform",
+    visibleInPlans: ["starter", "pro", "enterprise"],
+    includedInPlans: ["starter", "pro", "enterprise"],
+    purchasable: false,
+    system: true,
+    marketplaceVisible: false,
+    dependencies: ["bee-identity"],
+    activationPolicy: "automatic",
+    permissions: [
+      { key: "bee-accounts.read", module: "bee-accounts", resource: "account", action: "read", label: "View own account profile", defaultGrants: { owner: true, admin: true, manager: true, member: true } },
+      { key: "bee-accounts.write", module: "bee-accounts", resource: "account", action: "write", label: "Update own personal profile", defaultGrants: { owner: true, admin: true, manager: true, member: true } }
     ],
     codeAvailable: true,
     status: "published"
