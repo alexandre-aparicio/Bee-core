@@ -27,13 +27,13 @@ Policy principals are `membership_role`, `custom_role`, or `user`. Scopes are `t
 
 ## Enforcement
 
-The Core authorization context loads policies for the current principal. `hasTenantPermissionForScope` first checks the existing permission grant, then applies matching policies. If no applicable policy exists, existing Tenant-wide behavior is preserved. A matching deny always wins; if allow policies exist, at least one must match.
+The Core authorization context loads policies for the current principal. `hasTenantPermissionForScope` first checks the existing effective permission grant, then applies matching policies. Missing permission context fails closed. The same evaluator is exposed to feature plugins through the Core plugin-access contract. If no applicable policy exists, existing Tenant-wide behavior is preserved. A matching deny always wins; if allow policies exist, at least one must match.
 
-Bee Organizations uses this evaluator when listing organizations and units and when assigning or ending organization memberships. Unit-scoped policies cannot grant access to sibling units or parent organizations.
+Bee Organizations uses this evaluator when listing organizations and units and when assigning or ending organization memberships. Teams uses it for `members.read` and `members.manage`; Connected Devices uses `connected-devices.manage`; Time Tracking and device-backed Time Tracking use the effective owner permissions. Unit-scoped policies cannot grant access to sibling units or parent organizations.
 
 ## System installation
 
-Bee Access is bundled in the Bee-core runtime, registered as an installed platform system package at startup, and automatically installed and enabled for new and existing Tenants regardless of plan. Its signed ZIP is also generated and verified as a release artifact; manual marketplace installation is not required.
+Bee Access is bundled in the Bee Core runtime, registered as an installed platform system package at startup, and automatically installed and enabled for new and existing Tenants regardless of plan. It is not published as a tenant-installable ZIP; it is upgraded with Bee Core and cannot be shadowed by a signed package.
 
 ## Native UI
 
