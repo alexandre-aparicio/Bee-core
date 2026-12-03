@@ -36,7 +36,7 @@ test("tenant A cannot access tenant B resources across Connected Devices, Contro
   const context = (tenantId: string, userId: string) => ({
     tenantId, userId, email: userId + "@example.test", client: "dashboard" as const,
     role: "owner" as const, sessionId: "session-" + tenantId + "-" + userId,
-    sessionExpiresAt: expiry, permissions: ["documents.read", "documents.write"]
+    sessionExpiresAt: expiry, permissions: ["documents.read", "documents.write", "connected-devices.manage", "time-tracking.read", "time-tracking.clock", "time-tracking.manage"]
   });
   const alpha = context("tenant-alpha", "user-alpha");
   const beta = context("tenant-beta", "user-beta");
