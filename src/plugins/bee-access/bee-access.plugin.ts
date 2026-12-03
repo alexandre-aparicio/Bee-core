@@ -3,7 +3,7 @@ import type { Collection, Db } from "mongodb";
 import { appendTenantAuditEvent, ensureTenantAuditIndexes, type TenantAuditEvent } from "../../core/audit-log.js";
 import { hasTenantPermissionForScope, type AccessScopePolicy, type AccessScopeType, type AccessPolicyEffect, type AccessPolicyPrincipalType } from "../../core/access-policy.js";
 import { resolveTenantContext, activeTenantPluginPermissionSources, COMPANY_ROLE_PERMISSIONS, type CompanyRole } from "../../core/tenant-context.js";
-import { composePermissionCatalog, CORE_PERMISSION_CATALOG } from "../../core/permission-catalog.js";
+import { composePermissionCatalog } from "../../core/permission-catalog.js";
 import type { BeePlugin } from "../../core/types.js";
 
 const clean = (value: unknown, max = 160): string | undefined => {
