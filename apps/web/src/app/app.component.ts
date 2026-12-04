@@ -76,6 +76,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   path = window.location.pathname;
   menuOpen = false;
+  sidebarCollapsed = false;
   email = ''; password = ''; reveal = false; busy = false; error = '';
   invitationToken = new URLSearchParams(window.location.hash.slice(1)).get('token') || new URLSearchParams(window.location.search).get('token') || '';
   invitationPreview: { email:string; companyName:string; role:string; restrictions:string[]; expiresAt:string } | null = null;
@@ -444,6 +445,13 @@ export class AppComponent implements OnInit, OnDestroy {
     finally { this.auth = null; this.templates.setAuthSession(null); window.location.assign('/login'); }
   }
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
+  toggleDashboardSidebar(): void {
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      this.toggleMenu();
+      return;
+    }
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
 
   activeSection = 'dashboard';
   expandedMenuId = '';
