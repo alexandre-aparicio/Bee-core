@@ -1,0 +1,81 @@
+/*
+ * Bee Native — shared visual primitives.
+ * Tailwind (tw:) remains the immutable utility foundation.
+ * These classes provide reusable component-level composition only.
+ */
+[data-bee-template="bee-native"] {
+  --native-color-surface: #ffffff;
+  --native-color-border: #e2e8f0;
+  --native-color-divider: #e2e8f0;
+  --native-color-text: #0f172a;
+  --native-color-muted: #64748b;
+  --native-color-hover: #f8fafc;
+  --native-color-danger: #dc2626;
+  --native-radius-control: 0.5rem;
+  --native-radius-panel: 0.75rem;
+  --native-shadow-menu: 0 12px 28px rgb(15 23 42 / 0.12);
+}
+
+/* Shared primitives — deliberately do not replace Tailwind utilities. */
+.native-surface {
+  background: var(--native-color-surface);
+  color: var(--native-color-text);
+}
+
+.native-divider {
+  border-color: var(--native-color-divider);
+}
+
+.native-avatar {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.native-avatar-fallback {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+}
+
+.native-menu {
+  overflow: hidden;
+  border: 1px solid var(--native-color-border);
+  border-radius: var(--native-radius-panel);
+  background: var(--native-color-surface);
+  box-shadow: var(--native-shadow-menu);
+}
+
+.native-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: #475569;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.native-menu-item:hover {
+  background: var(--native-color-hover);
+}
+
+.native-muted {
+  color: var(--native-color-muted);
+}
+
+.native-focus:focus-visible {
+  outline: 2px solid #94a3b8;
+  outline-offset: 2px;
+}
