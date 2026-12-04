@@ -7,6 +7,7 @@ import type { AppComponent } from '../../../../app.component';
   standalone: true,
   imports: [BeeIconComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './sidebar.component.css',
   template: `
     <aside class="native-sidebar" [class.native-sidebar--collapsed]="collapsed">
       <a class="native-sidebar-brand" href="/" aria-label="Bee Core">
