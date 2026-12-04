@@ -46,10 +46,10 @@ type NebulaNotification = {
               <section class="nebula-notifications-panel nebula-menu" role="dialog" aria-modal="true" aria-label="Notifications">
                 <header class="nebula-notifications-heading nebula-divider">
                   <div class="nebula-notifications-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><h2>{{ notificationsDate }}</h2></div>
-                  <button type="button" class="nebula-notifications-close nebula-focus" aria-label="Close notifications" (click)="closeNotifications()">×</button>
+                  <button type="button" class="nebula-icon-button nebula-notifications-close nebula-focus" aria-label="Close notifications" (click)="closeNotifications()">×</button>
                 </header>
                 <label class="nebula-notifications-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg><input type="search" placeholder="Search notifications..." [(ngModel)]="notificationSearch" [ngModelOptions]="{standalone:true}"></label>
-                <div class="nebula-notifications-subheading"><h3>Notifications</h3><button type="button" class="nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button></div>
+                <div class="nebula-notifications-subheading"><h3>Notifications</h3><button type="button" class="nebula-icon-button nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button></div>
                 <div class="nebula-notifications-list nebula-scrollbar">
                   @if (notificationsLoading) {
                     <p class="nebula-notifications-state">Loading notifications…</p>
@@ -175,9 +175,43 @@ type NebulaNotification = {
           </div>
         </bee-profile-base>
       } @else if (currentPage === 'account-settings') {
-        <main class="nebula-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="nebula-card nebula-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="nebula-card nebula-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
+        <main class="nebula-page-content">
+          <div class="nebula-page-heading">
+            <div class="nebula-page-heading-top">
+              <div class="nebula-page-title">
+                <h1>Account Settings</h1>
+                <p>Manage your account preferences and security.</p>
+              </div>
+            </div>
+          </div>
+          <div class="nebula-grid">
+            <section class="nebula-card nebula-card--padded">
+              <div class="nebula-card-header"><div><h2>Account information</h2></div></div>
+              <div class="nebula-data-list">
+                <div><span>Account name</span><strong>{{ userName }}</strong></div>
+                <div><span>Email address</span><strong>{{ vm.signedEmail }}</strong></div>
+              </div>
+            </section>
+            <section class="nebula-card nebula-card--padded">
+              <div class="nebula-card-header"><div><h2>Security</h2></div></div>
+              <p class="nebula-muted">Account security settings will be available here.</p>
+            </section>
+          </div>
+        </main>
       } @else if (currentPage === 'activity') {
-        <main class="nebula-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="nebula-card nebula-content-card"><p>Your activity history will appear here when available.</p></section></main>
+        <main class="nebula-page-content">
+          <div class="nebula-page-heading">
+            <div class="nebula-page-heading-top">
+              <div class="nebula-page-title">
+                <h1>Activity Log</h1>
+                <p>Review your recent account activity.</p>
+              </div>
+            </div>
+          </div>
+          <section class="nebula-card nebula-card--padded">
+            <p class="nebula-muted">Your activity history will appear here when available.</p>
+          </section>
+        </main>
       }
       </div>
     </div>
