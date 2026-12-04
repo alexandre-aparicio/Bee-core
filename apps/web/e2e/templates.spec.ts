@@ -197,6 +197,11 @@ for (const template of dashboardTemplates) {
         await parentItem.hover();
         await expect(flyout).toBeVisible();
         await expect(flyout).toHaveCSS('position', 'absolute');
+        const parentBox = await parentItem.boundingBox();
+        const flyoutBox = await flyout.boundingBox();
+        if (!parentBox || !flyoutBox) throw new Error('Paper submenu flyout must have a measurable position');
+        expect(Math.abs(flyoutBox.y - parentBox.y)).toBeLessThan(3);
+        expect(flyoutBox.x).toBeGreaterThan(parentBox.x + parentBox.width);
         await saveScreenshot(page, 'dashboard', 'paper', mode, 'sidebar-collapsed');
         await page.setViewportSize({ width: 390, height: 844 });
         await expect(sidebarToggle).toBeHidden();
