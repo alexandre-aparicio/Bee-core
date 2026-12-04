@@ -51,8 +51,8 @@
   background: var(--paper-panel);
   box-shadow: 0 12px 30px rgb(15 23 42 / .14);
 }
-:scope .paper-sidebar-collapsed .settings-nav:hover + .settings-nav__children,
-:scope .paper-sidebar-collapsed .settings-nav:focus-visible + .settings-nav__children,
+:scope .paper-sidebar-collapsed .paper-nav-group:hover > .settings-nav__children,
+:scope .paper-sidebar-collapsed .paper-nav-group:focus-within > .settings-nav__children,
 :scope .paper-sidebar-collapsed .settings-nav__children:hover,
 :scope .paper-sidebar-collapsed .settings-nav__children:focus-within {
   display: flex;
@@ -219,11 +219,16 @@
 :scope .paper-sidebar-collapsed .settings-nav > span:first-child {
   font-size: 0;
 }
- :scope .paper-sidebar-collapsed .settings-nav__children {
+ :scope .paper-sidebar-collapsed .paper-nav-group {
+  position: relative;
+  width: 3.25rem;
+}
+:scope .paper-sidebar-collapsed .settings-nav__children {
   display: none;
   position: absolute;
   z-index: 300;
-  left: 4.4rem;
+  top: 0;
+  left: calc(100% + .35rem);
   min-width: 13rem;
   margin: 0;
   padding: .5rem;
