@@ -25,6 +25,8 @@ export abstract class BeeProfileController {
 
   private profileRequestToken = '';
   private identityRequestToken = '';
+  private profileLoadPromise: Promise<BeeAccountProfile> | null = null;
+  private profileLoadPromiseToken = '';
 
   protected abstract get profileVm(): AppComponent;
 
@@ -40,7 +42,7 @@ export abstract class BeeProfileController {
     this.profileSuccess = '';
 
     try {
-      const result = await this.profileService.load(token);
+      const result = await this.loadProfileData(token);
       if (this.profileVm?.auth?.accessToken !== token) return;
       this.profileData = result;
       this.accountIdentity = result.identity || null;
@@ -95,13 +97,36 @@ export abstract class BeeProfileController {
     return (this.profileVm?.activeCompanyName || 'B').trim().slice(0, 1).toUpperCase();
   }
 
+  private loadProfileData(token: string): Promise<BeeAccountProfile> {
+    if (this.profileLoadPromise && this.profileLoadPromiseToken === token) {
+      return this.profileLoadPromise;
+    }
+
+    const request = this.profileService.load(token);
+    this.profileLoadPromise = request;
+    this.profileLoadPromiseToken = token;
+
+    void request.then(
+      () => this.clearProfileLoadPromise(request),
+      () => this.clearProfileLoadPromise(request)
+    );
+
+    return request;
+  }
+
+  private clearProfileLoadPromise(request: Promise<BeeAccountProfile>): void {
+    if (this.profileLoadPromise !== request) return;
+    this.profileLoadPromise = null;
+    this.profileLoadPromiseToken = '';
+  }
+
   async loadAccountIdentity(): Promise<void> {
     const token = this.profileVm?.auth?.accessToken || '';
     if (!token || token === this.identityRequestToken) return;
 
     this.identityRequestToken = token;
     try {
-      const result = await this.profileService.load(token);
+      const result = await this.loadProfileData(token);
       if (this.profileVm?.auth?.accessToken === token) this.accountIdentity = result.identity || null;
     } catch {
       this.accountIdentity = null;
