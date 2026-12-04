@@ -166,6 +166,22 @@ for (const template of dashboardTemplates) {
   for (const mode of modes) {
     test('dashboard ' + template + ' ' + mode + ': active surface, independent mode and screenshots', async ({ page }) => {
       await openDashboard(page, template, mode, '/dashboard');
+      if (template === 'paper') {
+        const shell = page.locator('.bee-dash-dashboard');
+        const sidebarToggle = page.locator('.paper-desktop-menu-toggle');
+        await expect(sidebarToggle).toBeVisible();
+        await sidebarToggle.click();
+        await expect(shell).toHaveClass(/paper-sidebar-collapsed/);
+        const sidebar = page.locator('.bee-dash-sidebar');
+        await expect(sidebar).toHaveCSS('width', '80px');
+        const parentItem = sidebar.locator('.settings-nav').first();
+        const flyout = sidebar.locator('.settings-nav__children').first();
+        await parentItem.hover();
+        await expect(flyout).toBeVisible();
+        await expect(flyout).toHaveCSS('position', 'absolute');
+        await sidebarToggle.click();
+        await expect(shell).not.toHaveClass(/paper-sidebar-collapsed/);
+      }
       await expect(page.locator('body')).toHaveAttribute('data-bee-dashboard-template', template);
       await assertActiveToken(page, template, 'dashboard', mode);
       await assertNoUntokenedDefaults(page, '.bee-dash-content');
