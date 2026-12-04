@@ -22,6 +22,7 @@ function isAllowed(path, pattern) {
   if (pattern === '**/tokens.css') return path.endsWith('/tokens.css');
   if (pattern === '**/tokens.contract.css') return path.endsWith('/tokens.contract.css');
   if (pattern === 'src/assets/device-simulator/**') return path.startsWith('src/assets/device-simulator/');
+  if (!pattern.includes('*')) return path === pattern;
   return false;
 }
 const files = [];
