@@ -38,13 +38,14 @@ type NebulaNotification = {
               @if (unreadCount > 0) { <i></i> }
             </button>
             @if (notificationsOpen) {
-              <section class="nebula-notifications-panel nebula-menu" role="dialog" aria-label="Notifications">
+              <button type="button" class="nebula-notifications-backdrop" aria-label="Close notifications" (click)="closeNotifications()"></button>
+              <section class="nebula-notifications-panel nebula-menu" role="dialog" aria-modal="true" aria-label="Notifications">
                 <header class="nebula-notifications-heading nebula-divider">
-                  <h2>Notifications</h2>
-                  <button type="button" class="nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
-                  </button>
+                  <div class="nebula-notifications-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><h2>{{ notificationsDate }}</h2></div>
+                  <button type="button" class="nebula-notifications-close nebula-focus" aria-label="Close notifications" (click)="closeNotifications()">×</button>
                 </header>
+                <label class="nebula-notifications-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg><input type="search" placeholder="Search notifications..." [(ngModel)]="notificationSearch" [ngModelOptions]="{standalone:true}"></label>
+                <div class="nebula-notifications-subheading"><h3>Notifications</h3><button type="button" class="nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button></div>
                 <div class="nebula-notifications-list nebula-scrollbar">
                   @if (notificationsLoading) {
                     <p class="nebula-notifications-state">Loading notifications…</p>
@@ -52,9 +53,9 @@ type NebulaNotification = {
                     <p class="nebula-notifications-state nebula-notifications-error">{{ notificationsError }}</p>
                     <button type="button" class="nebula-notifications-retry" (click)="loadNotifications()">Try again</button>
                   } @else if (notifications.length === 0) {
-                    <p class="nebula-notifications-state">You're all caught up.</p>
+                    <p class="nebula-notifications-state">{{ notificationSearch ? 'No notifications match your search.' : "You're all caught up." }}</p>
                   } @else {
-                    @for (item of notifications; track item.id) {
+                    @for (item of filteredNotifications; track item.id) {
                       <button type="button" class="nebula-notification-item nebula-focus" [class.nebula-notification-unread]="!item.readAt" (click)="openNotification(item)">
                         <span class="nebula-notification-icon" [class.nebula-notification-icon--security]="item.category==='security'" [class.nebula-notification-icon--calendar]="item.category==='calendar' || item.category==='time-tracking'">
                           @if (item.category==='calendar' || item.category==='time-tracking') {
@@ -177,6 +178,7 @@ export class BeeNebulaPageComponent implements OnInit {
   sidebarCollapsed = false;
   notificationsOpen = false;
   notifications: NebulaNotification[] = [];
+  notificationSearch = '';
   unreadCount = 0;
   notificationsLoading = false;
   notificationsError = '';
@@ -234,11 +236,26 @@ export class BeeNebulaPageComponent implements OnInit {
     }
   }
 
+  get notificationsDate(): string {
+    return new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
+  }
+
+  get filteredNotifications(): NebulaNotification[] {
+    const query = this.notificationSearch.trim().toLocaleLowerCase();
+    if (!query) return this.notifications;
+    return this.notifications.filter(item => [item.title, item.message, item.category].some(value => value.toLocaleLowerCase().includes(query)));
+  }
+
   toggleNotifications(): void {
     this.menuOpen = false;
     this.notificationsOpen = !this.notificationsOpen;
-    if (this.notificationsOpen) void this.loadNotifications();
+    if (this.notificationsOpen) {
+      this.notificationSearch = '';
+      void this.loadNotifications();
+    }
   }
+
+  closeNotifications(): void { this.notificationsOpen = false; }
 
   async markAllNotifications(): Promise<void> {
     const token = this.vm?.auth?.accessToken || '';
