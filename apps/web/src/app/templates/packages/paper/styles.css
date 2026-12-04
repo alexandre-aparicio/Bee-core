@@ -762,14 +762,39 @@
 /* Paper / Uno-inspired dashboard chrome.
    All selectors are scoped to the Paper page so other packages keep their own UI. */
 .bee-template-package-host--paper .bee-paper-dashboard {
+  --paper-uno-ink: #263248;
+  --paper-uno-muted: #64748b;
+  --paper-uno-border: #e2e8f0;
+  --paper-uno-surface: #ffffff;
+  --paper-uno-surface-raised: #f8fafc;
+  --paper-uno-hover: #f1f5f9;
+  --paper-uno-accent: #4f46e5;
+  color: var(--paper-uno-ink);
+}
+
+.bee-template-package-host--paper[data-bee-dashboard-mode="dark"] .bee-paper-dashboard {
   --paper-uno-ink: #e8edf5;
   --paper-uno-muted: #9aa8bc;
   --paper-uno-border: rgb(148 163 184 / 16%);
   --paper-uno-surface: #111827;
   --paper-uno-surface-raised: #182235;
   --paper-uno-hover: rgb(148 163 184 / 10%);
-  --paper-uno-accent: #818cf8;
-  color: var(--paper-uno-ink);
+  --paper-uno-accent: #a5b4fc;
+  --bee-bg: #0f172a;
+  --bee-surface: #111827;
+  --bee-surface-raised: #182235;
+  --bee-surface-deep: #0b1220;
+  --bee-surface-subtle: #182235;
+  --bee-surface-hover: #243249;
+  --bee-text: #e8edf5;
+  --bee-text-muted: #9aa8bc;
+  --bee-text-subtle: #7f8da3;
+  --bee-border: #334155;
+  --bee-border-strong: #475569;
+  --bee-accent: #818cf8;
+  --bee-accent-hover: #a5b4fc;
+  --bee-accent-soft: rgb(129 140 248 / 16%);
+  --bee-focus-ring: #818cf8;
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard {
@@ -790,7 +815,7 @@
   gap: 8px;
   padding: 22px 15px;
   color: var(--paper-uno-ink);
-  background: #111827;
+  background: var(--paper-uno-surface);
   border-inline-end: 1px solid rgb(148 163 184 / 13%);
   box-shadow: 8px 0 28px rgb(2 6 23 / 10%);
   scrollbar-width: thin;
@@ -803,7 +828,7 @@
   min-height: 46px;
   margin: 0 4px 24px;
   padding: 0 10px;
-  color: #f8fafc;
+  color: var(--paper-uno-ink);
   font-size: 15px;
   font-weight: 750;
   letter-spacing: -.035em;
@@ -813,7 +838,7 @@
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar h4 {
   margin: 17px 10px 7px;
-  color: #718096;
+  color: var(--paper-uno-muted);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: .15em;
@@ -829,7 +854,7 @@
   margin: 0;
   padding: 0 11px;
   gap: 12px;
-  color: #aab6c8;
+  color: var(--paper-uno-muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
@@ -847,30 +872,30 @@
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__icon bee-icon {
   width: 19px;
   min-width: 19px;
-  color: #8291a8;
+  color: var(--paper-uno-muted);
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav:hover,
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav:hover,
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar > button:hover,
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button:hover {
-  color: #f8fafc;
-  background: rgb(148 163 184 / 10%);
-  border-color: rgb(148 163 184 / 9%);
+  color: var(--paper-uno-ink);
+  background: var(--paper-uno-hover);
+  border-color: var(--paper-uno-border);
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav.active,
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav.active,
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button.active {
-  color: #c7d2fe;
-  background: rgb(99 102 241 / 17%);
-  border-color: rgb(129 140 248 / 22%);
+  color: var(--paper-uno-accent);
+  background: color-mix(in srgb, var(--paper-uno-accent) 15%, var(--paper-uno-surface));
+  border-color: color-mix(in srgb, var(--paper-uno-accent) 25%, transparent);
   font-weight: 650;
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav.active bee-icon,
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav.active bee-icon {
-  color: #a5b4fc;
+  color: var(--paper-uno-accent);
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav > span:first-child {
@@ -898,7 +923,7 @@
   min-height: 35px;
   padding: 0 9px;
   gap: 9px;
-  color: #91a0b5;
+  color: var(--paper-uno-muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -907,8 +932,8 @@
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button.active {
-  color: #c7d2fe;
-  background: rgb(99 102 241 / 13%);
+  color: var(--paper-uno-accent);
+  background: color-mix(in srgb, var(--paper-uno-accent) 12%, var(--paper-uno-surface));
 }
 
 .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-main {
@@ -927,7 +952,7 @@
   margin-inline: -28px;
   padding: 0 28px;
   gap: 14px;
-  color: #aab6c8;
+  color: var(--paper-uno-muted);
   background: color-mix(in srgb, var(--bee-surface) 92%, transparent);
   border-bottom: 1px solid var(--bee-border);
   box-shadow: 0 1px 0 rgb(255 255 255 / 2%);
@@ -943,8 +968,8 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  color: #a5b4fc;
-  background: rgb(99 102 241 / 13%);
+  color: var(--paper-uno-accent);
+  background: color-mix(in srgb, var(--paper-uno-accent) 12%, var(--paper-uno-surface));
   border: 1px solid rgb(129 140 248 / 22%);
   border-radius: 9px;
   box-shadow: none;
@@ -1162,8 +1187,8 @@
     place-items: center;
     width: 36px;
     height: 36px;
-    color: #c7d2fe;
-    background: rgb(99 102 241 / 17%);
+    color: var(--paper-uno-accent);
+    background: color-mix(in srgb, var(--paper-uno-accent) 15%, var(--paper-uno-surface));
     border: 1px solid rgb(129 140 248 / 22%);
     border-radius: 10px;
     font-size: 17px;
