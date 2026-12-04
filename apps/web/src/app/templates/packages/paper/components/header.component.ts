@@ -48,7 +48,7 @@ import type { DashboardTemplateContext } from '../../../core/dashboard-template-
           <bee-notification-center [accessToken]="vm.auth?.accessToken || ''" [tenantId]="vm.activeCompanyId"></bee-notification-center>
 
           <button type="button"
-            class="btn-base btn relative size-9 shrink-0 rounded-full p-0 text-gray-700 transition-colors hover:bg-gray-300/20 focus:bg-gray-300/20 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-dark-200 dark:hover:bg-dark-300/10 dark:focus:bg-dark-300/10"
+            class="bee-dash-theme-toggle header-icon-button btn-base btn relative size-9 shrink-0 rounded-full p-0 text-gray-700 transition-colors hover:bg-gray-300/20 focus:bg-gray-300/20 focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-dark-200 dark:hover:bg-dark-300/10 dark:focus:bg-dark-300/10"
             [attr.aria-label]="vm.dashboardThemeMode() === 'dark' ? vm.t('dashboard.lightMode') : vm.t('dashboard.darkMode')"
             [attr.title]="vm.dashboardThemeMode() === 'dark' ? vm.t('dashboard.lightMode') : vm.t('dashboard.darkMode')"
             (click)="vm.toggleDashboardThemeMode()">
