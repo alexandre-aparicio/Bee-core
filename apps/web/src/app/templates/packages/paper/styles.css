@@ -1197,10 +1197,14 @@
 
   .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar h4,
   .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .dash-nav > span,
-  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child,
   .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav__children,
   .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav__chevron {
     display: none;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child {
+    gap: 0;
+    font-size: 0;
   }
 
   .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .dash-nav,
