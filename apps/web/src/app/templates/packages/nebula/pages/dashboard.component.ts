@@ -109,11 +109,18 @@ type NebulaNotification = {
       @if (currentPage === 'profile') {
         <bee-profile-base>
           <div profile-heading class="nebula-page-heading">
-            <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
-            <div class="nebula-profile-summary">
-              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="nebula-avatar tw:h-11 tw:w-11"> }
-              @else { <span class="nebula-avatar-fallback tw:h-11 tw:w-11">{{ avatarInitials }}</span> }
-              <div><strong>{{ profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
+            <div class="nebula-page-heading-top">
+              <div class="nebula-page-title">
+                <h1>Profile</h1>
+                <p>Manage your personal profile information.</p>
+              </div>
+              <nav class="nebula-breadcrumb" aria-label="Breadcrumb">
+                <span>Pages</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+                <span>Dashboard</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+                <strong aria-current="page">Profile</strong>
+              </nav>
             </div>
           </div>
           <div profile-content>
@@ -123,7 +130,7 @@ type NebulaNotification = {
             @if (profileError) { <p class="nebula-profile-message nebula-profile-message--error" role="alert">{{ profileError }}</p> }
             @if (profileSuccess) { <p class="nebula-profile-message nebula-profile-message--success" role="status">{{ profileSuccess }}</p> }
             <div class="nebula-profile-grid">
-              <section class="nebula-profile-card">
+              <section class="nebula-card nebula-profile-card">
                 <div class="nebula-profile-card-heading"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
                 <form (ngSubmit)="saveProfile($event)">
                   <div class="nebula-profile-fields">
@@ -164,7 +171,7 @@ type NebulaNotification = {
           </div>
         </bee-profile-base>
       } @else if (currentPage === 'account-settings') {
-        <main class="nebula-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="nebula-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="nebula-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
+        <main class="nebula-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="nebula-card nebula-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="nebula-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
       } @else if (currentPage === 'activity') {
         <main class="nebula-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="nebula-content-card"><p>Your activity history will appear here when available.</p></section></main>
       }
