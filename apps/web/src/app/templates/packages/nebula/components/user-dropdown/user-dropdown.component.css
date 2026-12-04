@@ -25,42 +25,48 @@
 .nebula-profile-heading { display:flex; align-items:center; gap:16px; }
 
 
-/* Notifications dropdown: Nebula implementation using the template's shared menu,
-   divider, focus and scrollbar primitives. */
+/* Nebula notifications: full-height right drawer, following nebula_messages.png. */
 .nebula-notifications-dropdown { position:relative; display:inline-flex; align-items:center; }
-.nebula-notifications-panel { position:absolute; top:calc(100% + 17px); right:-28px; z-index:60; display:flex; width:426px; max-width:calc(100vw - 24px); max-height:min(520px,calc(100vh - 100px)); flex-direction:column; border:1px solid #e5e7eb; border-radius:9px; background:#fff; box-shadow:0 8px 18px rgb(15 23 42 / 12%); color:#667085; }
-.nebula-notifications-heading { display:flex; min-height:66px; flex:none; align-items:center; justify-content:space-between; gap:16px; padding:0 20px; border-bottom:1px solid #e5e7eb; }
-.nebula-notifications-heading h2 { margin:0; color:#1f2937; font-size:20px; line-height:1.3; font-weight:650; }
-.nebula-notifications-mark { display:grid; width:30px; height:30px; flex:none; place-items:center; border:0; padding:0; background:transparent; color:#667085; cursor:pointer; }
-.nebula-notifications-mark svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-notifications-backdrop { position:fixed; inset:0; z-index:1000; border:0; padding:0; background:rgb(15 23 42 / 12%); cursor:default; animation:nebula-notifications-backdrop-in 180ms ease-out both; }
+.nebula-notifications-panel { position:fixed; top:8px; right:8px; bottom:8px; z-index:1001; display:flex; width:min(405px,calc(100vw - 16px)); max-width:none; max-height:none; flex-direction:column; overflow:hidden; border:1px solid #e5e7eb; border-radius:16px; padding:0; background:#fff; box-shadow:0 12px 38px rgb(15 23 42 / 16%); color:#667085; animation:nebula-notifications-slide-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+.nebula-notifications-heading { display:flex; min-height:54px; flex:none; align-items:center; justify-content:space-between; gap:12px; padding:0 16px; border:0; }
+.nebula-notifications-date { display:flex; min-width:0; align-items:center; gap:10px; }
+.nebula-notifications-date svg { width:18px; height:18px; flex:none; fill:none; stroke:#344054; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-notifications-heading h2 { overflow:hidden; margin:0; color:#344054; font-size:16px; line-height:1.3; font-weight:550; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-notifications-close { display:grid; width:28px; height:28px; flex:none; place-items:center; border:0; border-radius:7px; padding:0; background:transparent; color:#475467; font-size:25px; line-height:1; cursor:pointer; }
+.nebula-notifications-close:hover { background:#f2f4f7; }
+.nebula-notifications-search { display:flex; min-height:42px; flex:none; align-items:center; gap:10px; margin:0 14px 18px; border-radius:9px; padding:0 12px; background:#e9eef6; color:#98a2b3; }
+.nebula-notifications-search svg { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-notifications-search input { width:100%; min-width:0; border:0; outline:0; padding:0; background:transparent; color:#344054; font:inherit; font-size:14px; }
+.nebula-notifications-search input::placeholder { color:#98a9c2; opacity:1; }
+.nebula-notifications-subheading { display:flex; min-height:34px; flex:none; align-items:center; justify-content:space-between; padding:0 16px 7px; }
+.nebula-notifications-subheading h3 { margin:0; color:#1f2937; font-size:16px; line-height:1.3; font-weight:600; }
+.nebula-notifications-mark { display:grid; width:28px; height:28px; flex:none; place-items:center; border:0; border-radius:7px; padding:0; background:transparent; color:#667085; cursor:pointer; }
+.nebula-notifications-mark:hover { background:#f2f4f7; }
+.nebula-notifications-mark svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .nebula-notifications-mark:disabled { opacity:.4; cursor:default; }
-.nebula-notifications-list { min-height:0; flex:1; overflow-x:hidden; overflow-y:auto; }
-.nebula-notification-item { position:relative; display:flex; width:100%; min-height:96px; align-items:flex-start; gap:15px; border:0; border-bottom:1px solid #e5e7eb; padding:19px 18px 17px 20px; background:#fff; color:#667085; text-align:left; cursor:pointer; }
+.nebula-notifications-list { min-height:0; flex:1; overflow-x:hidden; overflow-y:auto; border-top:1px solid #eaecf0; }
+.nebula-notification-item { position:relative; display:flex; width:100%; min-height:88px; align-items:flex-start; gap:12px; border:0; border-bottom:1px solid #eaecf0; padding:15px 15px 14px; background:#fff; color:#667085; text-align:left; cursor:pointer; }
 .nebula-notification-item:hover { background:#f8fafc; }
 .nebula-notification-unread { background:#f8fafc; }
-.nebula-notification-icon { display:grid; width:50px; height:50px; flex:none; place-items:center; overflow:hidden; border-radius:9999px; background:#dbeafe; color:#2563eb; }
-.nebula-notification-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-notification-icon { display:grid; width:42px; height:42px; flex:none; place-items:center; overflow:hidden; border-radius:12px; background:#dbeafe; color:#2563eb; }
+.nebula-notification-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .nebula-notification-icon--security { background:#fee2e2; color:#dc2626; }
 .nebula-notification-icon--calendar { background:#dbeafe; color:#2563eb; }
 .nebula-notification-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; padding-top:1px; }
-.nebula-notification-title { overflow:hidden; color:#1f2937; font-size:16px; font-weight:650; line-height:1.35; text-overflow:ellipsis; }
-.nebula-notification-message { color:#667085; font-size:16px; line-height:1.45; overflow-wrap:anywhere; }
-.nebula-notification-copy time { margin-top:2px; color:#7b8495; font-size:14px; line-height:1.35; }
-.nebula-notification-unread-dot { width:10px; height:10px; flex:none; margin:9px 0 0 2px; border-radius:50%; background:#d1d5db; }
-.nebula-notifications-state { margin:0; padding:28px 20px; color:#667085; font-size:14px; text-align:center; }
+.nebula-notification-title { overflow:hidden; color:#1f2937; font-size:14px; font-weight:650; line-height:1.35; text-overflow:ellipsis; }
+.nebula-notification-message { color:#667085; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.nebula-notification-copy time { margin-top:2px; color:#98a2b3; font-size:11px; line-height:1.35; }
+.nebula-notification-unread-dot { width:8px; height:8px; flex:none; margin:7px 0 0 2px; border-radius:50%; background:#2563eb; }
+.nebula-notifications-state { margin:0; padding:28px 20px; color:#667085; font-size:13px; text-align:center; }
 .nebula-notifications-error { color:#b91c1c; }
 .nebula-notifications-retry { display:block; margin:0 auto 18px; border:0; background:transparent; color:#475569; font-size:13px; font-weight:600; cursor:pointer; }
-.nebula-notifications-footer { display:flex; min-height:58px; flex:none; align-items:center; justify-content:center; border-top:1px solid #e5e7eb; }
-.nebula-notifications-footer button { border:0; padding:10px 16px; background:transparent; color:#566174; font-size:16px; font-weight:650; cursor:pointer; }
+.nebula-notifications-footer { display:flex; min-height:54px; flex:none; align-items:center; justify-content:center; border-top:1px solid #eaecf0; }
+.nebula-notifications-footer button { border:0; padding:10px 16px; background:transparent; color:#475467; font-size:13px; font-weight:650; cursor:pointer; }
 .nebula-notifications-footer button:hover { color:#1f2937; }
-@media (max-width:520px) {
-  .nebula-notifications-panel { right:-52px; width:calc(100vw - 24px); }
-  .nebula-notification-item { gap:11px; padding:15px 12px; }
-  .nebula-notification-icon { width:42px; height:42px; }
-  .nebula-notification-title,.nebula-notification-message { font-size:14px; }
-  .nebula-notification-copy time { font-size:12px; }
-}
-
+@keyframes nebula-notifications-slide-in { from { opacity:0; transform:translateX(32px); } to { opacity:1; transform:translateX(0); } }
+@keyframes nebula-notifications-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .nebula-notifications-panel,.nebula-notifications-backdrop { animation:none; } }
 
 /* Bee Nebula Profile page: one shared heading and one consistent card system. */
 .nebula-profile-page { max-width:1120px; }
