@@ -11,7 +11,7 @@ import type { AppComponent } from '../../../../app.component';
         <div class="tw:relative">
           <button
             type="button"
-            class="tw:flex tw:items-center tw:justify-center tw:rounded-full tw:outline-none tw:ring-offset-2 focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400"
+            class="tw:flex tw:items-center tw:justify-center tw:rounded-full tw:outline-none tw:ring-offset-2 tw:focus-visible:ring-2 focus-visible:tw:ring-slate-400"
             aria-label="Open user menu"
             [attr.aria-expanded]="menuOpen"
             aria-haspopup="menu"
@@ -29,8 +29,8 @@ import type { AppComponent } from '../../../../app.component';
                 <p class="tw:truncate tw:text-sm tw:font-semibold tw:text-slate-900">{{ userName }}</p>
                 <p class="tw:truncate tw:text-xs tw:text-slate-500">{{ vm.signedEmail }}</p>
               </div>
-              <button type="button" role="menuitem" class="tw:block tw:w-full tw:px-4 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 hover:tw:bg-slate-50" (click)="openProfile()">Profile</button>
-              <button type="button" role="menuitem" class="tw:block tw:w-full tw:px-4 tw:py-2.5 tw:text-left tw:text-sm tw:text-red-600 hover:tw:bg-red-50" (click)="signOut()">Sign out</button>
+              <button type="button" role="menuitem" class="tw:block tw:w-full tw:px-4 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:hover:bg-slate-50" (click)="openProfile()">Profile</button>
+              <button type="button" role="menuitem" class="tw:block tw:w-full tw:px-4 tw:py-2.5 tw:text-left tw:text-sm tw:text-red-600 tw:hover:bg-red-50" (click)="signOut()">Sign out</button>
             </div>
           }
         </div>
