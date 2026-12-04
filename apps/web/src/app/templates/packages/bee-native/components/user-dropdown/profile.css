@@ -1,0 +1,10 @@
+/* Profile-only identity and workspace details. Shared page primitives live in native.css. */
+.native-profile-summary { display:flex; min-width:0; align-items:center; gap:12px; padding:10px 14px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; }
+.native-profile-summary>div { display:flex; min-width:0; flex-direction:column; gap:4px; }
+.native-profile-summary strong { overflow:hidden; color:#344054; font-size:14px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.native-profile-summary span { overflow:hidden; color:#667085; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.native-profile-workspace { display:flex; align-items:center; gap:12px; }
+.native-profile-workspace>span { display:grid; width:42px; height:42px; flex:none; place-items:center; border-radius:8px; background:#f2f4f7; color:#475467; font-size:17px; font-weight:650; }
+.native-profile-workspace>div { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.native-profile-workspace strong { color:#344054; font-size:14px; font-weight:600; }
+.native-profile-workspace small { color:#667085; font-size:12px; }
