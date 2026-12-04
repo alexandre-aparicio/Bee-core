@@ -567,10 +567,14 @@ export class AppComponent implements OnInit, OnDestroy {
     return ['owner','admin'].includes((this.activeCompanyRole || '').toLowerCase());
   }
   get navigationItems(): Array<{id:string;label:string;labelKey:string;icon:string;group:string;children:Array<{id:string;label:string;route:string}>}> {
-    const pluginItems=this.pluginFrontends.navigation(this.activePlugins).map(item=>({
-      id:item.id,label:this.i18n.locale==="es"?item.labelEs:item.label,labelKey:"",icon:item.icon,group:item.group,
-      children:item.children?.filter(child=>!child.visibleRoles||child.visibleRoles.includes((this.activeCompanyRole||"").toLowerCase())).map(child=>({id:child.id,label:child.labelsByRole?.[(this.activeCompanyRole||"").toLowerCase()]?.[this.i18n.locale] ?? (this.i18n.locale==="es"?child.labelEs:child.label),route:child.route})) ?? []
-    }));
+    const pluginItems=this.pluginFrontends.navigation(this.activePlugins).map(item=>{
+      const navigationId = item.id.toLowerCase().replace(/_/g, '-');
+      const icon = /device/.test(navigationId) ? 'devices' : /(time|attendance|shift|clock)/.test(navigationId) ? 'time-tracking' : item.icon;
+      return {
+        id:item.id,label:this.i18n.locale==="es"?item.labelEs:item.label,labelKey:"",icon,group:item.group,
+        children:item.children?.filter(child=>!child.visibleRoles||child.visibleRoles.includes((this.activeCompanyRole||"").toLowerCase())).map(child=>({id:child.id,label:child.labelsByRole?.[(this.activeCompanyRole||"").toLowerCase()]?.[this.i18n.locale] ?? (this.i18n.locale==="es"?child.labelEs:child.label),route:child.route})) ?? []
+      };
+    });
     const items = [
       {id:'dashboard',label:this.i18n.t('nav.dashboard'),labelKey:'nav.dashboard',icon:'dashboard',group:'WORKSPACE',children:[]},
       ...pluginItems,
