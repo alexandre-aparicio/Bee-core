@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
 import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
+import { BeeNativeSidebarComponent } from '../components/sidebar/sidebar.component';
 
 type AccountIdentity = {
   displayName?: string;
@@ -28,7 +29,7 @@ type NativeNotification = {
 @Component({
   selector: 'bee-template-bee-native-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, BeeNativeSidebarComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../components/user-dropdown/user-dropdown.component.css',
   template: `
@@ -191,7 +192,7 @@ export class BeeNativePageComponent implements OnInit {
   private profileRequestToken = '';
   private identityRequestToken = '';
 
-  constructor(private readonly element: ElementRef<HTMLElement>) {}
+  constructor(private readonly element: ElementRef<HTMLElement>) {}\n\n  toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
   ngOnInit(): void {
     void this.loadAccountIdentity();
