@@ -16,13 +16,6 @@
 .native-menu-item:hover { background:#f8fafc; }
 .native-menu-item svg { width:21px; height:21px; flex:none; fill:none; stroke:#9aa3b2; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .native-user-footer { border-top:1px solid #e5e7eb; padding:5px 0 2px; }
-.native-page-content { max-width:1120px; margin:0 auto; padding:40px 32px; color:#344054; }
-.native-page-content h1 { margin:0 0 8px; color:#1f2937; font-size:28px; font-weight:650; }
-.native-page-content>p { margin:0 0 28px; color:#667085; }
-.native-content-card { margin:18px 0; border:1px solid #e5e7eb; border-radius:10px; padding:24px; background:#fff; }
-.native-content-card h2 { margin:0 0 14px; font-size:17px; font-weight:650; }
-.native-content-card p { margin:5px 0; color:#667085; }
-.native-profile-heading { display:flex; align-items:center; gap:16px; }
 
 
 /* Notifications dropdown: Native implementation using the template's shared menu,
