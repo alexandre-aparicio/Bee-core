@@ -168,6 +168,18 @@ for (const template of dashboardTemplates) {
       await openDashboard(page, template, mode, '/dashboard');
       if (template === 'paper') {
         const shell = page.locator('.bee-dash-dashboard');
+        const paperSidebar = page.locator('.paper-sidebar');
+        const paperWorkspace = page.locator('.paper-workspace');
+        const paperHeader = page.locator('.paper-header');
+        await expect(paperSidebar).toBeVisible();
+        await expect(paperWorkspace).toBeVisible();
+        await expect(paperHeader).toBeVisible();
+        await expect(page.locator('.paper-brand__name')).toHaveText('BEE');
+        await expect(shell.locator(':scope > .paper-sidebar')).toHaveCount(1);
+        await expect(shell.locator(':scope > .paper-workspace')).toHaveCount(1);
+        await expect(paperWorkspace.locator(':scope > .paper-header')).toHaveCount(1);
+        await expect(paperHeader).toHaveCSS('height', '65px');
+        await expect(paperSidebar.locator('.dash-nav').first()).toHaveCSS('border-radius', '4px');
         const sidebarToggle = page.locator('.paper-desktop-menu-toggle');
         await expect(sidebarToggle).toBeVisible();
         await sidebarToggle.click();
