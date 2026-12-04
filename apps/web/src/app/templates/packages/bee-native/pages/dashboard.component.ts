@@ -200,7 +200,9 @@ export class BeeNativePageComponent implements OnInit {
   private profileRequestToken = '';
   private identityRequestToken = '';
 
-  constructor(private readonly element: ElementRef<HTMLElement>) {}\n\n  toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
+  constructor(private readonly element: ElementRef<HTMLElement>) {}
+
+  toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
   ngOnInit(): void {
     void this.loadAccountIdentity();
