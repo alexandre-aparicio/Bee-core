@@ -1,3 +1,5 @@
+@reference "../../../../styles.css";
+
 /* Paper package-owned decorative refinements. Palette values come from tokens.css. */
 
 .bee-template-package-host--paper .bee-template-manager__fields select {
