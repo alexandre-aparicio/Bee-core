@@ -57,15 +57,15 @@ Midnight and Paper already use the same Angular dashboard layout and shared stru
 ## 5. Migration sequence
 
 1. Add this architecture contract and record the current baseline.
-2. Add and lock Tailwind/PostCSS dependencies; configure the Angular build and disable Preflight.
-3. Add a minimal Tailwind smoke component/test to prove utility generation and responsive variants in the production bundle.
+2. Add and lock Tailwind/PostCSS dependencies; configure the Angular build with the prefixed v4 theme/utilities entry points. The initial integration imports only `theme.css` and `utilities.css`, so Preflight is not included.
+3. Add a build-time utility contract fixture and `check:tailwind` production-bundle assertion for prefixed utilities, Bee semantic tokens, responsive variants, and absence of Preflight.
 4. Extend style audits to detect accidental palette literals, unsafe dynamic class construction, and duplicated resets.
 5. Refactor one representative shared dashboard component to semantic Tailwind utilities while preserving Bee tokens.
 6. Migrate remaining shared dashboard primitives incrementally; do not mechanically convert all CSS.
 7. Reduce Midnight and Paper package CSS to token-driven differences and necessary refinements.
 8. Validate both templates in light and dark modes, including responsive navigation, forms, tables, dialogs, focus states, and plugin-host content.
 9. Run package install validation, Angular production build, template token checks, style audit/lint, unit tests, and Playwright E2E tests.
-10. Open a PR; merge only after all required CI checks pass. Production deployment is a separate operation.
+10. Run `npm run check:tailwind` after the production build, then open a PR; merge only after all required CI checks pass. Production deployment is a separate operation.
 
 ## 6. Required regression checks
 
