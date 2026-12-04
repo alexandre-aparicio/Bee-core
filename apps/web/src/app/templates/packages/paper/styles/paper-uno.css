@@ -185,7 +185,7 @@
   margin: 1.5rem auto 2rem;
 }
 :scope .paper-sidebar-toggle { cursor: pointer; }
-:scope .paper-sidebar-collapsed .bee-dash-dashboard {
+:scope .bee-dash-dashboard.paper-sidebar-collapsed {
   grid-template-columns: 5rem minmax(0, 1fr);
 }
 :scope .paper-sidebar-collapsed .bee-dash-sidebar {
