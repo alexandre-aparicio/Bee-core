@@ -168,6 +168,8 @@ jobs:
         run: npm run lint:styles
       - name: Production build
         run: npm run build
+      - name: Verify Tailwind production utilities and no Preflight
+        run: npm run check:tailwind
       - name: Build Connected Devices federation remote
         run: node ../../scripts/build-connected-devices-remote.mjs
       - name: Build Time Tracking federation remote

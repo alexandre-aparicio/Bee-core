@@ -11,7 +11,8 @@
     "check:template-tokens": "node scripts/check-template-tokens.mjs",
     "lint:styles": "npx --yes stylelint@18.1.0 --config stylelint.config.mjs \"src/app/**/*.css\" \"src/assets/**/*.css\" \"src/styles.css\"",
     "build:connected-devices-remote": "ng build connected-devices-remote --configuration production",
-    "build:time-tracking-remote": "ng build time-tracking-remote --configuration production"
+    "build:time-tracking-remote": "ng build time-tracking-remote --configuration production",
+    "check:tailwind": "node scripts/check-tailwind-output.mjs"
   },
   "dependencies": {
     "@angular/cdk": "22.2.7",
@@ -28,14 +29,16 @@
     "zone.js": "0.15.1"
   },
   "devDependencies": {
+    "@angular-architects/native-federation": "22.2.5",
     "@angular/animations": "22.2.7",
     "@angular/build": "22.2.7",
     "@angular/cli": "22.2.7",
     "@angular/compiler-cli": "22.2.7",
     "@playwright/test": "1.65.1",
     "@softarc/native-federation-node": "3.5.6",
+    "@tailwindcss/postcss": "4.3.5",
     "es-module-shims": "2.8.4",
-    "typescript": "6.0.3",
-    "@angular-architects/native-federation": "22.2.5"
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
   }
 }
