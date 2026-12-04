@@ -1,9 +1,9 @@
 /* Bee Native shared primitives. Tailwind tw: utilities remain the immutable base. */
-[data-bee-template="bee-native"] { --native-color-surface:#fff; --native-color-border:#e5e7eb; --native-color-muted:#667085; }
-.native-surface{background:var(--native-color-surface);color:#344054}.native-divider{border-color:var(--native-color-border)}
+[data-bee-template="bee-native"] { --native-color-border:#e5e7eb; }
+.native-divider{border-color:var(--native-color-border)}
 .native-avatar{display:block;flex:none;overflow:hidden;border-radius:9999px;object-fit:cover}
 .native-avatar-fallback{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:9999px;background:#e8f1f8;color:#526477;font-weight:600}
-.native-menu{overflow:hidden;background:#fff}.native-muted{color:var(--native-color-muted)}
+.native-menu{overflow:hidden;background:#fff}
 .native-focus:focus-visible{outline:2px solid #94a3b8;outline-offset:3px}
 
 /* Shared slim scrollbar primitive for scrollable Native panels and lists. */
@@ -23,6 +23,7 @@
 
 
 /* Shared Native page primitives: Profile, Account Settings and Activity. */
+.native-icon-button{display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}
 .native-page-content{width:100%;max-width:1120px;margin:0 auto;padding:40px 32px;color:#344054;box-sizing:border-box}
 .native-page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:0 0 28px; }
 .native-page-heading h1 { margin:0 0 8px; color:#1f2937; font-size:28px; line-height:1.2; font-weight:650; }
