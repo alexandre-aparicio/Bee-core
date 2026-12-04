@@ -108,7 +108,6 @@
               "src/assets/qrcode.min.js"
             ],
             "styles": [
-              "../../docs/uno.css",
               "src/app/templates/base/tokens.contract.css",
               "src/app/templates/base/base.css",
               "src/app/templates/packages/midnight/tokens.css",
