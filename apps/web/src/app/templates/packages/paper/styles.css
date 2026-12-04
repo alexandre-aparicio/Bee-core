@@ -905,6 +905,16 @@
   .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav > span:first-child {
     font-size: inherit;
   }
+  .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children {
+    position: static;
+    display: flex;
+    min-width: 0;
+    margin: .25rem 0 .5rem 1rem;
+    box-shadow: none;
+  }
+  .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children button > span:not(.settings-nav__icon) {
+    display: inline-flex;
+  }
   .bee-template-package-host--paper .paper-desktop-menu-toggle { display: none; }
 }
 
