@@ -25,3 +25,8 @@ The base owns shared shell structure, responsive behavior and neutral primitives
 - content and widgets
 
 See [Template authoring](../../../../../../../docs/template-authoring.md) for the full contract and token reference.
+
+
+## Visual reference
+
+The Paper dashboard uses the visual language of the Uno dashboard reference in `docs/uno.html` and `docs/uno.css`: Inter typography, a compact sticky header, slate-neutral surfaces, indigo accents, subtle borders and restrained elevation. The implementation is adapted to Bee's shared Angular dashboard shell and semantic token contract; it does not import the reference's framework markup or JavaScript runtime.
