@@ -141,8 +141,7 @@
 }
 :scope .paper-sidebar-collapsed .bee-dash-sidebar h4,
 :scope .paper-sidebar-collapsed .dash-nav > span,
-:scope .paper-sidebar-collapsed .settings-nav > span:last-child,
-:scope .paper-sidebar-collapsed .settings-nav__children button > span:not(.settings-nav__icon) {
+:scope .paper-sidebar-collapsed .settings-nav > span:last-child {
   display: none;
 }
 :scope .paper-sidebar-collapsed .dash-nav,
