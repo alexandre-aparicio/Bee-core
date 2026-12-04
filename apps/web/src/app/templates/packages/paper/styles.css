@@ -670,7 +670,7 @@
 .bee-template-package-host--paper .bee-dash-sidebar .dash-nav,
 .bee-template-package-host--paper .bee-dash-sidebar .settings-nav,
 .bee-template-package-host--paper .bee-dash-sidebar > button {
-  @apply tw:flex tw:items-center tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:transition-colors tw:duration-200;
+  @apply flex tw:items-center tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:transition-colors tw:duration-200;
   width: 100%;
   min-height: 42px;
   box-sizing: border-box;
@@ -714,7 +714,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button {
-  @apply tw:flex tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-2 tw:text-xs;
+  @apply flex tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-2 tw:text-xs;
   min-height: 34px;
   color: var(--paper-uno-muted);
 }
@@ -733,7 +733,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-header {
-  @apply tw:sticky tw:top-0 tw:z-20 tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:border-b tw:px-6 tw:backdrop-blur-sm tw:backdrop-saturate-150;
+  @apply sticky tw:top-0 tw:z-20 tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:border-b tw:px-6 tw:backdrop-blur-sm tw:backdrop-saturate-150;
   height: 78px;
   min-height: 78px;
   box-sizing: border-box;
@@ -746,7 +746,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-header .mobile-menu {
-  @apply tw:flex tw:size-7 tw:shrink-0 tw:flex-col tw:justify-center tw:space-y-1.5 tw:border-0 tw:bg-transparent tw:p-0;
+  @apply flex tw:size-7 tw:shrink-0 tw:flex-col tw:justify-center tw:space-y-1.5 tw:border-0 tw:bg-transparent tw:p-0;
   color: var(--paper-uno-blue);
   border-radius: 0;
   box-shadow: none;
@@ -766,13 +766,13 @@
 }
 
 .bee-template-package-host--paper .bee-dash-company-switcher {
-  @apply tw:inline-flex tw:items-center tw:gap-2 tw:text-xs;
+  @apply inline-flex tw:items-center tw:gap-2 tw:text-xs;
   min-width: 0;
   color: var(--paper-uno-muted);
 }
 
 .bee-template-package-host--paper .bee-dash-company-switcher select {
-  @apply tw:h-8 tw:w-64 tw:rounded-full tw:border tw:px-3 tw:text-xs tw:shadow-sm;
+  @apply h-8 tw:w-64 tw:rounded-full tw:border tw:px-3 tw:text-xs tw:shadow-sm;
   max-width: 260px;
   min-width: 0;
   color: var(--paper-uno-ink);
@@ -783,7 +783,7 @@
 
 .bee-template-package-host--paper .bee-dash-header .header-icon-button,
 .bee-template-package-host--paper .bee-dash-header .bee-notify-trigger {
-  @apply tw:inline-flex tw:size-9 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0 tw:bg-transparent tw:p-0;
+  @apply inline-flex tw:size-9 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0 tw:bg-transparent tw:p-0;
   color: var(--paper-uno-muted);
   box-shadow: none;
 }
@@ -822,7 +822,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-profile {
-  @apply tw:flex tw:items-center tw:gap-2 tw:rounded-full;
+  @apply flex tw:items-center tw:gap-2 tw:rounded-full;
   margin-inline-start: 2px;
   padding: 0 2px 0 8px;
   color: var(--paper-uno-muted);
@@ -838,7 +838,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-profile__avatar {
-  @apply tw:relative tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0;
+  @apply relative tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0;
   color: var(--paper-uno-blue);
   background: var(--paper-uno-blue-soft);
   box-shadow: none;
@@ -877,7 +877,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-profile__menu button {
-  @apply tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm;
+  @apply flex tw:w-full tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm;
   min-height: 36px;
   color: inherit;
 }
@@ -985,7 +985,7 @@
 
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .dash-nav,
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav {
-    @apply tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:border-0 tw:p-0;
+    @apply flex tw:items-center tw:justify-center tw:rounded-xl tw:border-0 tw:p-0;
     width: 56px;
     min-width: 56px;
     height: 56px;
