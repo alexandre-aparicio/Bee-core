@@ -1,3 +1,5 @@
+/* Legacy Paper component rules are deliberately lower priority than the copied Uno utility layers. */
+@layer paper-legacy {
 /* Paper package-owned decorative refinements. Palette values come from tokens.css. */
 
 .bee-template-package-host--paper .bee-template-manager__fields select {
@@ -939,4 +941,6 @@
   }
   .bee-template-package-host--paper .paper-header .paper-desktop-menu-toggle { display: none; }
   .bee-template-package-host--paper .paper-header .mobile-menu { display: inline-grid; }
+}
+
 }
