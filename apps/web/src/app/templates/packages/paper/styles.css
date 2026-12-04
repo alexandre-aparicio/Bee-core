@@ -713,6 +713,7 @@
   align-items: center;
   gap: .7rem;
 }
+ .bee-template-package-host--paper .paper-sidebar .paper-nav-group { position: relative; }
 .bee-template-package-host--paper .paper-sidebar .settings-nav__chevron {
   margin-inline-start: auto;
   color: var(--paper-muted);
@@ -842,7 +843,7 @@
   display: none;
   position: absolute;
   z-index: 80;
-  inset-block-start: auto;
+  inset-block-start: 0;
   inset-inline-start: 4.4rem;
   min-width: 13rem;
   margin: 0;
