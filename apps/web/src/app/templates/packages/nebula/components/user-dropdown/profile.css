@@ -1,0 +1,52 @@
+/* Bee Nebula Profile page: one shared heading and one consistent card system. */
+.nebula-profile-page { max-width:1120px; }
+.nebula-page-heading { margin:0 0 24px; }
+.nebula-page-heading-top { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
+.nebula-page-title h1 { margin:0 0 7px; color:#1f2937; font-size:25px; line-height:1.2; font-weight:650; }
+.nebula-page-title p { margin:0; color:#667085; font-size:13px; line-height:1.5; }
+.nebula-breadcrumb { display:flex; align-items:center; gap:9px; padding-top:5px; color:#667085; font-size:13px; line-height:1.4; white-space:nowrap; }
+.nebula-breadcrumb svg { width:13px; height:13px; flex:none; fill:none; stroke:#98a2b3; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-breadcrumb strong { color:#98a2b3; font-weight:500; }
+.nebula-profile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch; }
+.nebula-profile-card { min-width:0; padding:20px; }
+.nebula-profile-card-heading { display:flex; min-height:48px; align-items:flex-start; justify-content:space-between; margin:0 0 20px; padding:0 0 16px; border-bottom:1px solid #e5e7eb; }
+.nebula-profile-card-heading h2 { margin:0; color:#344054; font-size:17px; line-height:1.35; font-weight:650; }
+.nebula-profile-card-heading p { margin:5px 0 0; color:#667085; font-size:13px; line-height:1.45; }
+.nebula-profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.nebula-profile-fields label { display:flex; min-width:0; flex-direction:column; gap:7px; color:#475467; font-size:13px; font-weight:600; }
+.nebula-profile-fields input { width:100%; min-width:0; box-sizing:border-box; border:1px solid #d0d5dd; border-radius:2px; padding:10px 11px; background:#fff; color:#344054; font:inherit; font-size:14px; outline:none; }
+.nebula-profile-fields input:focus { border-color:#98a2b3; box-shadow:0 0 0 3px rgb(152 162 179 / 18%); }
+.nebula-profile-fields small { color:#667085; font-size:11px; font-weight:400; line-height:1.45; }
+.nebula-profile-field-wide { grid-column:1/-1; }
+.nebula-profile-actions { display:flex; justify-content:flex-end; margin-top:22px; }
+.nebula-profile-actions button { min-height:38px; border:1px solid #344054; border-radius:3px; padding:0 16px; background:#344054; color:#fff; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.nebula-profile-actions button:disabled { opacity:.55; cursor:wait; }
+.nebula-profile-details { display:flex; flex-direction:column; }
+.nebula-profile-details>div { display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #eaecf0; padding:12px 0; }
+.nebula-profile-details>div:first-child { padding-top:0; }
+.nebula-profile-details>div:last-child { border-bottom:0; }
+.nebula-profile-details span { color:#667085; font-size:12px; }
+.nebula-profile-details strong { overflow-wrap:anywhere; color:#344054; font-size:14px; font-weight:600; }
+.nebula-profile-details strong.nebula-profile-inactive { color:#b42318; }
+.nebula-profile-note { margin:16px 0 0; border-radius:3px; padding:11px 12px; background:#f8fafc; color:#667085; font-size:12px; line-height:1.55; }
+.nebula-profile-workspace { display:flex; align-items:center; gap:12px; }
+.nebula-profile-workspace>span { display:grid; width:42px; height:42px; flex:none; place-items:center; border-radius:3px; background:#f2f4f7; color:#475467; font-size:17px; font-weight:650; }
+.nebula-profile-workspace>div { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.nebula-profile-workspace strong { color:#344054; font-size:14px; font-weight:600; }
+.nebula-profile-workspace small { color:#667085; font-size:12px; }
+.nebula-profile-state { display:flex; min-height:220px; align-items:center; justify-content:center; color:#667085; font-size:14px; }
+.nebula-profile-message { margin:0 0 16px; border:1px solid transparent; border-radius:3px; padding:11px 13px; font-size:13px; }
+.nebula-profile-message--error { border-color:#fecdca; background:#fef3f2; color:#b42318; }
+.nebula-profile-message--success { border-color:#abefc6; background:#ecfdf3; color:#067647; }
+@media (max-width:760px) {
+  .nebula-page-heading-top { align-items:flex-start; flex-direction:column; }
+  .nebula-profile-grid { grid-template-columns:1fr; }
+}
+@media (max-width:520px) {
+  .nebula-page-content { padding:28px 16px; }
+  .nebula-breadcrumb { flex-wrap:wrap; white-space:normal; }
+  .nebula-profile-card { padding:17px; }
+  .nebula-profile-fields { grid-template-columns:1fr; }
+  .nebula-profile-field-wide { grid-column:auto; }
+  .nebula-profile-actions button { width:100%; }
+}
