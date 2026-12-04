@@ -32,12 +32,12 @@ type NativeNotification = {
       <div class="native-main-shell">
       <header class="native-header tw:flex tw:h-[74px] tw:items-center tw:justify-between tw:border-b tw:border-slate-200 tw:bg-white tw:px-4">
         <div class="native-header-leading">
-          <button type="button" class="native-header-icon native-focus" aria-label="Collapse or expand navigation" [attr.aria-expanded]="!sidebarCollapsed" (click)="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-          <button type="button" class="native-header-icon native-focus" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+          <button type="button" class="native-icon-button native-header-icon native-focus" aria-label="Collapse or expand navigation" [attr.aria-expanded]="!sidebarCollapsed" (click)="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <button type="button" class="native-icon-button native-header-icon native-focus" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
         </div>
         <div class="native-header-tools tw:flex tw:items-center tw:gap-7">
           <div class="native-notifications-dropdown">
-            <button type="button" class="native-header-icon native-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
+            <button type="button" class="native-icon-button native-header-icon native-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
               @if (unreadCount > 0) { <i></i> }
             </button>
@@ -45,7 +45,7 @@ type NativeNotification = {
               <section class="native-notifications-panel native-menu" role="dialog" aria-label="Notifications">
                 <header class="native-notifications-heading native-divider">
                   <h2>Notifications</h2>
-                  <button type="button" class="native-notifications-mark native-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()">
+                  <button type="button" class="native-icon-button native-notifications-mark native-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
                   </button>
                 </header>
@@ -167,7 +167,7 @@ type NativeNotification = {
           </div>
         </bee-profile-base>
       } @else if (currentPage === 'account-settings') {
-        <main class="native-page-content native-page-content--account">
+        <main class="native-page-content">
           <div class="native-page-heading">
             <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
           </div>
