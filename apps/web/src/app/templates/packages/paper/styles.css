@@ -109,3 +109,464 @@
     margin-block: 16px;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Paper / Uno visual implementation
+   This is the actual dashboard skin (not a token-only preview). Keep the
+   semantic Bee selectors so every first-party module receives the same shell.
+   -------------------------------------------------------------------------- */
+.bee-template-package-host--paper {
+  --paper-page: #f8fafc;
+  --paper-panel: #fff;
+  --paper-panel-soft: #f8fafc;
+  --paper-line: #e2e8f0;
+  --paper-ink: #1e293b;
+  --paper-muted: #64748b;
+  --paper-accent: #4f46e5;
+  --paper-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+  color: var(--paper-ink);
+  background: var(--paper-page);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.bee-template-package-host--paper[data-bee-dashboard-mode="dark"] {
+  --paper-page: #211f1c;
+  --paper-panel: #2d2924;
+  --paper-panel-soft: #28251f;
+  --paper-line: #4a433a;
+  --paper-ink: #f1ece4;
+  --paper-muted: #b3a99c;
+  --paper-accent: #aa98f0;
+  --paper-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+
+.bee-template-package-host--paper .bee-dash-dashboard {
+  min-height: 100vh;
+  grid-template-columns: 256px minmax(0, 1fr);
+  align-items: stretch;
+  background: var(--paper-page);
+  color: var(--paper-ink);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  gap: 7px;
+  padding: 22px 16px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--paper-panel);
+  border-inline-end: 1px solid var(--paper-line);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.bee-template-package-host--paper .bee-dash-brand {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  margin: 0 0 17px;
+  padding: 0 9px;
+  color: var(--paper-ink);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar h4 {
+  margin: 15px 9px 5px;
+  color: var(--paper-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav,
+.bee-template-package-host--paper .bee-dash-sidebar > button {
+  width: 100%;
+  min-height: 39px;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--paper-muted);
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: start;
+  box-shadow: none;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav > span,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav > span:first-child {
+  gap: 10px;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav:hover,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav:hover,
+.bee-template-package-host--paper .bee-dash-sidebar > button:hover {
+  color: var(--paper-ink);
+  background: var(--paper-panel-soft);
+  border-color: var(--paper-line);
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav.active,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav.active,
+.bee-template-package-host--paper .bee-dash-sidebar > button.active {
+  color: var(--paper-accent);
+  background: color-mix(in srgb, var(--paper-accent) 9%, var(--paper-panel));
+  border-color: color-mix(in srgb, var(--paper-accent) 13%, transparent);
+  font-weight: 650;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children {
+  gap: 2px;
+  margin: 2px 0 6px 14px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--paper-line);
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button {
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--paper-muted);
+  background: transparent;
+  font-size: 12px;
+}
+
+.bee-template-package-host--paper .bee-dash-main {
+  min-width: 0;
+  padding: 0 28px 30px;
+  background: var(--paper-page);
+}
+
+.bee-template-package-host--paper .bee-dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 65px;
+  height: 65px;
+  box-sizing: border-box;
+  gap: 14px;
+  margin-inline: -28px;
+  padding: 0 28px;
+  color: var(--paper-muted);
+  background: color-mix(in srgb, var(--paper-panel) 88%, transparent);
+  border-block-end: 1px solid var(--paper-line);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+.bee-template-package-host--paper .bee-dash-header .mobile-menu {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--paper-muted);
+  background: transparent;
+}
+
+.bee-template-package-host--paper .bee-dash-crumb {
+  color: var(--paper-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bee-template-package-host--paper .bee-dash-company-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--paper-muted);
+  font-size: 12px;
+}
+
+.bee-template-package-host--paper .bee-dash-company-switcher select {
+  max-width: 260px;
+  min-height: 34px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--paper-line);
+  border-radius: 7px;
+  color: var(--paper-ink);
+  background: var(--paper-panel);
+  font: inherit;
+}
+
+.bee-template-package-host--paper .bee-dash-header button,
+.bee-template-package-host--paper .bee-dash-header .header-icon-button {
+  border-radius: 7px;
+}
+
+.bee-template-package-host--paper .bee-dash-header .header-icon-button,
+.bee-template-package-host--paper .bee-dash-header .bee-notify-trigger {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  color: var(--paper-muted);
+  background: transparent;
+}
+
+.bee-template-package-host--paper .bee-dash-header .header-icon-button:hover,
+.bee-template-package-host--paper .bee-dash-header .bee-notify-trigger:hover {
+  color: var(--paper-ink);
+  background: var(--paper-panel-soft);
+  border-color: var(--paper-line);
+}
+
+.bee-template-package-host--paper .bee-dash-profile {
+  gap: 8px;
+  margin-inline-start: 2px;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__label {
+  color: var(--paper-muted);
+  font-size: 11px;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__avatar {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--paper-line);
+  color: var(--paper-accent);
+  background: color-mix(in srgb, var(--paper-accent) 10%, var(--paper-panel));
+}
+
+.bee-template-package-host--paper .bee-dash-content {
+  width: min(100%, 1440px);
+  margin: 24px auto 30px;
+  color: var(--paper-ink);
+}
+
+.bee-template-package-host--paper .bee-dash-content h1,
+.bee-template-package-host--paper .bee-dash-content h2,
+.bee-template-package-host--paper .bee-dash-content h3 {
+  color: var(--paper-ink);
+  letter-spacing: -.035em;
+}
+
+.bee-template-package-host--paper .bee-dash-content .panel,
+.bee-template-package-host--paper .bee-dash-content .dash-stat,
+.bee-template-package-host--paper .bee-dash-content .bee-dashboard-card,
+.bee-template-package-host--paper .bee-dash-content .bee-stat-card,
+.bee-template-package-host--paper .bee-dash-content .profile-card {
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  color: var(--paper-ink);
+  background: var(--paper-panel);
+  box-shadow: var(--paper-shadow);
+  backdrop-filter: none;
+}
+
+.bee-template-package-host--paper .bee-dash-content input,
+.bee-template-package-host--paper .bee-dash-content select,
+.bee-template-package-host--paper .bee-dash-content textarea {
+  min-height: 38px;
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  color: var(--paper-ink);
+  background: var(--paper-panel);
+  box-shadow: none;
+  font: inherit;
+}
+
+.bee-template-package-host--paper .bee-dash-content input:focus,
+.bee-template-package-host--paper .bee-dash-content select:focus,
+.bee-template-package-host--paper .bee-dash-content textarea:focus {
+  border-color: var(--paper-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper-accent) 14%, transparent);
+}
+
+.bee-template-package-host--paper .bee-dash-content button:not(:disabled) {
+  font-family: inherit;
+}
+
+.bee-template-package-host--paper .bee-dash-content table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.bee-template-package-host--paper .bee-dash-content th {
+  color: var(--paper-muted);
+  background: var(--paper-panel-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .025em;
+}
+
+.bee-template-package-host--paper .bee-dash-content td {
+  border-color: var(--paper-line);
+  font-size: 12px;
+}
+
+.bee-template-package-host--paper .bee-dash-content a {
+  color: var(--paper-accent);
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-page {
+  max-width: 1180px;
+  padding: 0 0 36px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-heading {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-eyebrow {
+  color: var(--paper-accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-heading h1 {
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.2;
+  font-weight: 650;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-intro {
+  color: var(--paper-muted);
+  font-size: 13px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-summary {
+  padding: 9px 12px;
+  border: 1px solid var(--paper-line);
+  border-radius: 8px;
+  background: var(--paper-panel);
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-avatar,
+.bee-template-package-host--paper .bee-dash-content .profile-card-icon,
+.bee-template-package-host--paper .bee-dash-content .profile-workspace-mark {
+  border-radius: 7px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-grid {
+  gap: 16px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-card {
+  padding: 21px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-card-heading {
+  margin-bottom: 18px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-card-heading h2 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-card-heading p,
+.bee-template-package-host--paper .bee-dash-content .profile-note,
+.bee-template-package-host--paper .bee-dash-content .profile-details span {
+  color: var(--paper-muted);
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-fields {
+  gap: 14px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-fields label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-fields input {
+  min-height: 40px;
+  padding: 9px 11px;
+  border-radius: 6px;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-actions button {
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 1px solid var(--paper-accent);
+  border-radius: 6px;
+  color: #fff;
+  background: var(--paper-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-note {
+  border: 1px solid var(--paper-line);
+  border-radius: 6px;
+  background: var(--paper-panel-soft);
+}
+
+.bee-template-package-host--paper .bee-dash-content .profile-details > div {
+  border-color: var(--paper-line);
+}
+
+@media (max-width: 900px) {
+  .bee-template-package-host--paper .bee-dash-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bee-template-package-host--paper .bee-dash-sidebar {
+    position: fixed;
+    top: 0;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+  .bee-template-package-host--paper .bee-dash-main {
+    padding-inline: 18px;
+  }
+  .bee-template-package-host--paper .bee-dash-header {
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+  .bee-template-package-host--paper .bee-dash-company-switcher > span {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .bee-template-package-host--paper .bee-dash-main {
+    padding-inline: 13px;
+  }
+  .bee-template-package-host--paper .bee-dash-header {
+    height: 60px;
+    min-height: 60px;
+    margin-inline: -13px;
+    padding-inline: 13px;
+    gap: 8px;
+  }
+  .bee-template-package-host--paper .bee-dash-content {
+    margin-block: 18px;
+  }
+  .bee-template-package-host--paper .bee-dash-profile__label {
+    display: none;
+  }
+  .bee-template-package-host--paper .bee-dash-content .profile-heading {
+    align-items: flex-start;
+  }
+  .bee-template-package-host--paper .bee-dash-content .profile-card {
+    padding: 17px;
+  }
+}
