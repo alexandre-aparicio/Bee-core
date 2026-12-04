@@ -1,3 +1,5 @@
+@reference "../../../../styles.css";
+
 /* Paper package-owned decorative refinements. Palette values come from tokens.css. */
 
 .bee-template-package-host--paper .bee-template-manager__fields select {
@@ -593,3 +595,503 @@
   cursor: not-allowed;
 }
 
+
+/* --------------------------------------------------------------------------
+   Paper / Uno reference skin
+   The utility compositions mirror the Tailwind classes in docs/uno.html.
+   All selectors are scoped to Paper; module-specific exceptions stay local.
+   -------------------------------------------------------------------------- */
+
+.bee-template-package-host--paper {
+  --paper-uno-line: var(--bee-border);
+  --paper-uno-ink: var(--bee-text);
+  --paper-uno-muted: var(--bee-text-muted);
+  --paper-uno-accent: var(--bee-status-info);
+  --paper-uno-accent-soft: color-mix(in srgb, var(--bee-status-info) 10%, transparent);
+  color: var(--paper-uno-ink);
+  background: var(--bee-bg);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.bee-template-package-host--paper .bee-dash-dashboard {
+  min-height: 100vh;
+  grid-template-columns: 256px minmax(0, 1fr);
+  align-items: stretch;
+  background: var(--bee-bg);
+  color: var(--paper-uno-ink);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+/* Sidebar: quiet white rail, no outlined navigation buttons. */
+.bee-template-package-host--paper .bee-dash-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 256px;
+  height: 100vh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  gap: 7px;
+  padding: 18px 16px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--paper-uno-muted);
+  background: var(--bee-surface);
+  border-inline-end: 1px solid var(--paper-uno-line);
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-brand {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0 0 18px;
+  padding: 0 8px;
+  color: var(--paper-uno-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar h4 {
+  margin: 14px 10px 6px;
+  color: var(--paper-uno-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav,
+.bee-template-package-host--paper .bee-dash-sidebar > button {
+  @apply tw:flex tw:items-center tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:transition-colors tw:duration-200;
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  color: var(--paper-uno-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav > bee-icon,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav > span:first-child bee-icon {
+  color: currentColor;
+  opacity: .9;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav:hover,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav:hover,
+.bee-template-package-host--paper .bee-dash-sidebar > button:hover {
+  color: var(--paper-uno-ink);
+  background: var(--bee-surface-hover);
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .dash-nav.active,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav.active,
+.bee-template-package-host--paper .bee-dash-sidebar > button.active {
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
+  font-weight: 650;
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children {
+  gap: 3px;
+  margin: 2px 0 7px 14px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--paper-uno-line);
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button {
+  @apply tw:flex tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-2 tw:text-xs;
+  min-height: 34px;
+  color: var(--paper-uno-muted);
+}
+
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button:hover,
+.bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button.active {
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
+}
+
+/* Header: use the same sticky, translucent, utility-based composition as Uno. */
+.bee-template-package-host--paper .bee-dash-main {
+  min-width: 0;
+  padding: 0 28px 30px;
+  background: var(--bee-bg);
+}
+
+.bee-template-package-host--paper .bee-dash-header {
+  @apply tw:sticky tw:top-0 tw:z-20 tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:border-b tw:px-6 tw:backdrop-blur-sm tw:backdrop-saturate-150;
+  height: 78px;
+  min-height: 78px;
+  box-sizing: border-box;
+  gap: 18px;
+  margin-inline: -28px;
+  color: var(--paper-uno-muted);
+  background: color-mix(in srgb, var(--bee-surface) 88%, transparent);
+  border-color: var(--paper-uno-line);
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-header .mobile-menu {
+  @apply tw:flex tw:size-7 tw:shrink-0 tw:flex-col tw:justify-center tw:space-y-1.5 tw:border-0 tw:bg-transparent tw:p-0;
+  color: var(--paper-uno-accent);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-header .mobile-menu:hover {
+  color: var(--paper-uno-accent);
+  background: transparent;
+}
+
+.bee-template-package-host--paper .bee-dash-crumb {
+  margin-inline-end: auto;
+  color: var(--paper-uno-ink);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
+
+.bee-template-package-host--paper .bee-dash-company-switcher {
+  @apply tw:inline-flex tw:items-center tw:gap-2 tw:text-xs;
+  min-width: 0;
+  color: var(--paper-uno-muted);
+}
+
+.bee-template-package-host--paper .bee-dash-company-switcher select {
+  @apply tw:h-8 tw:w-64 tw:rounded-full tw:border tw:px-3 tw:text-xs tw:shadow-sm;
+  max-width: 260px;
+  min-width: 0;
+  color: var(--paper-uno-ink);
+  background: var(--bee-surface);
+  border-color: var(--paper-uno-line);
+  font: inherit;
+}
+
+.bee-template-package-host--paper .bee-dash-header .header-icon-button,
+.bee-template-package-host--paper .bee-dash-header .bee-notify-trigger {
+  @apply tw:inline-flex tw:size-9 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0 tw:bg-transparent tw:p-0;
+  color: var(--paper-uno-muted);
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-header .header-icon-button:hover,
+.bee-template-package-host--paper .bee-dash-header .bee-notify-trigger:hover {
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
+}
+
+.bee-template-package-host--paper .bee-dash-header bee-icon,
+.bee-template-package-host--paper .bee-dash-sidebar bee-icon {
+  --ng-icon__stroke-width: 1.65;
+}
+
+.bee-template-package-host--paper .bee-notify-trigger {
+  position: relative;
+}
+
+.bee-template-package-host--paper .bee-notify-trigger i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  color: var(--bee-text-inverse);
+  background: var(--bee-status-info);
+  border: 2px solid var(--bee-surface);
+  border-radius: 999px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.bee-template-package-host--paper .bee-dash-profile {
+  @apply tw:flex tw:items-center tw:gap-2 tw:rounded-full;
+  margin-inline-start: 2px;
+  padding: 0 2px 0 8px;
+  color: var(--paper-uno-muted);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__label {
+  color: var(--paper-uno-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__avatar {
+  @apply tw:relative tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0;
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__initials {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__status {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--bee-surface);
+  border-radius: 50%;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__chevron {
+  color: var(--paper-uno-muted);
+}
+
+.bee-template-package-host--paper .bee-dash-profile__menu {
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 10010;
+  min-width: 220px;
+  padding: 7px;
+  color: var(--paper-uno-ink);
+  background: var(--bee-surface);
+  border: 1px solid var(--paper-uno-line);
+  border-radius: 12px;
+  box-shadow: 0 18px 45px color-mix(in srgb, var(--bee-overlay-strong) 14%, transparent);
+}
+
+.bee-template-package-host--paper .bee-dash-profile__menu button {
+  @apply tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm;
+  min-height: 36px;
+  color: inherit;
+}
+
+.bee-template-package-host--paper .bee-dash-profile__menu button:hover {
+  background: var(--bee-surface-hover);
+}
+
+/* Content follows the reference spacing; feature components keep their own skin. */
+.bee-template-package-host--paper .bee-dash-content {
+  width: min(100%, 1600px);
+  margin: 28px auto 30px;
+  color: var(--paper-uno-ink);
+}
+
+.bee-template-package-host--paper .bee-dash-content h1,
+.bee-template-package-host--paper .bee-dash-content h2,
+.bee-template-package-host--paper .bee-dash-content h3 {
+  color: var(--paper-uno-ink);
+  letter-spacing: -.035em;
+}
+
+.bee-template-package-host--paper .bee-dash-content .panel,
+.bee-template-package-host--paper .bee-dash-content .dash-stat,
+.bee-template-package-host--paper .bee-dash-content .bee-dashboard-card,
+.bee-template-package-host--paper .bee-dash-content .bee-stat-card,
+.bee-template-package-host--paper .bee-dash-content .profile-card {
+  border-color: var(--paper-uno-line);
+  border-radius: 9px;
+  color: var(--paper-uno-ink);
+  background: var(--bee-surface);
+  box-shadow: var(--bee-shadow);
+}
+
+.bee-template-package-host--paper .bee-dash-content input,
+.bee-template-package-host--paper .bee-dash-content select,
+.bee-template-package-host--paper .bee-dash-content textarea {
+  border-color: var(--paper-uno-line);
+  border-radius: 7px;
+  color: var(--paper-uno-ink);
+  background: var(--bee-surface);
+  box-shadow: none;
+}
+
+.bee-template-package-host--paper .bee-dash-content input:focus,
+.bee-template-package-host--paper .bee-dash-content select:focus,
+.bee-template-package-host--paper .bee-dash-content textarea:focus {
+  border-color: var(--paper-uno-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bee-status-info) 12%, transparent);
+}
+
+.bee-template-package-host--paper .bee-dash-content th {
+  color: var(--paper-uno-muted);
+  background: var(--bee-surface-subtle);
+}
+
+.bee-template-package-host--paper .bee-dash-content td {
+  border-color: var(--paper-uno-line);
+}
+
+.bee-template-package-host--paper .bee-dash-content a {
+  color: var(--paper-uno-accent);
+}
+
+/* The collapsed state is an icon rail like the reference screenshot. */
+@media (min-width: 901px) {
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar {
+    width: 92px;
+    align-items: center;
+    padding: 18px 14px 24px;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-brand {
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    margin: 0 0 22px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-brand::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 34px;
+    flex: 0 0 40px;
+    background: var(--bee-status-info);
+    clip-path: polygon(0 72%, 58% 0, 100% 100%, 75% 100%, 56% 48%, 16% 100%);
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar h4,
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .dash-nav > span,
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav__children,
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav__chevron {
+    display: none;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .dash-nav,
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav {
+    @apply tw:flex tw:items-center tw:justify-center tw:rounded-xl tw:border-0 tw:p-0;
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+    min-height: 56px;
+    margin: 0 0 8px;
+    color: var(--paper-uno-muted);
+    background: transparent;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .dash-nav.active,
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav.active {
+    color: var(--bee-status-info);
+    background: color-mix(in srgb, var(--bee-status-info) 10%, transparent);
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .dash-nav > bee-icon,
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child bee-icon {
+    display: inline-flex;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar bee-icon ng-icon {
+    --ng-icon__size: 24px;
+  }
+}
+
+/* Preserve the mobile drawer interaction, while using Paper's own styling. */
+@media (max-width: 900px) {
+  .bee-template-package-host--paper .bee-dash-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bee-template-package-host--paper .bee-dash-sidebar {
+    position: fixed;
+    z-index: 1000;
+    inset: 0 auto 0 0;
+    width: min(280px, 86vw);
+    height: 100dvh;
+    min-height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform .24s ease;
+  }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.menu-open .bee-dash-sidebar {
+    transform: translateX(0);
+  }
+
+  .bee-template-package-host--paper .bee-dash-main {
+    padding-inline: 18px;
+  }
+
+  .bee-template-package-host--paper .bee-dash-header {
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 650px) {
+  .bee-template-package-host--paper .bee-dash-main {
+    padding-inline: 12px;
+  }
+
+  .bee-template-package-host--paper .bee-dash-header {
+    height: 64px;
+    min-height: 64px;
+    margin-inline: -12px;
+    padding-inline: 12px;
+    gap: 7px;
+  }
+
+  .bee-template-package-host--paper .bee-dash-company-switcher > span,
+  .bee-template-package-host--paper .bee-dash-profile__label,
+  .bee-template-package-host--paper .bee-dash-profile__chevron {
+    display: none;
+  }
+
+  .bee-template-package-host--paper .bee-dash-company-switcher select {
+    max-width: 112px;
+    width: auto;
+    padding-inline: 8px 22px;
+  }
+
+  .bee-template-package-host--paper .bee-dash-profile {
+    padding: 0;
+  }
+}
+
+.bee-template-package-host--paper .bee-dash-header button:focus-visible,
+.bee-template-package-host--paper .bee-dash-header select:focus-visible,
+.bee-template-package-host--paper .bee-dash-sidebar button:focus-visible {
+  outline: 2px solid var(--bee-focus-ring);
+  outline-offset: 2px;
+}
+
+.bee-template-package-host--paper[data-bee-dashboard-mode="dark"] {
+  --paper-uno-line: var(--bee-border);
+  --paper-uno-ink: var(--bee-text);
+  --paper-uno-muted: var(--bee-text-muted);
+  --paper-uno-accent: var(--bee-link);
+  --paper-uno-accent-soft: color-mix(in srgb, var(--bee-link) 14%, transparent);
+}
+
+.bee-template-package-host--paper[data-bee-dashboard-mode="dark"] .bee-dash-profile__menu {
+  box-shadow: 0 18px 45px color-mix(in srgb, var(--bee-overlay-strong) 38%, transparent);
+}

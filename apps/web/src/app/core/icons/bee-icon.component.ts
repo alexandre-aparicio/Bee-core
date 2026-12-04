@@ -10,7 +10,9 @@ import {
 } from '@ng-icons/lucide';
 
 const ICONS: Record<string, string> = {
-  dashboard: 'lucideLayoutDashboard', organization: 'lucideBuilding2', company: 'lucideBuilding2',
+  dashboard: 'lucideHouse', organization: 'lucideBuilding2', company: 'lucideBuilding2',
+  devices: 'lucidePlug', 'connected-devices': 'lucidePlug', connectedDevices: 'lucidePlug',
+  'time-tracking': 'lucideClock', timeTracking: 'lucideClock', attendance: 'lucideClock',
   users: 'lucideUsers', teams: 'lucideUsersRound', roles: 'lucideShieldCheck',
   activity: 'lucideActivity', mail: 'lucideMail', notifications: 'lucideBell',
   settings: 'lucideSettings', plugins: 'lucidePuzzle', general: 'lucideSettings',
