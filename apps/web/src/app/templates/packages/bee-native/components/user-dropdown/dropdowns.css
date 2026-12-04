@@ -1,6 +1,6 @@
 .native-header { color:#64748b; }
 .native-header-tools { height:100%; }
-.native-header-icon { position:relative; display:inline-flex; width:24px; height:28px; align-items:center; justify-content:center; border:0; padding:0; background:transparent; color:#667085; cursor:pointer; }
+.native-header-icon { position:relative; width:24px; height:28px; color:#667085; }
 .native-header-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .native-header-icon i { position:absolute; top:0; right:-1px; width:10px; height:10px; border-radius:50%; background:#f43f5e; border:1px solid white; }
 .native-user-dropdown { position:relative; display:inline-flex; align-items:center; }
