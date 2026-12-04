@@ -1010,6 +1010,10 @@
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child bee-icon {
     display: inline-flex;
   }
+
+  .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar bee-icon ng-icon {
+    --ng-icon__size: 24px !important;
+  }
 }
 
 /* Preserve the mobile drawer interaction, while using Paper's own styling. */
