@@ -182,6 +182,7 @@ type NativeNotification = {
 export class BeeNativePageComponent implements OnInit {
   @Input({ required: true }) vm!: AppComponent;
   menuOpen = false;
+  sidebarCollapsed = false;
   notificationsOpen = false;
   notifications: NativeNotification[] = [];
   unreadCount = 0;
