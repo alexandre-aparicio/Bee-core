@@ -65,7 +65,7 @@ export interface DashboardTemplateContext {
   toggleMenu(): void;
   toggleNavigationMenu(menuId: string): void;
   toggleUserMenu(): void;
-  isNavigationItemActive(item: { id: string; children: ReadonlyArray<{ id: string }> }): boolean;
+  isNavigationItemActive(item: { id: string; children: Array<{ id: string }> }): boolean;
   navigateSection(id: string): void;
   navigatePlatformManage(tenantId: string): void;
   navigatePlatformList(): void;
