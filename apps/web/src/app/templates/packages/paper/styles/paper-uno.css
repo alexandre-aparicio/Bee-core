@@ -164,7 +164,7 @@
   position: absolute;
   z-index: 300;
   top: 0;
-  left: calc(100% + .35rem);
+  left: 4.4rem;
   min-width: 13rem;
   margin: 0;
   padding: .5rem;
