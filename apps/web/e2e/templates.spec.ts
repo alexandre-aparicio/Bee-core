@@ -173,6 +173,15 @@ for (const template of dashboardTemplates) {
         await sidebarToggle.click();
         await expect(shell).toHaveClass(/paper-sidebar-collapsed/);
         const sidebar = page.locator('.bee-dash-sidebar');
+        const expectedSurface = await page.locator('.bee-template-package-host--paper').first().evaluate(host => {
+          const probe = document.createElement('span');
+          probe.style.backgroundColor = 'var(--bee-surface)';
+          host.appendChild(probe);
+          const value = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return value;
+        });
+        expect(await sidebar.evaluate(node => getComputedStyle(node).backgroundColor)).toBe(expectedSurface);
         await expect(sidebar).toHaveCSS('width', '80px');
         const parentItem = sidebar.locator('.settings-nav').first();
         const flyout = sidebar.locator('.settings-nav__children').first();
