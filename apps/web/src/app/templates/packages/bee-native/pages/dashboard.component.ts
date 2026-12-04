@@ -13,14 +13,11 @@ import type { AppComponent } from '../../../../app.component';
           <button type="button" class="native-header-icon native-focus" aria-label="Notifications">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i>
           </button>
-          <button type="button" class="native-header-icon native-focus" aria-label="Settings" (click)="openAccountSettings()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg>
-          </button>
           <div class="native-user-dropdown">
             <button type="button" class="native-user-trigger native-focus tw:flex tw:items-center tw:gap-3" aria-label="Open user menu" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu()">
               @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-10 tw:w-10"> }
               @else { <span class="native-avatar-fallback tw:h-10 tw:w-10 tw:text-sm">{{ vm.avatarInitials }}</span> }
-              <span class="native-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">{{ vm.firstName }}</span><strong class="tw:text-base">{{ userName }}</strong></span>
+              <span class="native-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">Super Admin</span><strong class="tw:text-base">{{ userName }}</strong></span>
             </button>
             @if (menuOpen) {
               <div class="native-user-panel native-menu" role="menu">
@@ -31,7 +28,7 @@ import type { AppComponent } from '../../../../app.component';
                 </div>
                 <nav class="native-user-actions" aria-label="User menu">
                   <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openProfile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/></svg><span>Profile</span></button>
-                  <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openAccountSettings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>Account Setting</span></button>
+                  <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openAccountSettings()"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="11" cy="18" r="2" fill="white"/></svg><span>Account Setting</span></button>
                   <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openActivity()"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity Log</span></button>
                 </nav>
                 <div class="native-user-footer"><button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="signOut()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign Out</span></button></div>
