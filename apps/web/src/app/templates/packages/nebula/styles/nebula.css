@@ -1,4 +1,7 @@
 /* Bee Nebula shared primitives. Tailwind tw: utilities remain the immutable base. */
+/* Shared Nebula card primitive: rectangular surfaces with restrained elevation. */
+.nebula-card{min-width:0;border:1px solid #e5e7eb;border-radius:4px;background:#fff;box-shadow:0 1px 2px rgb(15 23 42 / 5%);color:#344054}
+
 [data-bee-template="nebula"] { --nebula-color-surface:#fff; --nebula-color-border:#e5e7eb; --nebula-color-muted:#667085; }
 .nebula-surface{background:var(--nebula-color-surface);color:#344054}.nebula-divider{border-color:var(--nebula-color-border)}
 .nebula-avatar{display:block;flex:none;overflow:hidden;border-radius:9999px;object-fit:cover}
