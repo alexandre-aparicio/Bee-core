@@ -212,6 +212,77 @@ export class BeeNativePageComponent implements OnInit {
     this.vm.navigateSection('activity');
   }
 
+  private async loadProfile(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || token === this.profileRequestToken) return;
+    this.profileRequestToken = token;
+    this.profileLoading = true;
+    this.profileError = '';
+    this.profileSuccess = '';
+    try {
+      const response = await fetch('/api/accounts/me', { credentials: 'same-origin', cache: 'no-store', headers: { authorization: 'Bearer ' + token } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to load your profile.');
+      if (this.vm?.auth?.accessToken !== token) return;
+      this.profileData = result as NativeAccountProfile;
+      this.accountIdentity = result.identity || null;
+      this.profileLegalFirstName = result.identity?.person?.legalFirstName || '';
+      this.profileLegalLastName = result.identity?.person?.legalLastName || '';
+      this.profilePreferredName = result.identity?.person?.preferredName || '';
+    } catch (error) {
+      this.profileError = error instanceof Error ? error.message : 'Unable to load your profile.';
+    } finally {
+      this.profileLoading = false;
+    }
+  }
+
+  async saveProfile(event: Event): Promise<void> {
+    event.preventDefault();
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || !this.profileData || this.profileSaving) return;
+    if (![this.profileLegalFirstName, this.profileLegalLastName, this.profilePreferredName].some(value => value.trim())) {
+      this.profileError = 'Enter at least one valid name.';
+      return;
+    }
+    this.profileSaving = true;
+    this.profileError = '';
+    this.profileSuccess = '';
+    try {
+      const response = await fetch('/api/accounts/me/profile', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+        body: JSON.stringify({ legalFirstName: this.profileLegalFirstName, legalLastName: this.profileLegalLastName, preferredName: this.profilePreferredName })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to save your profile.');
+      if (result.identity) {
+        this.profileData = { ...this.profileData, identity: { ...this.profileData.identity, ...result.identity } };
+        this.accountIdentity = result.identity;
+      }
+      this.profileSuccess = 'Your personal information has been updated.';
+    } catch (error) {
+      this.profileError = error instanceof Error ? error.message : 'Unable to save your profile.';
+    } finally {
+      this.profileSaving = false;
+    }
+  }
+
+  get profileDisplayName(): string {
+    return this.profileData?.identity?.displayName || this.profileData?.account?.email || 'Profile';
+  }
+
+  get profileCreatedAt(): string {
+    const value = this.profileData?.account?.createdAt;
+    if (!value) return 'Not available';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'Not available' : new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(date);
+  }
+
+  get workspaceInitial(): string {
+    return (this.vm?.activeCompanyName || 'B').trim().slice(0, 1).toUpperCase();
+  }
+
   private async loadAccountIdentity(): Promise<void> {
     const token = this.vm?.auth?.accessToken || '';
     if (!token || token === this.identityRequestToken) return;
@@ -263,7 +334,7 @@ export class BeeNativePageComponent implements OnInit {
   }
 
   get currentPage(): string {
-    if (this.vm.path === '/dashboard/profile') return 'profile';
+    if (this.vm.path === '/dashboard/profile') { void this.loadProfile(); return 'profile'; }
     if (this.vm.path === '/dashboard/account-settings') return 'account-settings';
     if (this.vm.path === '/dashboard/activity') return 'activity';
     return 'dashboard';
