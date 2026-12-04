@@ -1,6 +1,6 @@
 import type { BeeTemplateManifest } from '../../template.types';
 
-export const BEE_NATIVE_MANIFEST: BeeTemplateManifest = {
+export const NEBULA_MANIFEST: BeeTemplateManifest = {
   id: 'nebula',
   name: 'Bee Nebula',
   version: '0.1.0',
