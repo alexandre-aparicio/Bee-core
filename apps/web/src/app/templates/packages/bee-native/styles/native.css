@@ -12,3 +12,11 @@
 .native-scrollbar::-webkit-scrollbar-track{background:transparent}
 .native-scrollbar::-webkit-scrollbar-thumb{border-radius:9999px;background:#cbd5e1}
 .native-scrollbar::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* Bee Native app frame: sidebar and header are independent reusable regions. */
+.native-app-shell{display:flex;width:100%;min-height:100vh;overflow:hidden;background:#fff}
+.native-main-shell{display:flex;min-width:0;min-height:100vh;flex:1;flex-direction:column}
+.native-header-leading{display:flex;align-items:center;gap:24px}
+.native-header-leading .native-header-icon{width:28px;height:30px}
+.native-header-leading .native-header-icon svg{width:25px;height:25px}
+@media(max-width:700px){.native-app-shell{overflow-x:hidden}.native-main-shell{width:100%}.native-header-leading{gap:16px}}
