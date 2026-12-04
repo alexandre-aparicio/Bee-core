@@ -28,14 +28,16 @@
     "zone.js": "0.15.1"
   },
   "devDependencies": {
+    "@angular-architects/native-federation": "22.2.5",
     "@angular/animations": "22.2.7",
     "@angular/build": "22.2.7",
     "@angular/cli": "22.2.7",
     "@angular/compiler-cli": "22.2.7",
     "@playwright/test": "1.65.1",
     "@softarc/native-federation-node": "3.5.6",
+    "@tailwindcss/postcss": "4.3.5",
     "es-module-shims": "2.8.4",
-    "typescript": "6.0.3",
-    "@angular-architects/native-federation": "22.2.5"
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
   }
 }
