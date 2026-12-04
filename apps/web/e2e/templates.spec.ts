@@ -198,6 +198,16 @@ for (const template of dashboardTemplates) {
         await expect(flyout).toBeVisible();
         await expect(flyout).toHaveCSS('position', 'absolute');
         await saveScreenshot(page, 'dashboard', 'paper', mode, 'sidebar-collapsed');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(sidebarToggle).toBeHidden();
+        const mobileToggle = page.locator('.mobile-menu');
+        await expect(mobileToggle).toBeVisible();
+        await mobileToggle.click();
+        await expect(sidebar).toBeVisible();
+        await expect(flyout).toBeVisible();
+        await mobileToggle.click();
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await expect(sidebarToggle).toBeVisible();
         await sidebarToggle.click();
         await expect(shell).not.toHaveClass(/paper-sidebar-collapsed/);
       }
