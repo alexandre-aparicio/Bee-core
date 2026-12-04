@@ -9,6 +9,16 @@ type AccountIdentity = {
     legalLastName?: string;
   };
 };
+type NativeNotification = {
+  id: string;
+  title: string;
+  message: string;
+  category: string;
+  priority: string;
+  readAt: string | Date | null;
+  createdAt: string | Date;
+  action?: { label: string; route: string };
+};
 
 @Component({
   selector: 'bee-template-bee-native-page',
@@ -19,9 +29,55 @@ type AccountIdentity = {
     <div class="tw:min-h-screen tw:bg-white tw:text-slate-700">
       <header class="native-header tw:flex tw:h-[74px] tw:items-center tw:justify-end tw:border-b tw:border-slate-200 tw:bg-white tw:px-4">
         <div class="native-header-tools tw:flex tw:items-center tw:gap-7">
-          <button type="button" class="native-header-icon native-focus" aria-label="Notifications">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i>
-          </button>
+          <div class="native-notifications-dropdown">
+            <button type="button" class="native-header-icon native-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              @if (unreadCount > 0) { <i></i> }
+            </button>
+            @if (notificationsOpen) {
+              <section class="native-notifications-panel native-menu" role="dialog" aria-label="Notifications">
+                <header class="native-notifications-heading native-divider">
+                  <h2>Notifications</h2>
+                  <button type="button" class="native-notifications-mark native-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+                  </button>
+                </header>
+                <div class="native-notifications-list native-scrollbar">
+                  @if (notificationsLoading) {
+                    <p class="native-notifications-state">Loading notifications…</p>
+                  } @else if (notificationsError) {
+                    <p class="native-notifications-state native-notifications-error">{{ notificationsError }}</p>
+                    <button type="button" class="native-notifications-retry" (click)="loadNotifications()">Try again</button>
+                  } @else if (notifications.length === 0) {
+                    <p class="native-notifications-state">You're all caught up.</p>
+                  } @else {
+                    @for (item of notifications; track item.id) {
+                      <button type="button" class="native-notification-item native-focus" [class.native-notification-unread]="!item.readAt" (click)="openNotification(item)">
+                        <span class="native-notification-icon" [class.native-notification-icon--security]="item.category==='security'" [class.native-notification-icon--calendar]="item.category==='calendar' || item.category==='time-tracking'">
+                          @if (item.category==='calendar' || item.category==='time-tracking') {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6M16 3v6M4 11h16"/></svg>
+                          } @else if (item.category==='security') {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                          }
+                        </span>
+                        <span class="native-notification-copy">
+                          <span class="native-notification-title">{{ item.title }}</span>
+                          <span class="native-notification-message">{{ item.message }}</span>
+                          <time>{{ notificationTime(item.createdAt) }}</time>
+                        </span>
+                        @if (!item.readAt) { <span class="native-notification-unread-dot" aria-label="Unread"></span> }
+                      </button>
+                    }
+                  }
+                </div>
+                <footer class="native-notifications-footer native-divider">
+                  <button type="button" class="native-focus" (click)="viewAllActivity()">View All Activity</button>
+                </footer>
+              </section>
+            }
+          </div>
           <div class="native-user-dropdown">
             <button type="button" class="native-user-trigger native-focus tw:flex tw:items-center tw:gap-3" aria-label="Open user menu" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu()">
               @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-10 tw:w-10"> }
@@ -59,12 +115,102 @@ type AccountIdentity = {
 export class BeeNativePageComponent implements OnInit {
   @Input({ required: true }) vm!: AppComponent;
   menuOpen = false;
+  notificationsOpen = false;
+  notifications: NativeNotification[] = [];
+  unreadCount = 0;
+  notificationsLoading = false;
+  notificationsError = '';
   accountIdentity: AccountIdentity | null = null;
   private identityRequestToken = '';
 
   constructor(private readonly element: ElementRef<HTMLElement>) {}
 
-  ngOnInit(): void { void this.loadAccountIdentity(); }
+  ngOnInit(): void {
+    void this.loadAccountIdentity();
+    void this.refreshUnreadCount();
+  }
+
+  private async refreshUnreadCount(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token) return;
+    try {
+      const response = await fetch('/api/notifications/unread-count', { headers: { authorization: 'Bearer ' + token } });
+      if (!response.ok) return;
+      const result = await response.json();
+      this.unreadCount = Number(result.count) || 0;
+    } catch { /* Notification badge is non-critical to the dashboard. */ }
+  }
+
+  async loadNotifications(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token) return;
+    this.notificationsLoading = true;
+    this.notificationsError = '';
+    try {
+      const [listResponse, countResponse] = await Promise.all([
+        fetch('/api/notifications?limit=30', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } }),
+        fetch('/api/notifications/unread-count', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } })
+      ]);
+      if (!listResponse.ok || !countResponse.ok) throw new Error('Notifications are unavailable');
+      const list = await listResponse.json();
+      const count = await countResponse.json();
+      this.notifications = Array.isArray(list.notifications) ? list.notifications : [];
+      this.unreadCount = Number(count.count) || 0;
+    } catch {
+      this.notificationsError = 'Unable to load notifications. Please try again.';
+    } finally {
+      this.notificationsLoading = false;
+    }
+  }
+
+  toggleNotifications(): void {
+    this.menuOpen = false;
+    this.notificationsOpen = !this.notificationsOpen;
+    if (this.notificationsOpen) void this.loadNotifications();
+  }
+
+  async markAllNotifications(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || this.unreadCount === 0) return;
+    try {
+      const response = await fetch('/api/notifications/read-all', { method: 'PATCH', headers: { authorization: 'Bearer ' + token } });
+      if (!response.ok) throw new Error('Could not mark notifications as read');
+      const now = new Date().toISOString();
+      this.notifications = this.notifications.map(item => ({ ...item, readAt: item.readAt || now }));
+      this.unreadCount = 0;
+    } catch {
+      this.notificationsError = 'Could not mark notifications as read.';
+    }
+  }
+
+  async openNotification(item: NativeNotification): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!item.readAt && token) {
+      try {
+        const response = await fetch('/api/notifications/' + encodeURIComponent(item.id) + '/read', { method: 'PATCH', headers: { authorization: 'Bearer ' + token } });
+        if (response.ok) this.unreadCount = Math.max(0, this.unreadCount - 1);
+      } catch { /* Opening the notification must not be blocked by read tracking. */ }
+    }
+    this.notificationsOpen = false;
+    if (item.action?.route) window.location.assign(item.action.route);
+  }
+
+  notificationTime(value: string | Date): string {
+    const timestamp = new Date(value).getTime();
+    if (!Number.isFinite(timestamp)) return '';
+    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+    const days = Math.floor(hours / 24);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
+
+  viewAllActivity(): void {
+    this.notificationsOpen = false;
+    this.vm.navigateSection('activity');
+  }
 
   private async loadAccountIdentity(): Promise<void> {
     const token = this.vm?.auth?.accessToken || '';
@@ -80,8 +226,6 @@ export class BeeNativePageComponent implements OnInit {
       const result = await response.json();
       if (this.vm?.auth?.accessToken === token) this.accountIdentity = result.identity || null;
     } catch {
-      // Keep the dashboard available; use the authenticated session fallback if
-      // the optional account identity endpoint is temporarily unavailable.
       this.accountIdentity = null;
     }
   }
@@ -114,14 +258,7 @@ export class BeeNativePageComponent implements OnInit {
   }
 
   private formatRole(role: string): string {
-    const labels: Record<string, string> = {
-      admin: 'Admin',
-      manager: 'Manager',
-      member: 'Member',
-      guest: 'Guest',
-      user: 'User',
-      service: 'Service'
-    };
+    const labels: Record<string, string> = { admin: 'Admin', manager: 'Manager', member: 'Member', guest: 'Guest', user: 'User', service: 'Service' };
     return labels[role.toLowerCase()] || role;
   }
 
@@ -132,7 +269,7 @@ export class BeeNativePageComponent implements OnInit {
     return 'dashboard';
   }
 
-  toggleMenu(): void { this.menuOpen = !this.menuOpen; }
+  toggleMenu(): void { this.notificationsOpen = false; this.menuOpen = !this.menuOpen; }
   openProfile(): void { this.menuOpen = false; this.vm.navigateSection('profile'); }
   openAccountSettings(): void { this.menuOpen = false; this.vm.navigateSection('account-settings'); }
   openActivity(): void { this.menuOpen = false; this.vm.navigateSection('activity'); }
@@ -141,8 +278,9 @@ export class BeeNativePageComponent implements OnInit {
   @HostListener('document:click', ['$event'])
   closeOnOutsideClick(event: MouseEvent): void {
     if (this.menuOpen && !this.element.nativeElement.contains(event.target as Node)) this.menuOpen = false;
+    if (this.notificationsOpen && !this.element.nativeElement.contains(event.target as Node)) this.notificationsOpen = false;
   }
 
   @HostListener('document:keydown.escape')
-  closeOnEscape(): void { this.menuOpen = false; }
+  closeOnEscape(): void { this.menuOpen = false; this.notificationsOpen = false; }
 }
