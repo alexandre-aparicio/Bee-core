@@ -20,6 +20,7 @@ export default {
     files: ["src/app/templates/packages/*/tokens.css", "src/app/templates/base/tokens.contract.css", "src/assets/device-simulator/**/*.css", "src/app/templates/packages/paper/styles/paper-uno.css"],
     rules: {
       "color-no-hex": null,
+      "declaration-no-important": null,
       "declaration-property-value-disallowed-list": null,
       "function-disallowed-list": null
     }
