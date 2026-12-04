@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
 import type { AppComponent } from '../../../../app.component';
+import { FormsModule } from '@angular/forms';
 
 type AccountIdentity = {
   displayName?: string;
@@ -23,6 +24,7 @@ type NativeNotification = {
 @Component({
   selector: 'bee-template-bee-native-page',
   standalone: true,
+  imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../components/user-dropdown/user-dropdown.component.css',
   template: `
