@@ -606,8 +606,8 @@
   --paper-uno-line: var(--bee-border);
   --paper-uno-ink: var(--bee-text);
   --paper-uno-muted: var(--bee-text-muted);
-  --paper-uno-blue: #2563eb;
-  --paper-uno-blue-soft: rgb(37 99 235 / 10%);
+  --paper-uno-blue: var(--bee-status-info);
+  --paper-uno-blue-soft: color-mix(in srgb, var(--bee-status-info) 10%, transparent);
   color: var(--paper-uno-ink);
   background: var(--bee-bg);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -812,8 +812,8 @@
   min-width: 16px;
   height: 16px;
   padding: 0 3px;
-  color: #fff;
-  background: #2563eb;
+  color: var(--bee-text-inverse);
+  background: var(--bee-status-info);
   border: 2px solid var(--bee-surface);
   border-radius: 999px;
   font-size: 9px;
@@ -873,7 +873,7 @@
   background: var(--bee-surface);
   border: 1px solid var(--paper-uno-line);
   border-radius: 12px;
-  box-shadow: 0 18px 45px rgb(15 23 42 / 14%);
+  box-shadow: 0 18px 45px color-mix(in srgb, var(--bee-overlay-strong) 14%, transparent);
 }
 
 .bee-template-package-host--paper .bee-dash-profile__menu button {
@@ -927,7 +927,7 @@
 .bee-template-package-host--paper .bee-dash-content textarea:focus {
   border-color: var(--paper-uno-blue);
   outline: 0;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 12%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bee-status-info) 12%, transparent);
 }
 
 .bee-template-package-host--paper .bee-dash-content th {
@@ -972,7 +972,7 @@
     width: 40px;
     height: 34px;
     flex: 0 0 40px;
-    background: #2563eb;
+    background: var(--bee-status-info);
     clip-path: polygon(0 72%, 58% 0, 100% 100%, 75% 100%, 56% 48%, 16% 100%);
   }
 
@@ -997,8 +997,8 @@
 
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .dash-nav.active,
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav.active {
-    color: #2563eb;
-    background: rgb(37 99 235 / 10%);
+    color: var(--bee-status-info);
+    background: color-mix(in srgb, var(--bee-status-info) 10%, transparent);
   }
 
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child {
@@ -1012,7 +1012,7 @@
   }
 
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar bee-icon ng-icon {
-    --ng-icon__size: 24px !important;
+    --ng-icon__size: 24px;
   }
 }
 
@@ -1085,13 +1085,13 @@
 }
 
 .bee-template-package-host--paper[data-bee-dashboard-mode="dark"] {
-  --paper-uno-line: #273449;
-  --paper-uno-ink: #e5eaf2;
-  --paper-uno-muted: #9aa8bc;
-  --paper-uno-blue: #93b4ff;
-  --paper-uno-blue-soft: rgb(96 150 255 / 14%);
+  --paper-uno-line: var(--bee-border);
+  --paper-uno-ink: var(--bee-text);
+  --paper-uno-muted: var(--bee-text-muted);
+  --paper-uno-blue: var(--bee-link);
+  --paper-uno-blue-soft: color-mix(in srgb, var(--bee-link) 14%, transparent);
 }
 
 .bee-template-package-host--paper[data-bee-dashboard-mode="dark"] .bee-dash-profile__menu {
-  box-shadow: 0 18px 45px rgb(0 0 0 / 38%);
+  box-shadow: 0 18px 45px color-mix(in srgb, var(--bee-overlay-strong) 38%, transparent);
 }
