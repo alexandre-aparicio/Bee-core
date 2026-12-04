@@ -109,6 +109,7 @@
             ],
             "styles": [
               "src/app/templates/base/tokens.contract.css",
+              "src/styles/paper-uno.css",
               "src/app/templates/base/base.css",
               "src/app/templates/packages/midnight/tokens.css",
               "src/app/templates/packages/paper/tokens.css",
