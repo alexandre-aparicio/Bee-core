@@ -11,7 +11,7 @@ export interface BeeAccountIdentity {
 
 export interface BeeAccountProfile {
   identity?: BeeAccountIdentity;
-  account?: {
+  account: {
     id?: string;
     email?: string;
     enabled?: boolean;
@@ -87,7 +87,7 @@ export class BeeProfileService {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Unable to save your profile.');
 
-    const current = this.cache.get(token) || {};
+    const current = this.cache.get(token) || { account: {} };
     const updated: BeeAccountProfile = result.identity
       ? { ...current, identity: { ...current.identity, ...result.identity } }
       : current;
