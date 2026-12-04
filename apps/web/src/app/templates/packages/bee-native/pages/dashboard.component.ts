@@ -167,9 +167,29 @@ type NativeNotification = {
           </div>
         </bee-profile-base>
       } @else if (currentPage === 'account-settings') {
-        <main class="native-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="native-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="native-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
+        <main class="native-page-content native-page-content--account">
+          <div class="native-page-heading">
+            <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
+          </div>
+          <div class="native-grid native-grid--two">
+            <section class="native-card native-card--padded">
+              <header class="native-card-header"><div><h2>Account information</h2><p>Your account identity and sign-in details.</p></div></header>
+              <div class="native-data-list">
+                <div><span>Name</span><strong>{{ userName }}</strong></div>
+                <div><span>Email address</span><strong>{{ vm.signedEmail }}</strong></div>
+              </div>
+            </section>
+            <section class="native-card native-card--padded">
+              <header class="native-card-header"><div><h2>Security</h2><p>Keep your account protected.</p></div></header>
+              <div class="native-empty-state">Account security settings will be available here.</div>
+            </section>
+          </div>
+        </main>
       } @else if (currentPage === 'activity') {
-        <main class="native-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="native-content-card"><p>Your activity history will appear here when available.</p></section></main>
+        <main class="native-page-content">
+          <div class="native-page-heading"><div><h1>Activity Log</h1><p>Review your recent account activity.</p></div></div>
+          <section class="native-card native-card--padded"><div class="native-empty-state">Your activity history will appear here when available.</div></section>
+        </main>
       }
       </div>
     </div>
