@@ -13,7 +13,7 @@ import type { DashboardTemplateContext } from '../../../core/dashboard-template-
   standalone: true,
   imports: [FormsModule, BeeIconComponent, BeeNotificationCenterComponent],
   template: `
-    <div class="paper-uno-header-scope" [class.dark]="vm.dashboardThemeMode() === 'dark'">
+    <div class="paper-uno-header-scope" data-layout="main-layout" [class.dark]="vm.dashboardThemeMode() === 'dark'">
       <header class="app-header transition-content sticky top-0 z-20 flex h-16.25 shrink-0 items-center justify-between border-b border-gray-200 bg-white/80 px-(--margin-x) backdrop-blur-sm backdrop-saturate-150 dark:border-dark-600 dark:bg-dark-900/80">
         <div class="flex min-w-0 items-center gap-3">
           <button type="button"
@@ -32,7 +32,7 @@ import type { DashboardTemplateContext } from '../../../core/dashboard-template-
         </div>
 
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-          <label class="hidden items-center gap-2 sm:flex">
+          <label class="bee-dash-company-switcher hidden items-center gap-2 sm:flex">
             <span class="sr-only">Workspace</span>
             <select class="h-8 max-w-64 rounded-full border border-gray-200 bg-white px-3 text-xs-plus text-gray-700 outline-hidden transition-colors hover:border-gray-400 focus:border-primary-500 dark:border-dark-500 dark:bg-dark-800 dark:text-dark-100 dark:hover:border-dark-400"
               aria-label="Active workspace"
@@ -92,7 +92,8 @@ import type { DashboardTemplateContext } from '../../../core/dashboard-template-
       </header>
     </div>
   `,
-  encapsulation: ViewEncapsulation.None,
+  styleUrls: ["../../../../../../vendor/paper-uno.css"],
+  encapsulation: ViewEncapsulation.Emulated,
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class BeePaperDashboardHeaderComponent {
