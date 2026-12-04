@@ -3,7 +3,7 @@ import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNebulaSidebarComponent } from '../components/sidebar/sidebar.component';
 import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
-import { BeeProfileService, type BeeAccountIdentity, type BeeAccountProfile } from '../../../core/profile/profile.service';
+import { BeeProfileService, type BeeAccountIdentity, type BeeAccountProfile } from '../../../../profile/profile.service';
 
 type NebulaNotification = {
   id: string;
