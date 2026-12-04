@@ -1,0 +1,22 @@
+/* Bee Nebula shared primitives. Tailwind tw: utilities remain the immutable base. */
+[data-bee-template="nebula"] { --nebula-color-surface:#fff; --nebula-color-border:#e5e7eb; --nebula-color-muted:#667085; }
+.nebula-surface{background:var(--nebula-color-surface);color:#344054}.nebula-divider{border-color:var(--nebula-color-border)}
+.nebula-avatar{display:block;flex:none;overflow:hidden;border-radius:9999px;object-fit:cover}
+.nebula-avatar-fallback{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:9999px;background:#e8f1f8;color:#526477;font-weight:600}
+.nebula-menu{overflow:hidden;background:#fff}.nebula-muted{color:var(--nebula-color-muted)}
+.nebula-focus:focus-visible{outline:2px solid #94a3b8;outline-offset:3px}
+
+/* Shared slim scrollbar primitive for scrollable Nebula panels and lists. */
+.nebula-scrollbar{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+.nebula-scrollbar::-webkit-scrollbar{width:5px;height:5px}
+.nebula-scrollbar::-webkit-scrollbar-track{background:transparent}
+.nebula-scrollbar::-webkit-scrollbar-thumb{border-radius:9999px;background:#cbd5e1}
+.nebula-scrollbar::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* Bee Nebula app frame: sidebar and header are independent reusable regions. */
+.nebula-app-shell{display:flex;width:100%;min-height:100vh;overflow:hidden;background:#fff}
+.nebula-main-shell{display:flex;min-width:0;min-height:100vh;flex:1;flex-direction:column}
+.nebula-header-leading{display:flex;align-items:center;gap:24px}
+.nebula-header-leading .nebula-header-icon{width:28px;height:30px}
+.nebula-header-leading .nebula-header-icon svg{width:25px;height:25px}
+@media(max-width:700px){.nebula-app-shell{overflow-x:hidden}.nebula-main-shell{width:100%}.nebula-header-leading{gap:16px}}

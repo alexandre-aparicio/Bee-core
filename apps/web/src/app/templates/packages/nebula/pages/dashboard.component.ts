@@ -1,0 +1,439 @@
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
+import type { AppComponent } from '../../../../app.component';
+import { FormsModule } from '@angular/forms';
+import { BeeNebulaSidebarComponent } from '../components/sidebar/sidebar.component';
+import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
+
+type AccountIdentity = {
+  displayName?: string;
+  person?: {
+    preferredName?: string;
+    legalFirstName?: string;
+    legalLastName?: string;
+  };
+};
+type NebulaAccountProfile = {
+  identity?: AccountIdentity & { displayName?: string };
+  account?: { email?: string; status?: string; createdAt?: string | Date };
+};
+type NebulaNotification = {
+  id: string;
+  title: string;
+  message: string;
+  category: string;
+  priority: string;
+  readAt: string | Date | null;
+  createdAt: string | Date;
+  action?: { label: string; route: string };
+};
+
+@Component({
+  selector: 'bee-template-nebula-page',
+  standalone: true,
+  imports: [FormsModule, BeeNebulaSidebarComponent, BeeProfileBaseComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: '../components/user-dropdown/user-dropdown.component.css',
+  template: `
+    <div class="nebula-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
+      <nebula-sidebar [vm]="vm" [collapsed]="sidebarCollapsed"></nebula-sidebar>
+      <div class="nebula-main-shell">
+      <header class="nebula-header tw:flex tw:h-[74px] tw:items-center tw:justify-between tw:border-b tw:border-blue-600 tw:bg-blue-700 tw:px-4 tw:text-white">
+        <div class="nebula-header-leading">
+          <button type="button" class="nebula-header-icon nebula-focus" aria-label="Collapse or expand navigation" [attr.aria-expanded]="!sidebarCollapsed" (click)="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <button type="button" class="nebula-header-icon nebula-focus" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+        </div>
+        <div class="nebula-header-tools tw:flex tw:items-center tw:gap-7">
+          <div class="nebula-notifications-dropdown">
+            <button type="button" class="nebula-header-icon nebula-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              @if (unreadCount > 0) { <i></i> }
+            </button>
+            @if (notificationsOpen) {
+              <section class="nebula-notifications-panel nebula-menu" role="dialog" aria-label="Notifications">
+                <header class="nebula-notifications-heading nebula-divider">
+                  <h2>Notifications</h2>
+                  <button type="button" class="nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+                  </button>
+                </header>
+                <div class="nebula-notifications-list nebula-scrollbar">
+                  @if (notificationsLoading) {
+                    <p class="nebula-notifications-state">Loading notifications…</p>
+                  } @else if (notificationsError) {
+                    <p class="nebula-notifications-state nebula-notifications-error">{{ notificationsError }}</p>
+                    <button type="button" class="nebula-notifications-retry" (click)="loadNotifications()">Try again</button>
+                  } @else if (notifications.length === 0) {
+                    <p class="nebula-notifications-state">You're all caught up.</p>
+                  } @else {
+                    @for (item of notifications; track item.id) {
+                      <button type="button" class="nebula-notification-item nebula-focus" [class.nebula-notification-unread]="!item.readAt" (click)="openNotification(item)">
+                        <span class="nebula-notification-icon" [class.nebula-notification-icon--security]="item.category==='security'" [class.nebula-notification-icon--calendar]="item.category==='calendar' || item.category==='time-tracking'">
+                          @if (item.category==='calendar' || item.category==='time-tracking') {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6M16 3v6M4 11h16"/></svg>
+                          } @else if (item.category==='security') {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                          }
+                        </span>
+                        <span class="nebula-notification-copy">
+                          <span class="nebula-notification-title">{{ item.title }}</span>
+                          <span class="nebula-notification-message">{{ item.message }}</span>
+                          <time>{{ notificationTime(item.createdAt) }}</time>
+                        </span>
+                        @if (!item.readAt) { <span class="nebula-notification-unread-dot" aria-label="Unread"></span> }
+                      </button>
+                    }
+                  }
+                </div>
+                <footer class="nebula-notifications-footer nebula-divider">
+                  <button type="button" class="nebula-focus" (click)="viewAllActivity()">View All Activity</button>
+                </footer>
+              </section>
+            }
+          </div>
+          <div class="nebula-user-dropdown">
+            <button type="button" class="nebula-user-trigger nebula-focus tw:flex tw:items-center tw:gap-3" aria-label="Open user menu" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu()">
+              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="nebula-avatar tw:h-10 tw:w-10"> }
+              @else { <span class="nebula-avatar-fallback tw:h-10 tw:w-10 tw:text-sm">{{ avatarInitials }}</span> }
+              <span class="nebula-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">{{ roleLabel }}</span><strong class="tw:text-base">{{ userName }}</strong></span>
+            </button>
+            @if (menuOpen) {
+              <div class="nebula-user-panel nebula-menu" role="menu">
+                <div class="nebula-user-identity nebula-divider">
+                  @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="nebula-avatar tw:h-[50px] tw:w-[50px]"> }
+                  @else { <span class="nebula-avatar-fallback tw:h-[50px] tw:w-[50px] tw:text-base">{{ avatarInitials }}</span> }
+                  <div class="tw:min-w-0 tw:flex-1"><p class="nebula-identity-name">{{ userName }}</p><p class="nebula-identity-email">{{ vm.signedEmail }}</p></div>
+                </div>
+                <nav class="nebula-user-actions" aria-label="User menu">
+                  <button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="openProfile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/></svg><span>Profile</span></button>
+                  <button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="openAccountSettings()"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="11" cy="18" r="2" fill="white"/></svg><span>Account Setting</span></button>
+                  <button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="openActivity()"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity Log</span></button>
+                </nav>
+                <div class="nebula-user-footer"><button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="signOut()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign Out</span></button></div>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+      @if (currentPage === 'profile') {
+        <bee-profile-base>
+          <div profile-heading class="nebula-page-heading">
+            <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
+            <div class="nebula-profile-summary">
+              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="nebula-avatar tw:h-11 tw:w-11"> }
+              @else { <span class="nebula-avatar-fallback tw:h-11 tw:w-11">{{ avatarInitials }}</span> }
+              <div><strong>{{ profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
+            </div>
+          </div>
+          <div profile-content>
+          @if (profileLoading) {
+            <div class="nebula-profile-state">Loading profile…</div>
+          } @else if (profileData) {
+            @if (profileError) { <p class="nebula-profile-message nebula-profile-message--error" role="alert">{{ profileError }}</p> }
+            @if (profileSuccess) { <p class="nebula-profile-message nebula-profile-message--success" role="status">{{ profileSuccess }}</p> }
+            <div class="nebula-profile-grid">
+              <section class="nebula-profile-card">
+                <div class="nebula-profile-card-heading"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
+                <form (ngSubmit)="saveProfile($event)">
+                  <div class="nebula-profile-fields">
+                    <label>Legal first name
+                      <input name="legalFirstName" [(ngModel)]="profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
+                    </label>
+                    <label>Legal last name
+                      <input name="legalLastName" [(ngModel)]="profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
+                    </label>
+                    <label class="nebula-profile-field-wide">Preferred name
+                      <input name="preferredName" [(ngModel)]="profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
+                      <small>This name is used across Bee Nebula when available.</small>
+                    </label>
+                  </div>
+                  <div class="nebula-profile-actions"><button type="submit" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
+                </form>
+              </section>
+              <section class="nebula-profile-card">
+                <div class="nebula-profile-card-heading"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
+                <div class="nebula-profile-details">
+                  <div><span>Email address</span><strong>{{ profileData.account?.email || vm.signedEmail }}</strong></div>
+                  <div><span>Account status</span><strong>{{ profileData.account?.status || 'Not available' }}</strong></div>
+                  <div><span>Member since</span><strong>{{ profileCreatedAt }}</strong></div>
+                </div>
+              </section>
+              <section class="nebula-profile-card">
+                <div class="nebula-profile-card-heading"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
+                <div class="nebula-profile-workspace">
+                  <span>{{ workspaceInitial }}</span>
+                  <div><strong>{{ vm.activeCompanyName || 'No active workspace' }}</strong><small>{{ roleLabel }}</small></div>
+                </div>
+                <p class="nebula-profile-note">Workspace roles and permissions are managed by your workspace administrator.</p>
+              </section>
+            </div>
+          } @else {
+            <div class="nebula-profile-state">Profile information is unavailable.</div>
+          }
+          </div>
+        </bee-profile-base>
+      } @else if (currentPage === 'account-settings') {
+        <main class="nebula-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="nebula-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="nebula-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
+      } @else if (currentPage === 'activity') {
+        <main class="nebula-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="nebula-content-card"><p>Your activity history will appear here when available.</p></section></main>
+      }
+      </div>
+    </div>
+  `
+})
+export class BeeNebulaPageComponent implements OnInit {
+  @Input({ required: true }) vm!: AppComponent;
+  menuOpen = false;
+  sidebarCollapsed = false;
+  notificationsOpen = false;
+  notifications: NebulaNotification[] = [];
+  unreadCount = 0;
+  notificationsLoading = false;
+  notificationsError = '';
+  accountIdentity: AccountIdentity | null = null;
+  profileData: NebulaAccountProfile | null = null;
+  profileLegalFirstName = '';
+  profileLegalLastName = '';
+  profilePreferredName = '';
+  profileLoading = false;
+  profileSaving = false;
+  profileError = '';
+  profileSuccess = '';
+  private profileRequestToken = '';
+  private identityRequestToken = '';
+
+  constructor(private readonly element: ElementRef<HTMLElement>) {}
+
+  toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
+
+  ngOnInit(): void {
+    void this.loadAccountIdentity();
+    void this.refreshUnreadCount();
+  }
+
+  private async refreshUnreadCount(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token) return;
+    try {
+      const response = await fetch('/api/notifications/unread-count', { headers: { authorization: 'Bearer ' + token } });
+      if (!response.ok) return;
+      const result = await response.json();
+      this.unreadCount = Number(result.count) || 0;
+    } catch { /* Notification badge is non-critical to the dashboard. */ }
+  }
+
+  async loadNotifications(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token) return;
+    this.notificationsLoading = true;
+    this.notificationsError = '';
+    try {
+      const [listResponse, countResponse] = await Promise.all([
+        fetch('/api/notifications?limit=30', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } }),
+        fetch('/api/notifications/unread-count', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } })
+      ]);
+      if (!listResponse.ok || !countResponse.ok) throw new Error('Notifications are unavailable');
+      const list = await listResponse.json();
+      const count = await countResponse.json();
+      this.notifications = Array.isArray(list.notifications) ? list.notifications : [];
+      this.unreadCount = Number(count.count) || 0;
+    } catch {
+      this.notificationsError = 'Unable to load notifications. Please try again.';
+    } finally {
+      this.notificationsLoading = false;
+    }
+  }
+
+  toggleNotifications(): void {
+    this.menuOpen = false;
+    this.notificationsOpen = !this.notificationsOpen;
+    if (this.notificationsOpen) void this.loadNotifications();
+  }
+
+  async markAllNotifications(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || this.unreadCount === 0) return;
+    try {
+      const response = await fetch('/api/notifications/read-all', { method: 'PATCH', headers: { authorization: 'Bearer ' + token } });
+      if (!response.ok) throw new Error('Could not mark notifications as read');
+      const now = new Date().toISOString();
+      this.notifications = this.notifications.map(item => ({ ...item, readAt: item.readAt || now }));
+      this.unreadCount = 0;
+    } catch {
+      this.notificationsError = 'Could not mark notifications as read.';
+    }
+  }
+
+  async openNotification(item: NebulaNotification): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!item.readAt && token) {
+      try {
+        const response = await fetch('/api/notifications/' + encodeURIComponent(item.id) + '/read', { method: 'PATCH', headers: { authorization: 'Bearer ' + token } });
+        if (response.ok) this.unreadCount = Math.max(0, this.unreadCount - 1);
+      } catch { /* Opening the notification must not be blocked by read tracking. */ }
+    }
+    this.notificationsOpen = false;
+    if (item.action?.route) window.location.assign(item.action.route);
+  }
+
+  notificationTime(value: string | Date): string {
+    const timestamp = new Date(value).getTime();
+    if (!Number.isFinite(timestamp)) return '';
+    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+    const days = Math.floor(hours / 24);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
+
+  viewAllActivity(): void {
+    this.notificationsOpen = false;
+    this.vm.navigateSection('activity');
+  }
+
+  private async loadProfile(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || token === this.profileRequestToken) return;
+    this.profileRequestToken = token;
+    this.profileLoading = true;
+    this.profileError = '';
+    this.profileSuccess = '';
+    try {
+      const response = await fetch('/api/accounts/me', { credentials: 'same-origin', cache: 'no-store', headers: { authorization: 'Bearer ' + token } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to load your profile.');
+      if (this.vm?.auth?.accessToken !== token) return;
+      this.profileData = result as NebulaAccountProfile;
+      this.accountIdentity = result.identity || null;
+      this.profileLegalFirstName = result.identity?.person?.legalFirstName || '';
+      this.profileLegalLastName = result.identity?.person?.legalLastName || '';
+      this.profilePreferredName = result.identity?.person?.preferredName || '';
+    } catch (error) {
+      this.profileError = error instanceof Error ? error.message : 'Unable to load your profile.';
+    } finally {
+      this.profileLoading = false;
+    }
+  }
+
+  async saveProfile(event: Event): Promise<void> {
+    event.preventDefault();
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || !this.profileData || this.profileSaving) return;
+    if (![this.profileLegalFirstName, this.profileLegalLastName, this.profilePreferredName].some(value => value.trim())) {
+      this.profileError = 'Enter at least one valid name.';
+      return;
+    }
+    this.profileSaving = true;
+    this.profileError = '';
+    this.profileSuccess = '';
+    try {
+      const response = await fetch('/api/accounts/me/profile', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+        body: JSON.stringify({ legalFirstName: this.profileLegalFirstName, legalLastName: this.profileLegalLastName, preferredName: this.profilePreferredName })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to save your profile.');
+      if (result.identity) {
+        this.profileData = { ...this.profileData, identity: { ...this.profileData.identity, ...result.identity } };
+        this.accountIdentity = result.identity;
+      }
+      this.profileSuccess = 'Your personal information has been updated.';
+    } catch (error) {
+      this.profileError = error instanceof Error ? error.message : 'Unable to save your profile.';
+    } finally {
+      this.profileSaving = false;
+    }
+  }
+
+  get profileDisplayName(): string {
+    return this.profileData?.identity?.displayName || this.profileData?.account?.email || 'Profile';
+  }
+
+  get profileCreatedAt(): string {
+    const value = this.profileData?.account?.createdAt;
+    if (!value) return 'Not available';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'Not available' : new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(date);
+  }
+
+  get workspaceInitial(): string {
+    return (this.vm?.activeCompanyName || 'B').trim().slice(0, 1).toUpperCase();
+  }
+
+  private async loadAccountIdentity(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || token === this.identityRequestToken) return;
+    this.identityRequestToken = token;
+    try {
+      const response = await fetch('/api/accounts/me', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { authorization: 'Bearer ' + token }
+      });
+      if (!response.ok) throw new Error('Could not load account identity');
+      const result = await response.json();
+      if (this.vm?.auth?.accessToken === token) this.accountIdentity = result.identity || null;
+    } catch {
+      this.accountIdentity = null;
+    }
+  }
+
+  get avatarUrl(): string {
+    const user = this.vm.auth?.user;
+    return user?.avatarUrl || user?.avatar_url || user?.photoUrl || user?.imageUrl || '';
+  }
+
+  get userName(): string {
+    const person = this.accountIdentity?.person;
+    const preferredName = person?.preferredName?.trim();
+    if (preferredName) return preferredName;
+    const legalName = [person?.legalFirstName, person?.legalLastName].filter(Boolean).join(' ').trim();
+    if (legalName) return legalName;
+    return this.accountIdentity?.displayName?.trim() || this.vm.signedEmail;
+  }
+
+  get avatarInitials(): string {
+    const parts = this.userName.trim().split(/\\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0]?.slice(0, 2) || 'U').toUpperCase();
+  }
+
+  get roleLabel(): string {
+    if (this.vm.auth?.platformRole === 'superadmin') return 'Super Admin';
+    const workspaceRole = String(this.vm.activeCompanyRole || '').trim();
+    if (workspaceRole && workspaceRole !== 'Workspace') return this.formatRole(workspaceRole);
+    const roles = Array.isArray(this.vm.auth?.user?.roles) ? this.vm.auth.user.roles : [];
+    return roles.length ? this.formatRole(String(roles[0])) : 'User';
+  }
+
+  private formatRole(role: string): string {
+    const labels: Record<string, string> = { admin: 'Admin', manager: 'Manager', member: 'Member', guest: 'Guest', user: 'User', service: 'Service' };
+    return labels[role.toLowerCase()] || role;
+  }
+
+  get currentPage(): string {
+    if (this.vm.path === '/dashboard/profile') { void this.loadProfile(); return 'profile'; }
+    if (this.vm.path === '/dashboard/account-settings') return 'account-settings';
+    if (this.vm.path === '/dashboard/activity') return 'activity';
+    return 'dashboard';
+  }
+
+  toggleMenu(): void { this.notificationsOpen = false; this.menuOpen = !this.menuOpen; }
+  openProfile(): void { this.menuOpen = false; this.vm.navigateSection('profile'); }
+  openAccountSettings(): void { this.menuOpen = false; this.vm.navigateSection('account-settings'); }
+  openActivity(): void { this.menuOpen = false; this.vm.navigateSection('activity'); }
+  signOut(): void { this.menuOpen = false; void this.vm.logout(); }
+
+  @HostListener('document:click', ['$event'])
+  closeOnOutsideClick(event: MouseEvent): void {
+    if (this.menuOpen && !this.element.nativeElement.contains(event.target as Node)) this.menuOpen = false;
+    if (this.notificationsOpen && !this.element.nativeElement.contains(event.target as Node)) this.notificationsOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void { this.menuOpen = false; this.notificationsOpen = false; }
+}

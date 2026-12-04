@@ -1,0 +1,115 @@
+.nebula-header { color:#fff; }
+.nebula-header-tools { height:100%; }
+.nebula-header-icon { position:relative; display:inline-flex; width:24px; height:28px; align-items:center; justify-content:center; border:0; padding:0; background:transparent; color:#667085; cursor:pointer; }
+.nebula-header-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-header-icon i { position:absolute; top:0; right:-1px; width:10px; height:10px; border-radius:50%; background:#f43f5e; border:1px solid white; }
+.nebula-user-dropdown { position:relative; display:inline-flex; align-items:center; }
+.nebula-user-trigger { border:0; padding:0; background:transparent; cursor:pointer; text-align:left; color:#64748b; }
+.nebula-trigger-name { min-width:180px; }
+.nebula-trigger-name strong { color:#fff; font-weight:600; }
+.nebula-user-panel { position:absolute; top:calc(100% + 12px); right:0; z-index:50; width:242px; max-width:calc(100vw - 24px); padding:0 8px; border:1px solid #e5e7eb; border-radius:9px; background:#fff; box-shadow:0 8px 18px rgb(15 23 42 / 12%); }
+.nebula-user-identity { display:flex; align-items:center; gap:10px; min-height:88px; padding:12px 14px; border-bottom:1px solid #e5e7eb; }
+.nebula-identity-name { overflow:hidden; margin:0; color:#1f2937; font-size:16px; font-weight:700; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-identity-email { overflow:hidden; margin:2px 0 0; color:#667085; font-size:14px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-user-actions { display:flex; flex-direction:column; padding:6px 0 8px; }
+.nebula-menu-item { display:flex; width:100%; min-height:49px; align-items:center; gap:12px; border:0; padding:8px 14px; background:transparent; color:#566174; text-align:left; font-size:16px; font-weight:600; cursor:pointer; transition:background-color 120ms ease; }
+.nebula-menu-item:hover { background:#f8fafc; }
+.nebula-menu-item svg { width:21px; height:21px; flex:none; fill:none; stroke:#9aa3b2; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-user-footer { border-top:1px solid #e5e7eb; padding:5px 0 2px; }
+.nebula-page-content { max-width:1120px; margin:0 auto; padding:40px 32px; color:#344054; }
+.nebula-page-content h1 { margin:0 0 8px; color:#1f2937; font-size:28px; font-weight:650; }
+.nebula-page-content>p { margin:0 0 28px; color:#667085; }
+.nebula-content-card { margin:18px 0; border:1px solid #e5e7eb; border-radius:10px; padding:24px; background:#fff; }
+.nebula-content-card h2 { margin:0 0 14px; font-size:17px; font-weight:650; }
+.nebula-content-card p { margin:5px 0; color:#667085; }
+.nebula-profile-heading { display:flex; align-items:center; gap:16px; }
+
+
+/* Notifications dropdown: Nebula implementation using the template's shared menu,
+   divider, focus and scrollbar primitives. */
+.nebula-notifications-dropdown { position:relative; display:inline-flex; align-items:center; }
+.nebula-notifications-panel { position:absolute; top:calc(100% + 17px); right:-28px; z-index:60; display:flex; width:426px; max-width:calc(100vw - 24px); max-height:min(520px,calc(100vh - 100px)); flex-direction:column; border:1px solid #e5e7eb; border-radius:9px; background:#fff; box-shadow:0 8px 18px rgb(15 23 42 / 12%); color:#667085; }
+.nebula-notifications-heading { display:flex; min-height:66px; flex:none; align-items:center; justify-content:space-between; gap:16px; padding:0 20px; border-bottom:1px solid #e5e7eb; }
+.nebula-notifications-heading h2 { margin:0; color:#1f2937; font-size:20px; line-height:1.3; font-weight:650; }
+.nebula-notifications-mark { display:grid; width:30px; height:30px; flex:none; place-items:center; border:0; padding:0; background:transparent; color:#667085; cursor:pointer; }
+.nebula-notifications-mark svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-notifications-mark:disabled { opacity:.4; cursor:default; }
+.nebula-notifications-list { min-height:0; flex:1; overflow-x:hidden; overflow-y:auto; }
+.nebula-notification-item { position:relative; display:flex; width:100%; min-height:96px; align-items:flex-start; gap:15px; border:0; border-bottom:1px solid #e5e7eb; padding:19px 18px 17px 20px; background:#fff; color:#667085; text-align:left; cursor:pointer; }
+.nebula-notification-item:hover { background:#f8fafc; }
+.nebula-notification-unread { background:#f8fafc; }
+.nebula-notification-icon { display:grid; width:50px; height:50px; flex:none; place-items:center; overflow:hidden; border-radius:9999px; background:#dbeafe; color:#2563eb; }
+.nebula-notification-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-notification-icon--security { background:#fee2e2; color:#dc2626; }
+.nebula-notification-icon--calendar { background:#dbeafe; color:#2563eb; }
+.nebula-notification-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; padding-top:1px; }
+.nebula-notification-title { overflow:hidden; color:#1f2937; font-size:16px; font-weight:650; line-height:1.35; text-overflow:ellipsis; }
+.nebula-notification-message { color:#667085; font-size:16px; line-height:1.45; overflow-wrap:anywhere; }
+.nebula-notification-copy time { margin-top:2px; color:#7b8495; font-size:14px; line-height:1.35; }
+.nebula-notification-unread-dot { width:10px; height:10px; flex:none; margin:9px 0 0 2px; border-radius:50%; background:#d1d5db; }
+.nebula-notifications-state { margin:0; padding:28px 20px; color:#667085; font-size:14px; text-align:center; }
+.nebula-notifications-error { color:#b91c1c; }
+.nebula-notifications-retry { display:block; margin:0 auto 18px; border:0; background:transparent; color:#475569; font-size:13px; font-weight:600; cursor:pointer; }
+.nebula-notifications-footer { display:flex; min-height:58px; flex:none; align-items:center; justify-content:center; border-top:1px solid #e5e7eb; }
+.nebula-notifications-footer button { border:0; padding:10px 16px; background:transparent; color:#566174; font-size:16px; font-weight:650; cursor:pointer; }
+.nebula-notifications-footer button:hover { color:#1f2937; }
+@media (max-width:520px) {
+  .nebula-notifications-panel { right:-52px; width:calc(100vw - 24px); }
+  .nebula-notification-item { gap:11px; padding:15px 12px; }
+  .nebula-notification-icon { width:42px; height:42px; }
+  .nebula-notification-title,.nebula-notification-message { font-size:14px; }
+  .nebula-notification-copy time { font-size:12px; }
+}
+
+
+/* Bee Nebula Profile page: one shared heading and one consistent card system. */
+.nebula-profile-page { max-width:1120px; }
+.nebula-page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:0 0 28px; }
+.nebula-page-heading h1 { margin:0 0 8px; color:#1f2937; font-size:28px; line-height:1.2; font-weight:650; }
+.nebula-page-heading>div:first-child>p { margin:0; color:#667085; font-size:14px; line-height:1.5; }
+.nebula-profile-summary { display:flex; min-width:0; align-items:center; gap:12px; padding:10px 14px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; }
+.nebula-profile-summary>div { display:flex; min-width:0; flex-direction:column; gap:4px; }
+.nebula-profile-summary strong { overflow:hidden; color:#344054; font-size:14px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-profile-summary span { overflow:hidden; color:#667085; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-profile-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:stretch; }
+.nebula-profile-card { min-width:0; border:1px solid #e5e7eb; border-radius:10px; padding:22px; background:#fff; }
+.nebula-profile-card-heading { display:flex; min-height:48px; align-items:flex-start; justify-content:space-between; margin:0 0 20px; padding:0 0 16px; border-bottom:1px solid #e5e7eb; }
+.nebula-profile-card-heading h2 { margin:0; color:#344054; font-size:17px; line-height:1.35; font-weight:650; }
+.nebula-profile-card-heading p { margin:5px 0 0; color:#667085; font-size:13px; line-height:1.45; }
+.nebula-profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.nebula-profile-fields label { display:flex; min-width:0; flex-direction:column; gap:7px; color:#475467; font-size:13px; font-weight:600; }
+.nebula-profile-fields input { width:100%; min-width:0; box-sizing:border-box; border:1px solid #d0d5dd; border-radius:7px; padding:10px 11px; background:#fff; color:#344054; font:inherit; font-size:14px; outline:none; }
+.nebula-profile-fields input:focus { border-color:#98a2b3; box-shadow:0 0 0 3px rgb(152 162 179 / 18%); }
+.nebula-profile-fields small { color:#667085; font-size:11px; font-weight:400; line-height:1.45; }
+.nebula-profile-field-wide { grid-column:1/-1; }
+.nebula-profile-actions { display:flex; justify-content:flex-end; margin-top:22px; }
+.nebula-profile-actions button { min-height:38px; border:1px solid #344054; border-radius:7px; padding:0 16px; background:#344054; color:#fff; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.nebula-profile-actions button:disabled { opacity:.55; cursor:wait; }
+.nebula-profile-details { display:flex; flex-direction:column; }
+.nebula-profile-details>div { display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #eaecf0; padding:12px 0; }
+.nebula-profile-details>div:first-child { padding-top:0; }
+.nebula-profile-details>div:last-child { border-bottom:0; }
+.nebula-profile-details span { color:#667085; font-size:12px; }
+.nebula-profile-details strong { overflow-wrap:anywhere; color:#344054; font-size:14px; font-weight:600; }
+.nebula-profile-details strong.nebula-profile-inactive { color:#b42318; }
+.nebula-profile-note { margin:16px 0 0; border-radius:7px; padding:11px 12px; background:#f8fafc; color:#667085; font-size:12px; line-height:1.55; }
+.nebula-profile-workspace { display:flex; align-items:center; gap:12px; }
+.nebula-profile-workspace>span { display:grid; width:42px; height:42px; flex:none; place-items:center; border-radius:8px; background:#f2f4f7; color:#475467; font-size:17px; font-weight:650; }
+.nebula-profile-workspace>div { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.nebula-profile-workspace strong { color:#344054; font-size:14px; font-weight:600; }
+.nebula-profile-workspace small { color:#667085; font-size:12px; }
+.nebula-profile-state { display:flex; min-height:220px; align-items:center; justify-content:center; color:#667085; font-size:14px; }
+.nebula-profile-message { margin:0 0 16px; border:1px solid transparent; border-radius:8px; padding:11px 13px; font-size:13px; }
+.nebula-profile-message--error { border-color:#fecdca; background:#fef3f2; color:#b42318; }
+.nebula-profile-message--success { border-color:#abefc6; background:#ecfdf3; color:#067647; }
+@media (max-width:760px) {
+  .nebula-page-heading { align-items:flex-start; flex-direction:column; }
+  .nebula-profile-grid { grid-template-columns:1fr; }
+}
+@media (max-width:520px) {
+  .nebula-page-content { padding:28px 16px; }
+  .nebula-profile-card { padding:17px; }
+  .nebula-profile-fields { grid-template-columns:1fr; }
+  .nebula-profile-field-wide { grid-column:auto; }
+  .nebula-profile-actions button { width:100%; }
+}
