@@ -148,7 +148,7 @@ type NebulaNotification = {
                   <div class="nebula-profile-actions"><button type="submit" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
                 </form>
               </section>
-              <section class="nebula-profile-card">
+              <section class="nebula-card nebula-profile-card">
                 <div class="nebula-profile-card-heading"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
                 <div class="nebula-profile-details">
                   <div><span>Email address</span><strong>{{ profileData.account?.email || vm.signedEmail }}</strong></div>
@@ -156,7 +156,7 @@ type NebulaNotification = {
                   <div><span>Member since</span><strong>{{ profileCreatedAt }}</strong></div>
                 </div>
               </section>
-              <section class="nebula-profile-card">
+              <section class="nebula-card nebula-profile-card">
                 <div class="nebula-profile-card-heading"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
                 <div class="nebula-profile-workspace">
                   <span>{{ workspaceInitial }}</span>
@@ -171,9 +171,9 @@ type NebulaNotification = {
           </div>
         </bee-profile-base>
       } @else if (currentPage === 'account-settings') {
-        <main class="nebula-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="nebula-card nebula-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="nebula-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
+        <main class="nebula-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="nebula-card nebula-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="nebula-card nebula-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
       } @else if (currentPage === 'activity') {
-        <main class="nebula-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="nebula-content-card"><p>Your activity history will appear here when available.</p></section></main>
+        <main class="nebula-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="nebula-card nebula-content-card"><p>Your activity history will appear here when available.</p></section></main>
       }
       </div>
     </div>
