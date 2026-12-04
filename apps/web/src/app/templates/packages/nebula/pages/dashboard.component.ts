@@ -3,7 +3,8 @@ import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNebulaSidebarComponent } from '../components/sidebar/sidebar.component';
 import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
-import { BeeProfileService, type BeeAccountIdentity, type BeeAccountProfile } from '../../../../profile/profile.service';
+import { BeeProfileService } from '../../../../profile/profile.service';
+import { BeeProfileController } from '../../../core/profile/profile-controller';
 
 type NebulaNotification = {
   id: string;
@@ -217,7 +218,7 @@ type NebulaNotification = {
     </div>
   `
 })
-export class BeeNebulaPageComponent implements OnInit {
+export class BeeNebulaPageComponent extends BeeProfileController implements OnInit {
   @Input({ required: true }) vm!: AppComponent;
   menuOpen = false;
   sidebarCollapsed = false;
@@ -227,19 +228,11 @@ export class BeeNebulaPageComponent implements OnInit {
   unreadCount = 0;
   notificationsLoading = false;
   notificationsError = '';
-  accountIdentity: BeeAccountIdentity | null = null;
-  profileData: BeeAccountProfile | null = null;
-  profileLegalFirstName = '';
-  profileLegalLastName = '';
-  profilePreferredName = '';
-  profileLoading = false;
-  profileSaving = false;
-  profileError = '';
-  profileSuccess = '';
-  private profileRequestToken = '';
-  private identityRequestToken = '';
+  constructor(private readonly element: ElementRef<HTMLElement>, profileService: BeeProfileService) {
+    super(profileService);
+  }
 
-  constructor(private readonly element: ElementRef<HTMLElement>, private readonly profileService: BeeProfileService) {}
+  protected get profileVm(): AppComponent { return this.vm; }
 
   toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
@@ -343,109 +336,6 @@ export class BeeNebulaPageComponent implements OnInit {
   viewAllActivity(): void {
     this.notificationsOpen = false;
     this.vm.navigateSection('activity');
-  }
-
-  private async loadProfile(): Promise<void> {
-    const token = this.vm?.auth?.accessToken || '';
-    if (!token || (token === this.profileRequestToken && (this.profileData || this.profileLoading))) return;
-    this.profileRequestToken = token;
-    this.profileLoading = true;
-    this.profileError = '';
-    this.profileSuccess = '';
-    try {
-      const result = await this.profileService.load(token);
-      if (this.vm?.auth?.accessToken !== token) return;
-      this.profileData = result;
-      this.accountIdentity = result.identity || null;
-      this.profileLegalFirstName = result.identity?.person?.legalFirstName || '';
-      this.profileLegalLastName = result.identity?.person?.legalLastName || '';
-      this.profilePreferredName = result.identity?.person?.preferredName || '';
-    } catch (error) {
-      this.profileError = error instanceof Error ? error.message : 'Unable to load your profile.';
-    } finally {
-      this.profileLoading = false;
-    }
-  }
-
-  async saveProfile(event: Event): Promise<void> {
-    event.preventDefault();
-    const token = this.vm?.auth?.accessToken || '';
-    if (!token || !this.profileData || this.profileSaving) return;
-    this.profileSaving = true;
-    this.profileError = '';
-    this.profileSuccess = '';
-    try {
-      this.profileData = await this.profileService.save(token, {
-        legalFirstName: this.profileLegalFirstName,
-        legalLastName: this.profileLegalLastName,
-        preferredName: this.profilePreferredName
-      });
-      this.accountIdentity = this.profileData.identity || null;
-      this.profileSuccess = 'Your personal information has been updated.';
-    } catch (error) {
-      this.profileError = error instanceof Error ? error.message : 'Unable to save your profile.';
-    } finally {
-      this.profileSaving = false;
-    }
-  }
-
-  get profileDisplayName(): string {
-    return this.profileData?.identity?.displayName || this.profileData?.account?.email || 'Profile';
-  }
-
-  get profileCreatedAt(): string {
-    const value = this.profileData?.account?.createdAt;
-    if (!value) return 'Not available';
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? 'Not available' : new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(date);
-  }
-
-  get workspaceInitial(): string {
-    return (this.vm?.activeCompanyName || 'B').trim().slice(0, 1).toUpperCase();
-  }
-
-  private async loadAccountIdentity(): Promise<void> {
-    const token = this.vm?.auth?.accessToken || '';
-    if (!token || token === this.identityRequestToken) return;
-    this.identityRequestToken = token;
-    try {
-      const result = await this.profileService.load(token);
-      if (this.vm?.auth?.accessToken === token) this.accountIdentity = result.identity || null;
-    } catch {
-      this.accountIdentity = null;
-    }
-  }
-
-  get avatarUrl(): string {
-    const user = this.vm.auth?.user;
-    return user?.avatarUrl || user?.avatar_url || user?.photoUrl || user?.imageUrl || '';
-  }
-
-  get userName(): string {
-    const person = this.accountIdentity?.person;
-    const preferredName = person?.preferredName?.trim();
-    if (preferredName) return preferredName;
-    const legalName = [person?.legalFirstName, person?.legalLastName].filter(Boolean).join(' ').trim();
-    if (legalName) return legalName;
-    return this.accountIdentity?.displayName?.trim() || this.vm.signedEmail;
-  }
-
-  get avatarInitials(): string {
-    const parts = this.userName.trim().split(/\\s+/).filter(Boolean);
-    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0]?.slice(0, 2) || 'U').toUpperCase();
-  }
-
-  get roleLabel(): string {
-    if (this.vm.auth?.platformRole === 'superadmin') return 'Super Admin';
-    const workspaceRole = String(this.vm.activeCompanyRole || '').trim();
-    if (workspaceRole && workspaceRole !== 'Workspace') return this.formatRole(workspaceRole);
-    const roles = Array.isArray(this.vm.auth?.user?.roles) ? this.vm.auth.user.roles : [];
-    return roles.length ? this.formatRole(String(roles[0])) : 'User';
-  }
-
-  private formatRole(role: string): string {
-    const labels: Record<string, string> = { admin: 'Admin', manager: 'Manager', member: 'Member', guest: 'Guest', user: 'User', service: 'Service' };
-    return labels[role.toLowerCase()] || role;
   }
 
   get currentPage(): string {
