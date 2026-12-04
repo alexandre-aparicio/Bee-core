@@ -1,4 +1,4 @@
-.nebula-sidebar{display:flex;width:250px;min-width:250px;height:100vh;flex:none;flex-direction:column;overflow-x:hidden;overflow-y:auto;border-right:1px solid var(--nebula-color-border);background:var(--nebula-color-subtle);color:var(--nebula-color-text);transition:width 180ms ease,min-width 180ms ease}
+.nebula-sidebar{display:flex;width:250px;min-width:250px;height:100vh;flex:none;flex-direction:column;overflow-x:hidden;overflow-y:auto;border-right:1px solid var(--nebula-color-border);background:var(--nebula-sidebar-background,var(--nebula-color-subtle));color:var(--nebula-color-text);transition:width 180ms ease,min-width 180ms ease}
 .nebula-sidebar-brand{display:flex;min-height:76px;align-items:center;gap:12px;padding:0 25px;color:var(--nebula-color-heading);text-decoration:none}
 .nebula-sidebar-brand-mark{display:grid;width:38px;height:38px;flex:none;place-items:center;border-radius:50%;background:var(--nebula-accent,var(--bee-accent));color:#fff;font-size:23px}
 .nebula-sidebar-brand-name{overflow:hidden;color:var(--nebula-color-heading);font-size:27px;font-weight:750;letter-spacing:-1.2px;white-space:nowrap}
