@@ -21,7 +21,11 @@ type NebulaNotification = {
   standalone: true,
   imports: [FormsModule, BeeNebulaSidebarComponent, BeeProfileBaseComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: '../components/user-dropdown/user-dropdown.component.css',
+  styleUrls: [
+    '../components/user-dropdown/dropdowns.css',
+    '../components/user-dropdown/notifications.css',
+    '../components/user-dropdown/profile.css'
+  ],
   template: `
     <div class="nebula-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
       <nebula-sidebar [vm]="vm" [collapsed]="sidebarCollapsed"></nebula-sidebar>
