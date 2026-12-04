@@ -11,6 +11,7 @@ import { Component, OnInit, OnDestroy, NgZone, ChangeDetectionStrategy } from '@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BeeTemplateEngine } from './templates/template-engine.service';
+import type { DashboardTemplateContext } from './templates/core/dashboard-template-context';
 import type { BeeThemeMode } from './templates/template-engine.service';
 import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
@@ -18,7 +19,7 @@ import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutC
 
 @Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements OnInit, OnDestroy, DashboardTemplateContext {
   constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry) {}
 
   ngOnInit(): void {
