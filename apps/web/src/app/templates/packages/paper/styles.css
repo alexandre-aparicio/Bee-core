@@ -606,8 +606,8 @@
   --paper-uno-line: var(--bee-border);
   --paper-uno-ink: var(--bee-text);
   --paper-uno-muted: var(--bee-text-muted);
-  --paper-uno-blue: var(--bee-status-info);
-  --paper-uno-blue-soft: color-mix(in srgb, var(--bee-status-info) 10%, transparent);
+  --paper-uno-accent: var(--bee-status-info);
+  --paper-uno-accent-soft: color-mix(in srgb, var(--bee-status-info) 10%, transparent);
   color: var(--paper-uno-ink);
   background: var(--bee-bg);
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -701,8 +701,8 @@
 .bee-template-package-host--paper .bee-dash-sidebar .dash-nav.active,
 .bee-template-package-host--paper .bee-dash-sidebar .settings-nav.active,
 .bee-template-package-host--paper .bee-dash-sidebar > button.active {
-  color: var(--paper-uno-blue);
-  background: var(--paper-uno-blue-soft);
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
   font-weight: 650;
 }
 
@@ -721,8 +721,8 @@
 
 .bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button:hover,
 .bee-template-package-host--paper .bee-dash-sidebar .settings-nav__children button.active {
-  color: var(--paper-uno-blue);
-  background: var(--paper-uno-blue-soft);
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
 }
 
 /* Header: use the same sticky, translucent, utility-based composition as Uno. */
@@ -747,13 +747,13 @@
 
 .bee-template-package-host--paper .bee-dash-header .mobile-menu {
   @apply tw:flex tw:size-7 tw:shrink-0 tw:flex-col tw:justify-center tw:space-y-1.5 tw:border-0 tw:bg-transparent tw:p-0;
-  color: var(--paper-uno-blue);
+  color: var(--paper-uno-accent);
   border-radius: 0;
   box-shadow: none;
 }
 
 .bee-template-package-host--paper .bee-dash-header .mobile-menu:hover {
-  color: var(--paper-uno-blue);
+  color: var(--paper-uno-accent);
   background: transparent;
 }
 
@@ -790,8 +790,8 @@
 
 .bee-template-package-host--paper .bee-dash-header .header-icon-button:hover,
 .bee-template-package-host--paper .bee-dash-header .bee-notify-trigger:hover {
-  color: var(--paper-uno-blue);
-  background: var(--paper-uno-blue-soft);
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
 }
 
 .bee-template-package-host--paper .bee-dash-header bee-icon,
@@ -839,8 +839,8 @@
 
 .bee-template-package-host--paper .bee-dash-profile__avatar {
   @apply tw:relative tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:border-0;
-  color: var(--paper-uno-blue);
-  background: var(--paper-uno-blue-soft);
+  color: var(--paper-uno-accent);
+  background: var(--paper-uno-accent-soft);
   box-shadow: none;
 }
 
@@ -925,7 +925,7 @@
 .bee-template-package-host--paper .bee-dash-content input:focus,
 .bee-template-package-host--paper .bee-dash-content select:focus,
 .bee-template-package-host--paper .bee-dash-content textarea:focus {
-  border-color: var(--paper-uno-blue);
+  border-color: var(--paper-uno-accent);
   outline: 0;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--bee-status-info) 12%, transparent);
 }
@@ -940,7 +940,7 @@
 }
 
 .bee-template-package-host--paper .bee-dash-content a {
-  color: var(--paper-uno-blue);
+  color: var(--paper-uno-accent);
 }
 
 /* The collapsed state is an icon rail like the reference screenshot. */
@@ -1088,8 +1088,8 @@
   --paper-uno-line: var(--bee-border);
   --paper-uno-ink: var(--bee-text);
   --paper-uno-muted: var(--bee-text-muted);
-  --paper-uno-blue: var(--bee-link);
-  --paper-uno-blue-soft: color-mix(in srgb, var(--bee-link) 14%, transparent);
+  --paper-uno-accent: var(--bee-link);
+  --paper-uno-accent-soft: color-mix(in srgb, var(--bee-link) 14%, transparent);
 }
 
 .bee-template-package-host--paper[data-bee-dashboard-mode="dark"] .bee-dash-profile__menu {
