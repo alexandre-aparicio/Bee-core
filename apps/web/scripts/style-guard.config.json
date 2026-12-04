@@ -1,7 +1,20 @@
 {
   "allowlist": [
-    {"pattern":"**/tokens.css","reason":"Package token sheets define the fixed semantic palette values."},
-    {"pattern":"**/tokens.contract.css","reason":"The token contract contains neutral fallback values and token defaults."},
-    {"pattern":"src/assets/device-simulator/**","reason":"The simulator is a standalone preview asset with an intentionally independent palette."}
+    {
+      "pattern": "**/tokens.css",
+      "reason": "Package token sheets define the fixed semantic palette values."
+    },
+    {
+      "pattern": "**/tokens.contract.css",
+      "reason": "The token contract contains neutral fallback values and token defaults."
+    },
+    {
+      "pattern": "src/assets/device-simulator/**",
+      "reason": "The simulator is a standalone preview asset with an intentionally independent palette."
+    },
+    {
+      "pattern": "src/app/templates/packages/paper/styles/paper-uno.css",
+      "reason": "Verbatim upstream Uno/Tailwind utility stylesheet scoped to the Paper template; its generated utility declarations intentionally contain color literals and important modifiers."
+    }
   ]
 }
