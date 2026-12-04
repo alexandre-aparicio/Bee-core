@@ -1,10 +1,10 @@
 .nebula-header { color:#fff; }
 .nebula-header-tools { height:100%; }
-.nebula-header-icon { position:relative; display:inline-flex; width:24px; height:28px; align-items:center; justify-content:center; border:0; padding:0; background:transparent; color:#667085; cursor:pointer; }
+.nebula-header-icon { position:relative; display:inline-flex; width:24px; height:28px; align-items:center; justify-content:center; border:0; padding:0; background:transparent; color:#fff; cursor:pointer; }
 .nebula-header-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .nebula-header-icon i { position:absolute; top:0; right:-1px; width:10px; height:10px; border-radius:50%; background:#f43f5e; border:1px solid white; }
 .nebula-user-dropdown { position:relative; display:inline-flex; align-items:center; }
-.nebula-user-trigger { border:0; padding:0; background:transparent; cursor:pointer; text-align:left; color:#64748b; }
+.nebula-user-trigger { border:0; padding:0; background:transparent; cursor:pointer; text-align:left; color:#fff; }
 .nebula-trigger-name { min-width:180px; }
 .nebula-trigger-name strong { color:#fff; font-weight:600; }
 .nebula-user-panel { position:absolute; top:calc(100% + 12px); right:0; z-index:50; width:242px; max-width:calc(100vw - 24px); padding:0 8px; border:1px solid #e5e7eb; border-radius:9px; background:#fff; box-shadow:0 8px 18px rgb(15 23 42 / 12%); }
