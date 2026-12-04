@@ -125,7 +125,7 @@ export abstract class BeeProfileController {
   }
 
   get avatarInitials(): string {
-    const parts = this.userName.trim().split(/\\s+/).filter(Boolean);
+    const parts = this.userName.trim().split(/\s+/).filter(Boolean);
     return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0]?.slice(0, 2) || 'U').toUpperCase();
   }
 
