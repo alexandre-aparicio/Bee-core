@@ -163,7 +163,7 @@
   background: rgb(255 255 255 / 80%);
   backdrop-filter: blur(12px) saturate(150%);
 }
-:scope .bee-dash-header .paper-desktop-menu-toggle,
+ :scope .bee-dash-header .paper-desktop-menu-toggle,
 :scope .bee-dash-header .mobile-menu {
   display: inline-flex;
   align-items: center;
@@ -176,6 +176,7 @@
   background: transparent;
   cursor: pointer;
 }
+ :scope .bee-dash-header .mobile-menu { display: none; }
 :scope .bee-dash-header .paper-desktop-menu-toggle:hover,
 :scope .bee-dash-header .mobile-menu:hover {
   background: rgb(156 163 175 / 20%);
@@ -218,7 +219,8 @@
 :scope .paper-sidebar-collapsed .settings-nav > span:first-child {
   font-size: 0;
 }
-:scope .paper-sidebar-collapsed .settings-nav__children {
+ :scope .paper-sidebar-collapsed .settings-nav__children {
+  display: none;
   position: absolute;
   z-index: 300;
   left: 4.4rem;
@@ -257,7 +259,8 @@
   :scope .bee-dash-dashboard.menu-open .bee-dash-sidebar { transform: translateX(0); }
   :scope .bee-dash-main { padding-inline: 1rem; }
   :scope .bee-dash-header { margin-inline: -1rem; padding-inline: 1rem; }
-  :scope .bee-dash-header .paper-desktop-menu-toggle { display: none; }
+   :scope .bee-dash-header .paper-desktop-menu-toggle { display: none; }
+  :scope .bee-dash-header .mobile-menu { display: inline-flex; }
   :scope .paper-sidebar-collapsed .bee-dash-sidebar {
     width: min(18rem, 86vw);
     align-items: stretch;
