@@ -620,7 +620,7 @@
   overflow: visible;
   padding: 1.65rem 1rem 1.25rem;
   color: var(--paper-ink);
-  background: color-mix(in srgb, var(--paper-panel) 94%, var(--paper-accent) 6%);
+  background: var(--paper-panel);
   border-inline-end: 1px solid var(--paper-line);
   box-shadow: none;
 }
