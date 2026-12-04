@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, On
 import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNativeSidebarComponent } from '../components/sidebar/sidebar.component';
+import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
 
 type AccountIdentity = {
   displayName?: string;
@@ -29,7 +30,7 @@ type NativeNotification = {
 @Component({
   selector: 'bee-template-bee-native-page',
   standalone: true,
-  imports: [FormsModule, BeeNativeSidebarComponent],
+  imports: [FormsModule, BeeNativeSidebarComponent, BeeProfileBaseComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../components/user-dropdown/user-dropdown.component.css',
   template: `
@@ -116,8 +117,8 @@ type NativeNotification = {
         </div>
       </header>
       @if (currentPage === 'profile') {
-        <main class="native-page-content native-profile-page">
-          <div class="native-page-heading">
+        <bee-profile-base>
+          <div profile-heading class="native-page-heading">
             <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
             <div class="native-profile-summary">
               @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-11 tw:w-11"> }
@@ -125,6 +126,7 @@ type NativeNotification = {
               <div><strong>{{ profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
             </div>
           </div>
+          <div profile-content>
           @if (profileLoading) {
             <div class="native-profile-state">Loading profile…</div>
           } @else if (profileData) {
@@ -169,7 +171,8 @@ type NativeNotification = {
           } @else {
             <div class="native-profile-state">Profile information is unavailable.</div>
           }
-        </main>
+          </div>
+        </bee-profile-base>
       } @else if (currentPage === 'account-settings') {
         <main class="native-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="native-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="native-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
       } @else if (currentPage === 'activity') {
