@@ -8,3 +8,15 @@
 
 
 }
+
+/* The @scope root is not a descendant of itself: define the Paper shell frame
+   explicitly outside the scope so the copied Uno utilities can style its children. */
+.bee-template-package-host--paper .paper-app-shell {
+  display: grid;
+  grid-template-columns: var(--paper-rail-width, 16rem) minmax(0, 1fr);
+  min-height: 100vh;
+  align-items: stretch;
+}
+.bee-template-package-host--paper .paper-app-shell.paper-sidebar-collapsed {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+}
