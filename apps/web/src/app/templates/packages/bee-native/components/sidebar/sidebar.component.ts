@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BeeIconComponent } from '../../../../core/icons/bee-icon.component';
-import type { AppComponent } from '../../../../app.component';
+import { BeeIconComponent } from '../../../../../core/icons/bee-icon.component';
+import type { AppComponent } from '../../../../../app.component';
 
 @Component({
   selector: 'bee-native-sidebar',
