@@ -205,7 +205,10 @@ for (const template of dashboardTemplates) {
         await mobileToggle.click();
         await expect(sidebar).toBeVisible();
         await expect(flyout).toBeVisible();
-        await mobileToggle.click();
+        const drawerOverlay = page.locator('.mobile-drawer-overlay');
+        await expect(drawerOverlay).toBeVisible();
+        await drawerOverlay.click({ position: { x: 350, y: 400 } });
+        await expect(shell).not.toHaveClass(/menu-open/);
         await page.setViewportSize({ width: 1280, height: 720 });
         await expect(sidebarToggle).toBeVisible();
         await sidebarToggle.click();
