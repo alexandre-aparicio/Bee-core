@@ -19,7 +19,7 @@ import type { AppComponent } from '../../../../app.component';
           @for (item of vm.navigationItems; track item.id) {
             @if (item.group === group) {
               @if (item.children.length > 0) {
-                <button type="button" class="native-sidebar-item" [class.native-sidebar-item--active]="vm.isNavigationItemActive(item)" [attr.title]="collapsed ? item.label : null" [attr.aria-expanded]="vm.expandedMenuId === item.id" (click)="vm.toggleNavigationMenu(item.id)">
+                <button type="button" class="native-sidebar-item" [class.native-sidebar-item--active]="vm.isNavigationItemActive(item)" [attr.aria-label]="item.label" [attr.aria-expanded]="vm.expandedMenuId === item.id" (click)="vm.toggleNavigationMenu(item.id)">
                   <bee-icon [name]="item.icon" size="20px"></bee-icon><span class="native-sidebar-label">{{ item.label }}</span><bee-icon class="native-sidebar-chevron" [name]="vm.expandedMenuId === item.id ? 'chevronDown' : 'chevronRight'" size="14px"></bee-icon>
                 </button>
                 @if (vm.expandedMenuId === item.id && !collapsed) {
