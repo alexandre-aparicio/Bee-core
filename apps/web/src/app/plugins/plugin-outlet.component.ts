@@ -13,7 +13,7 @@ type RemoteFrame = { pluginId: string; apiPrefixes: string[]; ready: boolean };
   template: `<div #remoteHost class="bee-plugin-remote-host"></div><ng-container #pluginHost></ng-container>`
 })
 export class BeePluginOutletComponent implements AfterViewInit, OnChanges, OnDestroy {
-  @Input() pluginIds: string[] = [];
+  @Input() pluginIds: ReadonlyArray<string> = [];
   @Input() tenantId = "";
   @Input() role = "member";
   @Input() accessToken = "";
