@@ -757,3 +757,499 @@
     border-color: transparent;
   }
 }
+
+
+/* Paper / Uno-inspired dashboard chrome.
+   All selectors are scoped to the Paper page so other packages keep their own UI. */
+.bee-template-package-host--paper .bee-paper-dashboard {
+  --paper-uno-ink: #e8edf5;
+  --paper-uno-muted: #9aa8bc;
+  --paper-uno-border: rgb(148 163 184 / 16%);
+  --paper-uno-surface: #111827;
+  --paper-uno-surface-raised: #182235;
+  --paper-uno-hover: rgb(148 163 184 / 10%);
+  --paper-uno-accent: #818cf8;
+  color: var(--paper-uno-ink);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard {
+  grid-template-columns: var(--bee-dashboard-sidebar-width, 260px) minmax(0, 1fr);
+  transition: grid-template-columns .22s ease;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  box-sizing: border-box;
+  width: auto;
+  height: 100vh;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  gap: 8px;
+  padding: 22px 15px;
+  color: var(--paper-uno-ink);
+  background: #111827;
+  border-inline-end: 1px solid rgb(148 163 184 / 13%);
+  box-shadow: 8px 0 28px rgb(2 6 23 / 10%);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 30%) transparent;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-brand {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  margin: 0 4px 24px;
+  padding: 0 10px;
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar h4 {
+  margin: 17px 10px 7px;
+  color: #718096;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .15em;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar > button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 11px;
+  gap: 12px;
+  color: #aab6c8;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 520;
+  line-height: 1.35;
+  text-align: start;
+  box-shadow: none;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav > bee-icon,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav bee-icon,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__icon bee-icon {
+  width: 19px;
+  min-width: 19px;
+  color: #8291a8;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav:hover,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav:hover,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar > button:hover,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button:hover {
+  color: #f8fafc;
+  background: rgb(148 163 184 / 10%);
+  border-color: rgb(148 163 184 / 9%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav.active,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav.active,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button.active {
+  color: #c7d2fe;
+  background: rgb(99 102 241 / 17%);
+  border-color: rgb(129 140 248 / 22%);
+  font-weight: 650;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .dash-nav.active bee-icon,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav.active bee-icon {
+  color: #a5b4fc;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav > span:first-child {
+  min-width: 0;
+  gap: 12px;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__chevron {
+  margin-inline-start: auto;
+  color: #738198;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 3px 0 8px 17px;
+  padding-inline-start: 13px;
+  border-inline-start: 1px solid rgb(148 163 184 / 20%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button {
+  display: flex;
+  align-items: center;
+  min-height: 35px;
+  padding: 0 9px;
+  gap: 9px;
+  color: #91a0b5;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 11px;
+  text-align: start;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar .settings-nav__children button.active {
+  color: #c7d2fe;
+  background: rgb(99 102 241 / 13%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-main {
+  min-width: 0;
+  padding: 0 28px 30px;
+  background: var(--bee-bg);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  min-height: 65px;
+  height: 65px;
+  margin-inline: -28px;
+  padding: 0 28px;
+  gap: 14px;
+  color: #aab6c8;
+  background: color-mix(in srgb, var(--bee-surface) 92%, transparent);
+  border-bottom: 1px solid var(--bee-border);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 2%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header .mobile-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: #a5b4fc;
+  background: rgb(99 102 241 / 13%);
+  border: 1px solid rgb(129 140 248 / 22%);
+  border-radius: 9px;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-crumb {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  margin-inline-end: auto;
+  color: var(--bee-text);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+  white-space: nowrap;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-company-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--bee-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-company-switcher select {
+  max-width: 230px;
+  min-width: 130px;
+  min-height: 35px;
+  padding: 0 30px 0 12px;
+  color: var(--bee-text);
+  background: var(--bee-surface);
+  border: 1px solid var(--bee-border);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 11px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-notify-trigger,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header .header-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--bee-text-muted);
+  background: var(--bee-surface);
+  border: 1px solid var(--bee-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  cursor: pointer;
+  transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-notify-trigger:hover,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header .header-icon-button:hover {
+  color: var(--bee-accent);
+  background: var(--bee-surface-hover);
+  border-color: var(--bee-border-strong);
+  transform: translateY(-1px);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-notify-trigger svg,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header .header-icon-button svg,
+.bee-template-package-host--paper .bee-paper-dashboard .mobile-menu svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-notify {
+  position: relative;
+  display: inline-flex;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-notify-trigger i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  color: #fff;
+  background: #e45b69;
+  border: 2px solid var(--bee-surface);
+  border-radius: 999px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 750;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-inline-start: 3px;
+  padding: 4px 8px 4px 10px;
+  color: var(--bee-text);
+  background: var(--bee-surface);
+  border: 1px solid var(--bee-border);
+  border-radius: 999px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 7%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__label {
+  max-width: 210px;
+  overflow: hidden;
+  color: var(--bee-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--bee-accent-hover);
+  background: var(--bee-accent-soft);
+  border: 1px solid var(--bee-border);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__chevron {
+  display: inline-flex;
+  color: var(--bee-text-muted);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__menu {
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 10010;
+  min-width: 210px;
+  padding: 7px;
+  color: var(--bee-text);
+  background: var(--bee-surface-raised);
+  border: 1px solid var(--bee-border);
+  border-radius: 10px;
+  box-shadow: 0 16px 38px rgb(0 0 0 / 28%);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  gap: 9px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  text-align: start;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__menu button:hover {
+  background: var(--bee-surface-hover);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__menu button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__divider {
+  height: 1px;
+  margin: 5px 3px;
+  background: var(--bee-border);
+}
+
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header button:focus-visible,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header select:focus-visible,
+.bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar button:focus-visible {
+  outline: 2px solid var(--bee-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Desktop collapse: keep the icon rail visible and let the content reclaim width. */
+@media (min-width: 901px) {
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar {
+    width: 76px;
+    padding-inline: 10px;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .bee-dash-brand {
+    justify-content: center;
+    margin-inline: 0;
+    padding-inline: 0;
+    font-size: 0;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .bee-dash-brand::before {
+    content: "B";
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    color: #c7d2fe;
+    background: rgb(99 102 241 / 17%);
+    border: 1px solid rgb(129 140 248 / 22%);
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar h4,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .dash-nav > span,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav__children,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav__chevron {
+    display: none;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .dash-nav,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav {
+    justify-content: center;
+    min-height: 42px;
+    padding: 0;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .dash-nav > bee-icon,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.sidebar-collapsed .settings-nav > span:first-child bee-icon {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 900px) {
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-sidebar {
+    position: fixed;
+    z-index: 1000;
+    inset: 0 auto 0 0;
+    width: min(280px, 86vw);
+    height: 100dvh;
+    min-height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform .24s ease;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-dashboard.menu-open .bee-dash-sidebar {
+    transform: translateX(0);
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-main {
+    padding-inline: 18px;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header {
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 650px) {
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-main {
+    padding-inline: 12px;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-header {
+    height: 60px;
+    min-height: 60px;
+    margin-inline: -12px;
+    padding-inline: 12px;
+    gap: 7px;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-company-switcher > span,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__label,
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile__chevron {
+    display: none;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-company-switcher select {
+    max-width: 112px;
+    min-width: 80px;
+    padding-inline: 8px 22px;
+  }
+
+  .bee-template-package-host--paper .bee-paper-dashboard .bee-dash-profile {
+    padding: 2px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
