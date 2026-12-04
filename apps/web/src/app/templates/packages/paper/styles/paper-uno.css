@@ -75,8 +75,8 @@
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr);
   min-height: 100vh;
-  background: var(--color-gray-50);
-  color: var(--color-gray-700);
+  background: var(--bee-bg, var(--color-gray-50));
+  color: var(--bee-text, var(--color-gray-700));
 }
 :scope .bee-dash-sidebar {
   position: sticky;
@@ -92,8 +92,8 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding: 1.25rem .875rem;
-  border-inline-end: 1px solid var(--color-gray-200);
-  background: var(--color-white);
+  border-inline-end: 1px solid var(--bee-border, var(--color-gray-200));
+  background: var(--bee-surface, var(--color-white));
 }
 :scope .bee-dash-brand {
   display: flex;
@@ -101,14 +101,14 @@
   min-height: 2.75rem;
   margin: 0 0 1rem;
   padding-inline: .75rem;
-  color: var(--color-gray-900);
+  color: var(--bee-text, var(--color-gray-900));
   font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: -.035em;
 }
 :scope .bee-dash-sidebar h4 {
   margin: 1rem .75rem .35rem;
-  color: var(--color-gray-500);
+  color: var(--bee-text-muted, var(--color-gray-500));
   font-size: .65rem;
   font-weight: 750;
   letter-spacing: .12em;
@@ -124,7 +124,7 @@
   padding: .5rem .75rem;
   border: 1px solid transparent;
   border-radius: .5rem;
-  color: var(--color-gray-600);
+  color: var(--bee-text-muted, var(--color-gray-600));
   background: transparent;
   font-size: .8125rem;
   text-align: start;
@@ -132,20 +132,20 @@
 }
 :scope .bee-dash-sidebar .dash-nav:hover,
 :scope .bee-dash-sidebar .settings-nav:hover {
-  color: var(--color-gray-900);
-  background: var(--color-gray-100);
+  color: var(--bee-text, var(--color-gray-900));
+  background: var(--bee-surface-hover, var(--color-gray-100));
 }
 :scope .bee-dash-sidebar .dash-nav.active,
 :scope .bee-dash-sidebar .settings-nav.active {
-  color: var(--color-primary-600);
-  background: var(--color-primary-50);
-  border-color: var(--color-primary-100);
+  color: var(--bee-accent, var(--color-primary-600));
+  background: var(--bee-dashboard-nav-active-background, var(--color-primary-50));
+  border-color: var(--bee-border, var(--color-primary-100));
   font-weight: 650;
 }
 :scope .bee-dash-main {
   min-width: 0;
   padding: 0 1.75rem 2rem;
-  background: var(--color-gray-50);
+  background: var(--bee-bg, var(--color-gray-50));
 }
 :scope .bee-dash-header {
   position: sticky;
@@ -159,8 +159,8 @@
   min-height: 4.0625rem;
   margin-inline: -1.75rem;
   padding-inline: 1.75rem;
-  border-block-end: 1px solid var(--color-gray-200);
-  background: rgb(255 255 255 / 80%);
+  border-block-end: 1px solid var(--bee-border, var(--color-gray-200));
+  background: color-mix(in srgb, var(--bee-surface) 80%, transparent);
   backdrop-filter: blur(12px) saturate(150%);
 }
  :scope .bee-dash-header .paper-desktop-menu-toggle,
@@ -172,14 +172,14 @@
   height: 2.25rem;
   border: 0;
   border-radius: 9999px;
-  color: var(--color-gray-700);
+  color: var(--bee-text, var(--color-gray-700));
   background: transparent;
   cursor: pointer;
 }
  :scope .bee-dash-header .mobile-menu { display: none; }
 :scope .bee-dash-header .paper-desktop-menu-toggle:hover,
 :scope .bee-dash-header .mobile-menu:hover {
-  background: rgb(156 163 175 / 20%);
+  background: color-mix(in srgb, var(--bee-text-muted) 20%, transparent);
 }
 :scope .bee-dash-content {
   width: min(100%, 90rem);
@@ -227,10 +227,10 @@
   min-width: 13rem;
   margin: 0;
   padding: .5rem;
-  border: 1px solid var(--color-gray-200);
+  border: 1px solid var(--bee-border, var(--color-gray-200));
   border-radius: .65rem;
-  background: var(--color-white);
-  box-shadow: 0 12px 30px rgb(15 23 42 / 14%);
+  background: var(--bee-surface, var(--color-white));
+  box-shadow: var(--bee-shadow-raised, 0 12px 30px rgb(15 23 42 / 14%));
 }
 :scope .paper-sidebar-collapsed .settings-nav:hover + .settings-nav__children,
 :scope .paper-sidebar-collapsed .settings-nav:focus-visible + .settings-nav__children,
