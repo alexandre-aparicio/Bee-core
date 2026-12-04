@@ -182,6 +182,15 @@ for (const template of dashboardTemplates) {
           return value;
         });
         expect(await sidebar.evaluate(node => getComputedStyle(node).backgroundColor)).toBe(expectedSurface);
+        const expectedPage = await page.locator('.bee-template-package-host--paper').first().evaluate(host => {
+          const probe = document.createElement('span');
+          probe.style.backgroundColor = 'var(--bee-bg)';
+          host.appendChild(probe);
+          const value = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return value;
+        });
+        expect(await shell.evaluate(node => getComputedStyle(node).backgroundColor)).toBe(expectedPage);
         await expect(sidebar).toHaveCSS('width', '80px');
         const parentItem = sidebar.locator('.settings-nav').first();
         const flyout = sidebar.locator('.settings-nav__children').first();
