@@ -851,7 +851,7 @@
   border: 1px solid var(--paper-line);
   border-radius: .3rem;
   background: var(--paper-panel);
-  box-shadow: 0 14px 34px rgb(15 23 42 / .16);
+  box-shadow: var(--paper-shadow);
 }
 .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav:hover + .settings-nav__children,
 .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav:focus-visible + .settings-nav__children,
