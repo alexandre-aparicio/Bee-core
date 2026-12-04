@@ -3,19 +3,8 @@ import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNativeSidebarComponent } from '../components/sidebar/sidebar.component';
 import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
+import { BeeProfileService, type BeeAccountIdentity, type BeeAccountProfile } from '../../../core/profile/profile.service';
 
-type AccountIdentity = {
-  displayName?: string;
-  person?: {
-    preferredName?: string;
-    legalFirstName?: string;
-    legalLastName?: string;
-  };
-};
-type NativeAccountProfile = {
-  identity?: AccountIdentity & { displayName?: string };
-  account?: { email?: string; status?: string; createdAt?: string | Date };
-};
 type NativeNotification = {
   id: string;
   title: string;
@@ -191,8 +180,8 @@ export class BeeNativePageComponent implements OnInit {
   unreadCount = 0;
   notificationsLoading = false;
   notificationsError = '';
-  accountIdentity: AccountIdentity | null = null;
-  profileData: NativeAccountProfile | null = null;
+  accountIdentity: BeeAccountIdentity | null = null;
+  profileData: BeeAccountProfile | null = null;
   profileLegalFirstName = '';
   profileLegalLastName = '';
   profilePreferredName = '';
@@ -203,7 +192,7 @@ export class BeeNativePageComponent implements OnInit {
   private profileRequestToken = '';
   private identityRequestToken = '';
 
-  constructor(private readonly element: ElementRef<HTMLElement>) {}
+  constructor(private readonly element: ElementRef<HTMLElement>, private readonly profileService: BeeProfileService) {}
 
   toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
@@ -296,17 +285,15 @@ export class BeeNativePageComponent implements OnInit {
 
   private async loadProfile(): Promise<void> {
     const token = this.vm?.auth?.accessToken || '';
-    if (!token || token === this.profileRequestToken) return;
+    if (!token || (token === this.profileRequestToken && (this.profileData || this.profileLoading))) return;
     this.profileRequestToken = token;
     this.profileLoading = true;
     this.profileError = '';
     this.profileSuccess = '';
     try {
-      const response = await fetch('/api/accounts/me', { credentials: 'same-origin', cache: 'no-store', headers: { authorization: 'Bearer ' + token } });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to load your profile.');
+      const result = await this.profileService.load(token);
       if (this.vm?.auth?.accessToken !== token) return;
-      this.profileData = result as NativeAccountProfile;
+      this.profileData = result;
       this.accountIdentity = result.identity || null;
       this.profileLegalFirstName = result.identity?.person?.legalFirstName || '';
       this.profileLegalLastName = result.identity?.person?.legalLastName || '';
@@ -322,26 +309,16 @@ export class BeeNativePageComponent implements OnInit {
     event.preventDefault();
     const token = this.vm?.auth?.accessToken || '';
     if (!token || !this.profileData || this.profileSaving) return;
-    if (![this.profileLegalFirstName, this.profileLegalLastName, this.profilePreferredName].some(value => value.trim())) {
-      this.profileError = 'Enter at least one valid name.';
-      return;
-    }
     this.profileSaving = true;
     this.profileError = '';
     this.profileSuccess = '';
     try {
-      const response = await fetch('/api/accounts/me/profile', {
-        method: 'PATCH',
-        credentials: 'same-origin',
-        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-        body: JSON.stringify({ legalFirstName: this.profileLegalFirstName, legalLastName: this.profileLegalLastName, preferredName: this.profilePreferredName })
+      this.profileData = await this.profileService.save(token, {
+        legalFirstName: this.profileLegalFirstName,
+        legalLastName: this.profileLegalLastName,
+        preferredName: this.profilePreferredName
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to save your profile.');
-      if (result.identity) {
-        this.profileData = { ...this.profileData, identity: { ...this.profileData.identity, ...result.identity } };
-        this.accountIdentity = result.identity;
-      }
+      this.accountIdentity = this.profileData.identity || null;
       this.profileSuccess = 'Your personal information has been updated.';
     } catch (error) {
       this.profileError = error instanceof Error ? error.message : 'Unable to save your profile.';
@@ -370,13 +347,7 @@ export class BeeNativePageComponent implements OnInit {
     if (!token || token === this.identityRequestToken) return;
     this.identityRequestToken = token;
     try {
-      const response = await fetch('/api/accounts/me', {
-        credentials: 'same-origin',
-        cache: 'no-store',
-        headers: { authorization: 'Bearer ' + token }
-      });
-      if (!response.ok) throw new Error('Could not load account identity');
-      const result = await response.json();
+      const result = await this.profileService.load(token);
       if (this.vm?.auth?.accessToken === token) this.accountIdentity = result.identity || null;
     } catch {
       this.accountIdentity = null;
