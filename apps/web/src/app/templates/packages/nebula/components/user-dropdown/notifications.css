@@ -1,7 +1,7 @@
 /* Nebula notifications: full-height right drawer, following nebula_messages.png. */
 .nebula-notifications-dropdown { position:relative; display:inline-flex; align-items:center; }
 .nebula-notifications-backdrop { position:fixed; inset:0; z-index:1000; border:0; padding:0; background:rgb(15 23 42 / 12%); cursor:default; animation:nebula-notifications-backdrop-in 180ms ease-out both; }
-.nebula-notifications-panel { position:fixed; top:0; right:0; bottom:0; z-index:1001; display:flex; width:min(405px,100vw); max-width:none; max-height:none; flex-direction:column; overflow:hidden; border:1px solid var(--nebula-color-border); border-radius:0; padding:0; background:var(--nebula-color-surface); box-shadow:0 12px 38px rgb(15 23 42 / 16%); color:var(--nebula-color-muted); animation:nebula-notifications-slide-in 260ms cubic-bezier(.2,.8,.2,1) both; }
+.nebula-notifications-panel { position:fixed; top:0; right:0; bottom:0; z-index:1001; display:flex; width:min(405px,100vw); max-width:none; max-height:none; flex-direction:column; border-radius:0; padding:0; box-shadow:0 12px 38px rgb(15 23 42 / 16%); animation:nebula-notifications-slide-in 260ms cubic-bezier(.2,.8,.2,1) both; }
 .nebula-notifications-heading { display:flex; min-height:54px; flex:none; align-items:center; justify-content:space-between; gap:12px; padding:0 16px; border:0; }
 .nebula-notifications-date { display:flex; min-width:0; align-items:center; gap:10px; }
 .nebula-notifications-date svg { width:18px; height:18px; flex:none; fill:none; stroke:var(--nebula-color-text); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
