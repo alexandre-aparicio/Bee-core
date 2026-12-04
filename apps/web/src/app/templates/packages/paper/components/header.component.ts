@@ -92,7 +92,6 @@ import type { DashboardTemplateContext } from '../../../core/dashboard-template-
       </header>
     </div>
   `,
-  styleUrls: ['../../../../../../../../docs/uno.css'],
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
 })
