@@ -27,8 +27,15 @@ import type { AppComponent } from '../../../../app.component';
           @if (menuOpen) {
             <div class="native-user-panel native-menu tw:py-1" role="menu">
               <div class="native-user-identity native-divider tw:border-b tw:px-4 tw:py-3">
-                <p class="tw:truncate tw:text-sm tw:font-semibold tw:text-slate-900">{{ userName }}</p>
-                <p class="native-muted tw:truncate tw:text-xs">{{ vm.signedEmail }}</p>
+                @if (avatarUrl) {
+                  <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-12 tw:w-12 tw:ring-1 tw:ring-slate-200">
+                } @else {
+                  <span class="native-avatar-fallback tw:h-12 tw:w-12 tw:text-sm">{{ vm.avatarInitials }}</span>
+                }
+                <div class="tw:min-w-0 tw:flex-1">
+                  <p class="tw:truncate tw:text-sm tw:font-semibold tw:text-slate-900">{{ userName }}</p>
+                  <p class="native-muted tw:truncate tw:text-xs">{{ vm.signedEmail }}</p>
+                </div>
               </div>
               <button type="button" role="menuitem" class="native-menu-item native-user-action tw:px-4 tw:text-sm" (click)="openProfile()">Profile</button>
               <button type="button" role="menuitem" class="native-menu-item native-user-action native-user-action--danger tw:px-4 tw:text-sm" (click)="signOut()">Sign out</button>
