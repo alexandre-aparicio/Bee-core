@@ -1,25 +1,59 @@
-/* Bee Nebula shared primitives. Tailwind tw: utilities remain the immutable base. */
-/* Shared Nebula card primitive: rectangular surfaces with restrained elevation. */
-.nebula-card{min-width:0;border:1px solid #e5e7eb;border-radius:4px;background:#fff;box-shadow:0 1px 2px rgb(15 23 42 / 5%);color:#344054}
+/* Bee Nebula shared design primitives.
+   All visual decisions live here or in tokens.css; components compose these primitives. */
+[data-bee-template="nebula"] {
+  --nebula-color-surface: var(--nebula-surface, #fff);
+  --nebula-color-border: var(--nebula-border, #e5e7eb);
+  --nebula-color-muted: var(--nebula-text-muted, #667085);
+  --nebula-color-text: var(--nebula-text, #344054);
+  --nebula-color-heading: var(--nebula-text-strong, #1f2937);
+  --nebula-color-subtle: var(--nebula-surface-subtle, #f8fafc);
+  --nebula-color-hover: var(--bee-surface-hover, #f1f5f9);
+  --nebula-color-focus: var(--bee-focus-ring, #94a3b8);
+  --nebula-control-radius: var(--nebula-radius-control, 3px);
+  --nebula-card-radius: var(--nebula-radius-card, 4px);
+}
 
-[data-bee-template="nebula"] { --nebula-color-surface:#fff; --nebula-color-border:#e5e7eb; --nebula-color-muted:#667085; }
-.nebula-surface{background:var(--nebula-color-surface);color:#344054}.nebula-divider{border-color:var(--nebula-color-border)}
-.nebula-avatar{display:block;flex:none;overflow:hidden;border-radius:9999px;object-fit:cover}
-.nebula-avatar-fallback{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:9999px;background:#e8f1f8;color:#526477;font-weight:600}
-.nebula-menu{overflow:hidden;background:#fff}.nebula-muted{color:var(--nebula-color-muted)}
-.nebula-focus:focus-visible{outline:2px solid #94a3b8;outline-offset:3px}
+/* Surfaces and containers */
+.nebula-surface { background:var(--nebula-color-surface); color:var(--nebula-color-text); }
+.nebula-menu { overflow:hidden; border:1px solid var(--nebula-color-border); background:var(--nebula-color-surface); color:var(--nebula-color-text); box-shadow:var(--nebula-shadow-raised,0 8px 18px rgb(15 23 42 / 12%)); }
+.nebula-card { min-width:0; border:1px solid var(--nebula-color-border); border-radius:var(--nebula-card-radius); background:var(--nebula-color-surface); box-shadow:var(--nebula-shadow,0 1px 2px rgb(15 23 42 / 5%)); color:var(--nebula-color-text); }
+.nebula-divider { border-color:var(--nebula-color-border); }
+.nebula-muted { color:var(--nebula-color-muted); }
 
-/* Shared slim scrollbar primitive for scrollable Nebula panels and lists. */
-.nebula-scrollbar{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
-.nebula-scrollbar::-webkit-scrollbar{width:5px;height:5px}
-.nebula-scrollbar::-webkit-scrollbar-track{background:transparent}
-.nebula-scrollbar::-webkit-scrollbar-thumb{border-radius:9999px;background:#cbd5e1}
-.nebula-scrollbar::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+/* Reusable controls */
+.nebula-button { display:inline-flex; min-height:38px; align-items:center; justify-content:center; gap:8px; border:1px solid var(--nebula-color-text); border-radius:var(--nebula-control-radius); padding:0 16px; background:var(--nebula-color-text); color:var(--nebula-text-inverse,#fff); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.nebula-button:disabled { opacity:.55; cursor:wait; }
+.nebula-field { display:flex; min-width:0; flex-direction:column; gap:7px; color:var(--nebula-color-text); font-size:13px; font-weight:600; }
+.nebula-field input,.nebula-field select,.nebula-field textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--nebula-color-border); border-radius:var(--nebula-control-radius); padding:10px 11px; background:var(--nebula-color-surface); color:var(--nebula-color-text); font:inherit; font-size:14px; }
+.nebula-field input:focus,.nebula-field select:focus,.nebula-field textarea:focus { border-color:var(--nebula-color-focus); outline:0; box-shadow:0 0 0 3px color-mix(in srgb,var(--nebula-color-focus) 18%,transparent); }
+.nebula-state { color:var(--nebula-color-muted); font-size:13px; }
+.nebula-focus:focus-visible { outline:2px solid var(--nebula-color-focus); outline-offset:3px; }
 
-/* Bee Nebula app frame: sidebar and header are independent reusable regions. */
-.nebula-app-shell{display:flex;width:100%;min-height:100vh;overflow:hidden;background:#fff}
-.nebula-main-shell{display:flex;min-width:0;min-height:100vh;flex:1;flex-direction:column}
-.nebula-header-leading{display:flex;align-items:center;gap:24px}
-.nebula-header-leading .nebula-header-icon{width:28px;height:30px}
-.nebula-header-leading .nebula-header-icon svg{width:25px;height:25px}
-@media(max-width:700px){.nebula-app-shell{overflow-x:hidden}.nebula-main-shell{width:100%}.nebula-header-leading{gap:16px}}
+/* Shared identity and scrolling */
+.nebula-avatar { display:block; flex:none; overflow:hidden; border-radius:9999px; object-fit:cover; }
+.nebula-avatar-fallback { display:inline-flex; flex:none; align-items:center; justify-content:center; overflow:hidden; border-radius:9999px; background:var(--nebula-color-hover); color:var(--nebula-color-muted); font-weight:600; }
+.nebula-scrollbar { scrollbar-width:thin; scrollbar-color:var(--bee-border-strong,#cbd5e1) transparent; }
+.nebula-scrollbar::-webkit-scrollbar { width:5px; height:5px; }
+.nebula-scrollbar::-webkit-scrollbar-track { background:transparent; }
+.nebula-scrollbar::-webkit-scrollbar-thumb { border-radius:9999px; background:var(--bee-border-strong,#cbd5e1); }
+.nebula-scrollbar::-webkit-scrollbar-thumb:hover { background:var(--nebula-color-muted); }
+
+/* Application frame */
+.nebula-app-shell { display:flex; width:100%; min-height:100vh; overflow:hidden; background:var(--nebula-bg,#fff); }
+.nebula-main-shell { display:flex; min-width:0; min-height:100vh; flex:1; flex-direction:column; }
+.nebula-header-leading { display:flex; align-items:center; gap:24px; }
+.nebula-header-leading .nebula-header-icon { width:28px; height:30px; }
+.nebula-header-leading .nebula-header-icon svg { width:25px; height:25px; }
+.nebula-page-content { max-width:1120px; margin:0 auto; padding:40px 32px; color:var(--nebula-color-text); }
+.nebula-page-content h1 { margin:0 0 8px; color:var(--nebula-color-heading); font-size:28px; font-weight:650; }
+.nebula-page-content>p { margin:0 0 28px; color:var(--nebula-color-muted); }
+.nebula-content-card { margin:18px 0; padding:24px; }
+.nebula-content-card h2 { margin:0 0 14px; font-size:17px; font-weight:650; }
+.nebula-content-card p { margin:5px 0; color:var(--nebula-color-muted); }
+
+@media(max-width:700px) {
+  .nebula-app-shell { overflow-x:hidden; }
+  .nebula-main-shell { width:100%; }
+  .nebula-header-leading { gap:16px; }
+  .nebula-page-content { padding:28px 16px; }
+}
