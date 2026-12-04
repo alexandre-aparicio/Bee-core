@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation } from '@angular/
   selector: 'bee-template-nebula-layout',
   standalone: true,
   template: '<ng-content></ng-content>',
-  styleUrl: '../styles/native.css',
+  styleUrl: '../styles/nebula.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.Eager,
   host: { 'data-bee-template': 'nebula' }
