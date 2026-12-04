@@ -196,6 +196,7 @@ for (const template of dashboardTemplates) {
         const flyout = sidebar.locator('.settings-nav__children').first();
         await parentItem.hover();
         await expect(flyout).toBeVisible();
+        await expect(flyout.locator('button').first().locator('span').nth(1)).toBeVisible();
         await expect(flyout).toHaveCSS('position', 'absolute');
         const parentBox = await parentItem.boundingBox();
         const flyoutBox = await flyout.boundingBox();
