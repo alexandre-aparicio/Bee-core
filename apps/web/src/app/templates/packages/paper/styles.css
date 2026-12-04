@@ -593,3 +593,316 @@
   cursor: not-allowed;
 }
 
+
+
+/* Paper's own editorial application frame. This intentionally does not reuse
+   the rounded, card-like Midnight shell. */
+.bee-template-package-host--paper .paper-app-shell {
+  --paper-rail-width: 16rem;
+  display: grid;
+  grid-template-columns: var(--paper-rail-width) minmax(0, 1fr);
+  min-height: 100vh;
+  color: var(--paper-ink);
+  background: var(--paper-page);
+  font-family: var(--bee-dashboard-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+}
+.bee-template-package-host--paper .paper-sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: var(--paper-rail-width);
+  height: 100vh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: visible;
+  padding: 1.65rem 1rem 1.25rem;
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper-panel) 94%, var(--paper-accent) 6%);
+  border-inline-end: 1px solid var(--paper-line);
+  box-shadow: none;
+}
+.bee-template-package-host--paper .paper-brand {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 3rem;
+  margin: 0 0 2rem;
+  padding: 0 .45rem;
+  color: var(--paper-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bee-template-package-host--paper .paper-brand__name {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  color: var(--bee-accent-text);
+  background: var(--paper-accent);
+  border-radius: .35rem;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: -.06em;
+}
+.bee-template-package-host--paper .paper-brand__divider {
+  width: 1px;
+  height: 1.6rem;
+  background: var(--paper-line);
+}
+.bee-template-package-host--paper .paper-brand__workspace {
+  color: var(--paper-muted);
+  font-size: .63rem;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+.bee-template-package-host--paper .paper-sidebar h4 {
+  margin: 1.35rem .55rem .45rem;
+  color: var(--paper-muted);
+  font-size: .59rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.bee-template-package-host--paper .paper-sidebar .dash-nav,
+.bee-template-package-host--paper .paper-sidebar .settings-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.55rem;
+  margin: .1rem 0;
+  padding: .55rem .65rem;
+  border: 0;
+  border-radius: .25rem;
+  color: var(--paper-muted);
+  background: transparent;
+  box-shadow: none;
+  font-size: .78rem;
+  font-weight: 550;
+  line-height: 1.25;
+  text-align: start;
+  transition: color .14s ease, background-color .14s ease;
+}
+.bee-template-package-host--paper .paper-sidebar .dash-nav:hover,
+.bee-template-package-host--paper .paper-sidebar .settings-nav:hover {
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper-ink) 5%, transparent);
+}
+.bee-template-package-host--paper .paper-sidebar .dash-nav.active,
+.bee-template-package-host--paper .paper-sidebar .settings-nav.active {
+  color: var(--paper-accent);
+  background: color-mix(in srgb, var(--paper-accent) 9%, transparent);
+  font-weight: 750;
+}
+.bee-template-package-host--paper .paper-sidebar .dash-nav.active::before,
+.bee-template-package-host--paper .paper-sidebar .settings-nav.active::before {
+  position: absolute;
+  inset-block: .35rem;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 0;
+  background: var(--paper-accent);
+  content: "";
+}
+.bee-template-package-host--paper .paper-sidebar .settings-nav > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+}
+.bee-template-package-host--paper .paper-sidebar .settings-nav__chevron {
+  margin-inline-start: auto;
+  color: var(--paper-muted);
+}
+.bee-template-package-host--paper .paper-sidebar .settings-nav__children {
+  gap: .1rem;
+  margin: .25rem 0 .45rem .8rem;
+  padding: .15rem 0 .15rem .7rem;
+  border-inline-start: 1px solid var(--paper-line);
+}
+.bee-template-package-host--paper .paper-sidebar .settings-nav__children button {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.15rem;
+  padding: .4rem .55rem;
+  border: 0;
+  border-radius: .2rem;
+  color: var(--paper-muted);
+  background: transparent;
+  font-size: .72rem;
+  text-align: start;
+}
+.bee-template-package-host--paper .paper-sidebar .settings-nav__children button:hover,
+.bee-template-package-host--paper .paper-sidebar .settings-nav__children button.active {
+  color: var(--paper-accent);
+  background: color-mix(in srgb, var(--paper-accent) 8%, transparent);
+}
+.bee-template-package-host--paper .paper-workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+.bee-template-package-host--paper .paper-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  height: 4.1rem;
+  min-height: 4.1rem;
+  margin: 0;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem);
+  color: var(--paper-muted);
+  background: color-mix(in srgb, var(--paper-panel) 92%, transparent);
+  border-block-end: 1px solid var(--paper-line);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+.bee-template-package-host--paper .paper-header .bee-dash-crumb {
+  margin-inline-end: auto;
+  color: var(--paper-ink);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+.bee-template-package-host--paper .paper-header .paper-desktop-menu-toggle,
+.bee-template-package-host--paper .paper-header .mobile-menu,
+.bee-template-package-host--paper .paper-header .header-icon-button,
+.bee-template-package-host--paper .paper-header .bee-notify-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: .3rem;
+  color: var(--paper-muted);
+  background: transparent;
+}
+.bee-template-package-host--paper .paper-header .paper-desktop-menu-toggle:hover,
+.bee-template-package-host--paper .paper-header .mobile-menu:hover,
+.bee-template-package-host--paper .paper-header .header-icon-button:hover,
+.bee-template-package-host--paper .paper-header .bee-notify-trigger:hover {
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper-ink) 5%, transparent);
+  border-color: var(--paper-line);
+}
+.bee-template-package-host--paper .paper-main {
+  min-width: 0;
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem) 2.5rem;
+  background: var(--paper-page);
+}
+.bee-template-package-host--paper .paper-main-inner {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+.bee-template-package-host--paper .paper-content {
+  width: 100%;
+  margin: 1.75rem auto 2rem;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed {
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .paper-sidebar {
+  width: 5rem;
+  align-items: center;
+  padding-inline: .65rem;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .paper-brand {
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .paper-brand__divider,
+.bee-template-package-host--paper .paper-sidebar-collapsed .paper-brand__workspace,
+.bee-template-package-host--paper .paper-sidebar-collapsed .paper-sidebar h4,
+.bee-template-package-host--paper .paper-sidebar-collapsed .dash-nav > span,
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav > span:last-child {
+  display: none;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .dash-nav,
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav {
+  justify-content: center;
+  width: 3.25rem;
+  min-width: 3.25rem;
+  padding-inline: .4rem;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav > span:first-child {
+  font-size: 0;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children {
+  display: none;
+  position: absolute;
+  z-index: 80;
+  inset-block-start: auto;
+  inset-inline-start: 4.4rem;
+  min-width: 13rem;
+  margin: 0;
+  padding: .5rem;
+  border: 1px solid var(--paper-line);
+  border-radius: .3rem;
+  background: var(--paper-panel);
+  box-shadow: 0 14px 34px rgb(15 23 42 / .16);
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav:hover + .settings-nav__children,
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav:focus-visible + .settings-nav__children,
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children:hover,
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children:focus-within {
+  display: flex;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children button {
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav__children button > span {
+  display: inline-flex;
+}
+.bee-template-package-host--paper .paper-sidebar-collapsed .paper-sidebar {
+  overflow: visible;
+}
+@media (max-width: 900px) {
+  .bee-template-package-host--paper .paper-app-shell,
+  .bee-template-package-host--paper .paper-sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bee-template-package-host--paper .paper-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 70;
+    width: min(17rem, 86vw);
+    transform: translateX(-105%);
+    transition: transform .2s ease;
+  }
+  .bee-template-package-host--paper .paper-app-shell.menu-open .paper-sidebar {
+    transform: translateX(0);
+  }
+  .bee-template-package-host--paper .paper-sidebar-collapsed .paper-sidebar {
+    align-items: stretch;
+    width: min(17rem, 86vw);
+  }
+  .bee-template-package-host--paper .paper-sidebar-collapsed .paper-brand__divider,
+  .bee-template-package-host--paper .paper-sidebar-collapsed .paper-brand__workspace,
+  .bee-template-package-host--paper .paper-sidebar-collapsed .paper-sidebar h4,
+  .bee-template-package-host--paper .paper-sidebar-collapsed .dash-nav > span,
+  .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav > span:last-child {
+    display: initial;
+  }
+  .bee-template-package-host--paper .paper-sidebar-collapsed .dash-nav,
+  .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .bee-template-package-host--paper .paper-sidebar-collapsed .settings-nav > span:first-child {
+    font-size: inherit;
+  }
+  .bee-template-package-host--paper .paper-desktop-menu-toggle { display: none; }
+}
