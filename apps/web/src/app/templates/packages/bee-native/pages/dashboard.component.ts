@@ -33,8 +33,14 @@ type NativeNotification = {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../components/user-dropdown/user-dropdown.component.css',
   template: `
-    <div class="tw:min-h-screen tw:bg-white tw:text-slate-700">
-      <header class="native-header tw:flex tw:h-[74px] tw:items-center tw:justify-end tw:border-b tw:border-slate-200 tw:bg-white tw:px-4">
+    <div class="native-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
+      <bee-native-sidebar [vm]="vm" [collapsed]="sidebarCollapsed"></bee-native-sidebar>
+      <div class="native-main-shell">
+      <header class="native-header tw:flex tw:h-[74px] tw:items-center tw:justify-between tw:border-b tw:border-slate-200 tw:bg-white tw:px-4">
+        <div class="native-header-leading">
+          <button type="button" class="native-header-icon native-focus" aria-label="Collapse or expand navigation" [attr.aria-expanded]="!sidebarCollapsed" (click)="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <button type="button" class="native-header-icon native-focus" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+        </div>
         <div class="native-header-tools tw:flex tw:items-center tw:gap-7">
           <div class="native-notifications-dropdown">
             <button type="button" class="native-header-icon native-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
@@ -169,6 +175,7 @@ type NativeNotification = {
       } @else if (currentPage === 'activity') {
         <main class="native-page-content"><h1>Activity Log</h1><p>Review your recent account activity.</p><section class="native-content-card"><p>Your activity history will appear here when available.</p></section></main>
       }
+      </div>
     </div>
   `
 })
