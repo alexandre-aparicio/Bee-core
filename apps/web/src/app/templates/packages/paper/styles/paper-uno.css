@@ -174,8 +174,8 @@
   background: var(--bee-surface, var(--color-white));
   box-shadow: var(--bee-shadow-raised, 0 12px 30px rgb(15 23 42 / 14%));
 }
-:scope .paper-sidebar-collapsed .settings-nav:hover + .settings-nav__children,
-:scope .paper-sidebar-collapsed .settings-nav:focus-visible + .settings-nav__children,
+:scope .paper-sidebar-collapsed .paper-nav-group:hover > .settings-nav__children,
+:scope .paper-sidebar-collapsed .paper-nav-group:focus-within > .settings-nav__children,
 :scope .paper-sidebar-collapsed .settings-nav__children:hover,
 :scope .paper-sidebar-collapsed .settings-nav__children:focus-within {
   display: flex;
