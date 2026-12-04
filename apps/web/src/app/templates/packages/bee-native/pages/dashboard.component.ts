@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
 import type { AppComponent } from '../../../../app.component';
+
+type AccountIdentity = {
+  displayName?: string;
+  person?: {
+    preferredName?: string;
+    legalFirstName?: string;
+    legalLastName?: string;
+  };
+};
 
 @Component({
   selector: 'bee-template-bee-native-page',
@@ -16,14 +25,14 @@ import type { AppComponent } from '../../../../app.component';
           <div class="native-user-dropdown">
             <button type="button" class="native-user-trigger native-focus tw:flex tw:items-center tw:gap-3" aria-label="Open user menu" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu()">
               @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-10 tw:w-10"> }
-              @else { <span class="native-avatar-fallback tw:h-10 tw:w-10 tw:text-sm">{{ vm.avatarInitials }}</span> }
-              <span class="native-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">Super Admin</span><strong class="tw:text-base">{{ userName }}</strong></span>
+              @else { <span class="native-avatar-fallback tw:h-10 tw:w-10 tw:text-sm">{{ avatarInitials }}</span> }
+              <span class="native-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">{{ roleLabel }}</span><strong class="tw:text-base">{{ userName }}</strong></span>
             </button>
             @if (menuOpen) {
               <div class="native-user-panel native-menu" role="menu">
                 <div class="native-user-identity native-divider">
                   @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-[50px] tw:w-[50px]"> }
-                  @else { <span class="native-avatar-fallback tw:h-[50px] tw:w-[50px] tw:text-base">{{ vm.avatarInitials }}</span> }
+                  @else { <span class="native-avatar-fallback tw:h-[50px] tw:w-[50px] tw:text-base">{{ avatarInitials }}</span> }
                   <div class="tw:min-w-0 tw:flex-1"><p class="native-identity-name">{{ userName }}</p><p class="native-identity-email">{{ vm.signedEmail }}</p></div>
                 </div>
                 <nav class="native-user-actions" aria-label="User menu">
@@ -38,7 +47,7 @@ import type { AppComponent } from '../../../../app.component';
         </div>
       </header>
       @if (currentPage === 'profile') {
-        <main class="native-page-content"><h1>Profile</h1><p>Manage your personal profile information.</p><section class="native-content-card"><div class="native-profile-heading">@if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-16 tw:w-16"> } @else { <span class="native-avatar-fallback tw:h-16 tw:w-16">{{ vm.avatarInitials }}</span> }<div><h2>{{ userName }}</h2><p>{{ vm.signedEmail }}</p></div></div></section></main>
+        <main class="native-page-content"><h1>Profile</h1><p>Manage your personal profile information.</p><section class="native-content-card"><div class="native-profile-heading">@if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-16 tw:w-16"> } @else { <span class="native-avatar-fallback tw:h-16 tw:w-16">{{ avatarInitials }}</span> }<div><h2>{{ userName }}</h2><p>{{ vm.signedEmail }}</p></div></div></section></main>
       } @else if (currentPage === 'account-settings') {
         <main class="native-page-content"><h1>Account Settings</h1><p>Manage your account preferences and security.</p><section class="native-content-card"><h2>Account information</h2><p>{{ userName }}</p><p>{{ vm.signedEmail }}</p></section><section class="native-content-card"><h2>Security</h2><p>Account security settings will be available here.</p></section></main>
       } @else if (currentPage === 'activity') {
@@ -47,18 +56,93 @@ import type { AppComponent } from '../../../../app.component';
     </div>
   `
 })
-export class BeeNativePageComponent {
+export class BeeNativePageComponent implements OnInit {
   @Input({ required: true }) vm!: AppComponent;
   menuOpen = false;
+  accountIdentity: AccountIdentity | null = null;
+  private identityRequestToken = '';
+
   constructor(private readonly element: ElementRef<HTMLElement>) {}
-  get avatarUrl(): string { const user=this.vm.auth?.user; return user?.avatarUrl || user?.avatar_url || user?.photoUrl || user?.imageUrl || ''; }
-  get userName(): string { return this.vm.auth?.user?.name || this.vm.auth?.user?.displayName || this.vm.firstName; }
-  get currentPage(): string { if(this.vm.path==='/dashboard/profile') return 'profile'; if(this.vm.path==='/dashboard/account-settings') return 'account-settings'; if(this.vm.path==='/dashboard/activity') return 'activity'; return 'dashboard'; }
-  toggleMenu(): void { this.menuOpen=!this.menuOpen; }
-  openProfile(): void { this.menuOpen=false; this.vm.navigateSection('profile'); }
-  openAccountSettings(): void { this.menuOpen=false; this.vm.navigateSection('account-settings'); }
-  openActivity(): void { this.menuOpen=false; this.vm.navigateSection('activity'); }
-  signOut(): void { this.menuOpen=false; void this.vm.logout(); }
-  @HostListener('document:click',['$event']) closeOnOutsideClick(event:MouseEvent):void { if(this.menuOpen&&!this.element.nativeElement.contains(event.target as Node)) this.menuOpen=false; }
-  @HostListener('document:keydown.escape') closeOnEscape():void { this.menuOpen=false; }
+
+  ngOnInit(): void { void this.loadAccountIdentity(); }
+
+  private async loadAccountIdentity(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || token === this.identityRequestToken) return;
+    this.identityRequestToken = token;
+    try {
+      const response = await fetch('/api/accounts/me', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { authorization: 'Bearer ' + token }
+      });
+      if (!response.ok) throw new Error('Could not load account identity');
+      const result = await response.json();
+      if (this.vm?.auth?.accessToken === token) this.accountIdentity = result.identity || null;
+    } catch {
+      // Keep the dashboard available; use the authenticated session fallback if
+      // the optional account identity endpoint is temporarily unavailable.
+      this.accountIdentity = null;
+    }
+  }
+
+  get avatarUrl(): string {
+    const user = this.vm.auth?.user;
+    return user?.avatarUrl || user?.avatar_url || user?.photoUrl || user?.imageUrl || '';
+  }
+
+  get userName(): string {
+    const person = this.accountIdentity?.person;
+    const preferredName = person?.preferredName?.trim();
+    if (preferredName) return preferredName;
+    const legalName = [person?.legalFirstName, person?.legalLastName].filter(Boolean).join(' ').trim();
+    if (legalName) return legalName;
+    return this.accountIdentity?.displayName?.trim() || this.vm.signedEmail;
+  }
+
+  get avatarInitials(): string {
+    const parts = this.userName.trim().split(/\\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0]?.slice(0, 2) || 'U').toUpperCase();
+  }
+
+  get roleLabel(): string {
+    if (this.vm.auth?.platformRole === 'superadmin') return 'Super Admin';
+    const workspaceRole = String(this.vm.activeCompanyRole || '').trim();
+    if (workspaceRole && workspaceRole !== 'Workspace') return this.formatRole(workspaceRole);
+    const roles = Array.isArray(this.vm.auth?.user?.roles) ? this.vm.auth.user.roles : [];
+    return roles.length ? this.formatRole(String(roles[0])) : 'User';
+  }
+
+  private formatRole(role: string): string {
+    const labels: Record<string, string> = {
+      admin: 'Admin',
+      manager: 'Manager',
+      member: 'Member',
+      guest: 'Guest',
+      user: 'User',
+      service: 'Service'
+    };
+    return labels[role.toLowerCase()] || role;
+  }
+
+  get currentPage(): string {
+    if (this.vm.path === '/dashboard/profile') return 'profile';
+    if (this.vm.path === '/dashboard/account-settings') return 'account-settings';
+    if (this.vm.path === '/dashboard/activity') return 'activity';
+    return 'dashboard';
+  }
+
+  toggleMenu(): void { this.menuOpen = !this.menuOpen; }
+  openProfile(): void { this.menuOpen = false; this.vm.navigateSection('profile'); }
+  openAccountSettings(): void { this.menuOpen = false; this.vm.navigateSection('account-settings'); }
+  openActivity(): void { this.menuOpen = false; this.vm.navigateSection('activity'); }
+  signOut(): void { this.menuOpen = false; void this.vm.logout(); }
+
+  @HostListener('document:click', ['$event'])
+  closeOnOutsideClick(event: MouseEvent): void {
+    if (this.menuOpen && !this.element.nativeElement.contains(event.target as Node)) this.menuOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void { this.menuOpen = false; }
 }
