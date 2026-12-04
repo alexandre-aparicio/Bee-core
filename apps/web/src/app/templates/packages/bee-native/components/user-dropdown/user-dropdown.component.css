@@ -1,0 +1,52 @@
+/*
+ * Bee Native — user dropdown component styles.
+ * Shared appearance comes from styles/native.css; Tailwind utilities remain in the template.
+ */
+.native-user-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.native-user-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.native-user-panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: 0;
+  z-index: 50;
+  width: min(20rem, calc(100vw - 2rem));
+}
+
+.native-user-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.native-user-actions {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0.25rem;
+}
+
+.native-user-action {
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+}
+
+.native-user-action--danger {
+  color: var(--native-color-danger);
+}
+
+.native-user-action--danger:hover {
+  background: #fef2f2;
+}
