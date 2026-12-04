@@ -967,16 +967,13 @@
   }
 
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-brand::before {
-    content: "B";
-    display: grid;
-    place-items: center;
+    content: "";
+    display: block;
     width: 40px;
-    height: 40px;
-    color: #2563eb;
-    background: rgb(37 99 235 / 10%);
-    border-radius: 12px;
-    font-size: 21px;
-    font-weight: 800;
+    height: 34px;
+    flex: 0 0 40px;
+    background: #2563eb;
+    clip-path: polygon(0 72%, 58% 0, 100% 100%, 75% 100%, 56% 48%, 16% 100%);
   }
 
   .bee-template-package-host--paper .bee-dash-dashboard.sidebar-collapsed .bee-dash-sidebar h4,
