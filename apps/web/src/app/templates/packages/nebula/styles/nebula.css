@@ -19,6 +19,7 @@
 .nebula-card { min-width:0; border:1px solid var(--nebula-color-border); border-radius:var(--nebula-card-radius); background:var(--nebula-color-surface); box-shadow:var(--nebula-shadow,0 1px 2px rgb(15 23 42 / 5%)); color:var(--nebula-color-text); }
 .nebula-divider { border-color:var(--nebula-color-border); }
 .nebula-muted { color:var(--nebula-color-muted); }
+.nebula-icon-button { display:grid; width:28px; height:28px; flex:none; place-items:center; border:0; border-radius:7px; padding:0; background:transparent; color:var(--nebula-color-muted); cursor:pointer; }
 
 /* Reusable controls */
 .nebula-button { display:inline-flex; min-height:38px; align-items:center; justify-content:center; gap:8px; border:1px solid var(--nebula-color-text); border-radius:var(--nebula-control-radius); padding:0 16px; background:var(--nebula-color-text); color:var(--nebula-text-inverse,#fff); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
@@ -45,11 +46,7 @@
 .nebula-header-leading .nebula-header-icon { width:28px; height:30px; }
 .nebula-header-leading .nebula-header-icon svg { width:25px; height:25px; }
 .nebula-page-content { max-width:1120px; margin:0 auto; padding:40px 32px; color:var(--nebula-color-text); }
-.nebula-page-content h1 { margin:0 0 8px; color:var(--nebula-color-heading); font-size:28px; font-weight:650; }
-.nebula-page-content>p { margin:0 0 28px; color:var(--nebula-color-muted); }
-.nebula-content-card { margin:18px 0; padding:24px; }
-.nebula-content-card h2 { margin:0 0 14px; font-size:17px; font-weight:650; }
-.nebula-content-card p { margin:5px 0; color:var(--nebula-color-muted); }
+
 
 @media(max-width:700px) {
   .nebula-app-shell { overflow-x:hidden; }
