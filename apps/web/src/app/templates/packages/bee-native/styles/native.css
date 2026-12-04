@@ -5,3 +5,10 @@
 .native-avatar-fallback{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:9999px;background:#e8f1f8;color:#526477;font-weight:600}
 .native-menu{overflow:hidden;background:#fff}.native-muted{color:var(--native-color-muted)}
 .native-focus:focus-visible{outline:2px solid #94a3b8;outline-offset:3px}
+
+/* Shared slim scrollbar primitive for scrollable Native panels and lists. */
+.native-scrollbar{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+.native-scrollbar::-webkit-scrollbar{width:5px;height:5px}
+.native-scrollbar::-webkit-scrollbar-track{background:transparent}
+.native-scrollbar::-webkit-scrollbar-thumb{border-radius:9999px;background:#cbd5e1}
+.native-scrollbar::-webkit-scrollbar-thumb:hover{background:#94a3b8}
