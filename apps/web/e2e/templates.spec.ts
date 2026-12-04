@@ -197,6 +197,7 @@ for (const template of dashboardTemplates) {
         await parentItem.hover();
         await expect(flyout).toBeVisible();
         await expect(flyout).toHaveCSS('position', 'absolute');
+        await saveScreenshot(page, 'dashboard', 'paper', mode, 'sidebar-collapsed');
         await sidebarToggle.click();
         await expect(shell).not.toHaveClass(/paper-sidebar-collapsed/);
       }
