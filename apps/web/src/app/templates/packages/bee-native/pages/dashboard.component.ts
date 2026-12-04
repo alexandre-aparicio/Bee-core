@@ -7,11 +7,11 @@ import type { AppComponent } from '../../../../app.component';
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="tw:flex tw:min-h-screen tw:flex-col tw:bg-white tw:text-slate-900">
-      <header class="tw:flex tw:h-16 tw:shrink-0 tw:items-center tw:justify-end tw:border-b tw:border-slate-200 tw:px-4 sm:tw:px-6">
+      <header class="tw:flex tw:h-16 tw:shrink-0 tw:items-center tw:justify-end tw:border-b tw:border-slate-200 tw:px-4 tw:sm:px-6">
         <div class="tw:relative">
           <button
             type="button"
-            class="tw:flex tw:items-center tw:justify-center tw:rounded-full tw:outline-none tw:ring-offset-2 tw:focus-visible:ring-2 focus-visible:tw:ring-slate-400"
+            class="tw:flex tw:items-center tw:justify-center tw:rounded-full tw:outline-none tw:ring-offset-2 tw:focus-visible:ring-2 tw:focus-visible:ring-slate-400"
             aria-label="Open user menu"
             [attr.aria-expanded]="menuOpen"
             aria-haspopup="menu"
