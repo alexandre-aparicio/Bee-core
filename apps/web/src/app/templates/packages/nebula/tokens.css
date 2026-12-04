@@ -112,6 +112,18 @@ html[data-bee-active-template="nebula"][data-bee-active-mode="light"] {
   --nebula-radius-control: 3px;
   --nebula-radius-card: 4px;
   --nebula-header-foreground: #ffffff;
+  --nebula-sidebar-background: #f3f4f6;
+  --nebula-search-background: #e9eef6;
+  --nebula-control-hover: #f2f4f7;
+  --nebula-icon-muted: #9aa3b2;
+  --nebula-menu-text: #566174;
+  --nebula-danger-strong: #b42318;
+  --nebula-category-security-bg: #fee2e2;
+  --nebula-category-security-text: #dc2626;
+  --nebula-category-calendar-bg: #dbeafe;
+  --nebula-category-calendar-text: #2563eb;
+  --nebula-notification-dot: #2563eb;
+
 
 }
 
@@ -229,5 +241,17 @@ html[data-bee-active-template="nebula"][data-bee-active-mode="dark"] {
   --nebula-radius-control: 3px;
   --nebula-radius-card: 4px;
   --nebula-header-foreground: #ffffff;
+  --nebula-sidebar-background: var(--bee-surface-subtle);
+  --nebula-search-background: var(--bee-surface-subtle);
+  --nebula-control-hover: var(--bee-surface-hover);
+  --nebula-icon-muted: var(--bee-text-subtle);
+  --nebula-menu-text: var(--bee-text-muted);
+  --nebula-danger-strong: var(--bee-status-danger);
+  --nebula-category-security-bg: var(--bee-status-danger-soft);
+  --nebula-category-security-text: var(--bee-status-danger);
+  --nebula-category-calendar-bg: var(--bee-accent-soft);
+  --nebula-category-calendar-text: var(--bee-accent);
+  --nebula-notification-dot: var(--bee-accent);
+
 
 }
