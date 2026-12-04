@@ -120,3 +120,32 @@ A template may choose how and where to render a capability, but it must not deci
 ## Completion definition
 
 The rebuild is complete only when Paper and Midnight own independent presentation implementations, both consume the same presentation-neutral Core contracts, all existing Core behavior is preserved, the Uno reference is faithfully implemented in Paper, style isolation is proven, and all required CI checks pass on the final PR commit.
+
+
+## Phase 0 inventory — verified against clean `main`
+
+The following is the starting-point inventory, not an endorsement of the current shared-shell architecture:
+
+| Area | Current state on `main` | Rebuild implication |
+|---|---|---|
+| Paper page | `paper/pages/dashboard.component.ts` is a 17-line wrapper around `BeeDashboardPageComponent`. | Replace it with Paper-owned composition; do not extend the wrapper. |
+| Midnight page | `midnight/pages/dashboard.component.ts` is also a wrapper around `BeeDashboardPageComponent`. | Give Midnight its own composition while preserving its existing appearance. |
+| Glass page | Also wraps the shared dashboard page. | Keep outside the Paper visual rebuild unless the new neutral contracts require a compatibility update. |
+| Shared dashboard page | `packages/shared/dashboard-page.component.ts` is a single 17 KB component that renders the shell, sidebar, header, navigation and feature content. | Decompose its responsibilities; it cannot remain the shared visual dashboard. |
+| Core application facade | `app.component.ts` is approximately 40 KB / 598 lines and combines application/session state, navigation descriptors, permission decisions, template controls and many dashboard actions. | Extract a presentation-neutral dashboard facade in a controlled way; avoid copying this state into template packages. |
+| Base CSS | `base/base.css` is approximately 24 KB / 650 lines and includes `.bee-dash-shell`, `.bee-dash-sidebar`, `.bee-dash-header`, `.bee-dash-content` and navigation presentation. | Separate neutral mounting primitives from dashboard presentation. |
+| Template runtime | `template-engine.service.ts` owns registration, selection, preview/install lifecycle, mode changes and active-surface synchronization. | Preserve this runtime; it should not own dashboard markup. |
+| Package registration | `packages/index.ts` registers Midnight, Paper and the other packages. | Preserve stable manifest IDs, targets, slots and mode declarations. |
+| Uno reference | `docs/uno.html` is approximately 287 KB / 618 lines; `docs/uno.css` is approximately 286 KB. | Inspect the actual reference structure and CSS layers before porting; do not assume all generated utility output is required unchanged. |
+| Existing browser tests | `e2e/templates.spec.ts` asserts shared selectors such as `.bee-dash-main` and `.bee-dash-company-switcher`. | Replace structural assumptions with template contract assertions and Paper/Midnight-specific behavior tests. |
+| Existing template docs | `docs/template-authoring.md` and `docs/tailwind-template-system.md` explicitly describe a shared visual shell and shared dashboard markup. | Reconcile these docs with the new independent-presentation contract as implementation lands. |
+
+### Phase 0 conclusions
+
+1. The current coupling is architectural: Paper and Midnight do not own their page composition; both delegate to the same shared dashboard page.
+2. The shared component currently mixes shell rendering with feature composition. It is not safe to move wholesale into either template.
+3. `AppComponent` is the current source of much of the state and behavior. Phase 1 must expose stable typed contracts without moving authorization or API responsibilities into templates.
+4. The current E2E suite codifies the shared shell. It must evolve alongside the refactor; keeping those selectors as the acceptance contract would force the old architecture to remain.
+5. The existing authoring and Tailwind documents are historical guidance that conflicts with the user's new architectural requirement. The clean rebuild contract in this document takes precedence and those documents must be updated during the relevant phase.
+
+**Phase 0 gate:** inventory completed. The next permitted work is Phase 1: extract and test the headless Core contracts. No Paper visual implementation should begin before those contracts exist.
