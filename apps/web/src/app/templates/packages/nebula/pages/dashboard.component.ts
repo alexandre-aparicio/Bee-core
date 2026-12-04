@@ -129,48 +129,48 @@ type NebulaNotification = {
           </div>
           <div profile-content>
           @if (profileLoading) {
-            <div class="nebula-profile-state">Loading profile…</div>
+            <div class="nebula-empty-state">Loading profile…</div>
           } @else if (profileData) {
-            @if (profileError) { <p class="nebula-profile-message nebula-profile-message--error" role="alert">{{ profileError }}</p> }
-            @if (profileSuccess) { <p class="nebula-profile-message nebula-profile-message--success" role="status">{{ profileSuccess }}</p> }
-            <div class="nebula-profile-grid">
-              <section class="nebula-card nebula-profile-card">
-                <div class="nebula-profile-card-heading"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
+            @if (profileError) { <p class="nebula-feedback nebula-feedback--error" role="alert">{{ profileError }}</p> }
+            @if (profileSuccess) { <p class="nebula-feedback nebula-feedback--success" role="status">{{ profileSuccess }}</p> }
+            <div class="nebula-grid nebula-grid--two">
+              <section class="nebula-card nebula-card--padded">
+                <div class="nebula-card-header"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
                 <form (ngSubmit)="saveProfile($event)">
-                  <div class="nebula-profile-fields">
+                  <div class="nebula-form-grid">
                     <label class="nebula-field">Legal first name
                       <input name="legalFirstName" [(ngModel)]="profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
                     </label>
                     <label class="nebula-field">Legal last name
                       <input name="legalLastName" [(ngModel)]="profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
                     </label>
-                    <label class="nebula-field nebula-profile-field-wide">Preferred name
+                    <label class="nebula-field nebula-form-grid__wide">Preferred name
                       <input name="preferredName" [(ngModel)]="profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
-                      <small>This name is used across Bee Nebula when available.</small>
+                      <small class="nebula-field-hint">This name is used across Bee Nebula when available.</small>
                     </label>
                   </div>
-                  <div class="nebula-profile-actions"><button type="submit" class="nebula-button" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
+                  <div class="nebula-form-actions"><button type="submit" class="nebula-button" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
                 </form>
               </section>
-              <section class="nebula-card nebula-profile-card">
-                <div class="nebula-profile-card-heading"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
-                <div class="nebula-profile-details">
+              <section class="nebula-card nebula-card--padded">
+                <div class="nebula-card-header"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
+                <div class="nebula-data-list">
                   <div><span>Email address</span><strong>{{ profileData.account?.email || vm.signedEmail }}</strong></div>
                   <div><span>Account status</span><strong>{{ profileData.account?.status || 'Not available' }}</strong></div>
                   <div><span>Member since</span><strong>{{ profileCreatedAt }}</strong></div>
                 </div>
               </section>
-              <section class="nebula-card nebula-profile-card">
-                <div class="nebula-profile-card-heading"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
+              <section class="nebula-card nebula-card--padded">
+                <div class="nebula-card-header"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
                 <div class="nebula-profile-workspace">
                   <span>{{ workspaceInitial }}</span>
                   <div><strong>{{ vm.activeCompanyName || 'No active workspace' }}</strong><small>{{ roleLabel }}</small></div>
                 </div>
-                <p class="nebula-profile-note">Workspace roles and permissions are managed by your workspace administrator.</p>
+                <p class="nebula-note">Workspace roles and permissions are managed by your workspace administrator.</p>
               </section>
             </div>
           } @else {
-            <div class="nebula-profile-state">Profile information is unavailable.</div>
+            <div class="nebula-empty-state">Profile information is unavailable.</div>
           }
           </div>
         </bee-profile-base>
