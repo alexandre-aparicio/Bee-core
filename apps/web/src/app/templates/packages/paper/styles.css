@@ -560,3 +560,36 @@
     padding: 17px;
   }
 }
+
+/* Normalize unclassed content actions as well as component-owned buttons.
+   This prevents browser-default controls in lightweight module views. */
+.bee-template-package-host--paper .bee-dash-content button:not([class]):not(:disabled) {
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid var(--paper-line);
+  border-radius: 7px;
+  color: var(--paper-ink);
+  background: var(--paper-panel);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.bee-template-package-host--paper .bee-dash-content button:not([class]):not(:disabled):hover {
+  border-color: var(--paper-accent);
+  background: var(--paper-panel-soft);
+}
+
+.bee-template-package-host--paper .bee-dash-content button:not([class]):not(:disabled):focus-visible {
+  outline: 2px solid var(--bee-focus-ring);
+  outline-offset: 2px;
+}
+
+.bee-template-package-host--paper .bee-dash-content button:not([class]):disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
