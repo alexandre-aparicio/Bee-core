@@ -134,18 +134,18 @@ type NebulaNotification = {
                 <div class="nebula-profile-card-heading"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
                 <form (ngSubmit)="saveProfile($event)">
                   <div class="nebula-profile-fields">
-                    <label>Legal first name
+                    <label class="nebula-field">Legal first name
                       <input name="legalFirstName" [(ngModel)]="profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
                     </label>
-                    <label>Legal last name
+                    <label class="nebula-field">Legal last name
                       <input name="legalLastName" [(ngModel)]="profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
                     </label>
-                    <label class="nebula-profile-field-wide">Preferred name
+                    <label class="nebula-field nebula-profile-field-wide">Preferred name
                       <input name="preferredName" [(ngModel)]="profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
                       <small>This name is used across Bee Nebula when available.</small>
                     </label>
                   </div>
-                  <div class="nebula-profile-actions"><button type="submit" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
+                  <div class="nebula-profile-actions"><button type="submit" class="nebula-button" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
                 </form>
               </section>
               <section class="nebula-card nebula-profile-card">
