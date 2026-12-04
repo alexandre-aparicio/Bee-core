@@ -90,6 +90,28 @@ html[data-bee-active-template="nebula"][data-bee-active-mode="light"] {
   --bee-input-placeholder: #64748b;
   --bee-qr-dark: #111111;
   --bee-qr-light: #ffffff;
+  --nebula-bg: var(--bee-bg);
+  --nebula-surface: var(--bee-surface);
+  --nebula-surface-raised: var(--bee-surface-raised);
+  --nebula-surface-subtle: var(--bee-surface-subtle);
+  --nebula-text: #344054;
+  --nebula-text-strong: var(--bee-text);
+  --nebula-text-muted: #667085;
+  --nebula-text-subtle: var(--bee-text-subtle);
+  --nebula-text-inverse: #ffffff;
+  --nebula-border: #e5e7eb;
+  --nebula-border-strong: var(--bee-border-strong);
+  --nebula-accent: var(--bee-accent);
+  --nebula-accent-soft: var(--bee-accent-soft);
+  --nebula-danger: var(--bee-status-danger);
+  --nebula-danger-soft: var(--bee-status-danger-soft);
+  --nebula-success: var(--bee-status-success);
+  --nebula-success-soft: var(--bee-status-success-soft);
+  --nebula-shadow: var(--bee-shadow);
+  --nebula-shadow-raised: var(--bee-shadow-raised);
+  --nebula-radius-control: 3px;
+  --nebula-radius-card: 4px;
+  --nebula-header-foreground: #ffffff;
 
 }
 
@@ -185,5 +207,27 @@ html[data-bee-active-template="nebula"][data-bee-active-mode="dark"] {
   --bee-input-placeholder: #b3a99c;
   --bee-qr-dark: #111111;
   --bee-qr-light: #ffffff;
+  --nebula-bg: var(--bee-bg);
+  --nebula-surface: var(--bee-surface);
+  --nebula-surface-raised: var(--bee-surface-raised);
+  --nebula-surface-subtle: var(--bee-surface-subtle);
+  --nebula-text: #f1ece4;
+  --nebula-text-strong: var(--bee-text);
+  --nebula-text-muted: #b3a99c;
+  --nebula-text-subtle: var(--bee-text-subtle);
+  --nebula-text-inverse: #080a12;
+  --nebula-border: #4a433a;
+  --nebula-border-strong: var(--bee-border-strong);
+  --nebula-accent: var(--bee-accent);
+  --nebula-accent-soft: var(--bee-accent-soft);
+  --nebula-danger: var(--bee-status-danger);
+  --nebula-danger-soft: var(--bee-status-danger-soft);
+  --nebula-success: var(--bee-status-success);
+  --nebula-success-soft: var(--bee-status-success-soft);
+  --nebula-shadow: var(--bee-shadow);
+  --nebula-shadow-raised: var(--bee-shadow-raised);
+  --nebula-radius-control: 3px;
+  --nebula-radius-card: 4px;
+  --nebula-header-foreground: #ffffff;
 
 }
