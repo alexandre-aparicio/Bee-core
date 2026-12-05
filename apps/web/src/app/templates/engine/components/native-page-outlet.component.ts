@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import type { BeeNativeTemplatePageId } from '../native-page.registry';
 import { nativeTemplatePageForId } from '../native-page.registry';
+import { DEFAULT_PROFILE_CONFIG } from '../profile-config.types';
+import type { BeeTemplateProfileConfig, BeeNativeProfileFormVariant } from '../profile-config.types';
+import { PROFILE_CONFIGS } from '../../packages';
 import { BeeNativePageHeaderComponent, type BeePageHeaderTemplateId } from './native-page-header.component';
 import { BeeNativeProfileComponent, type BeeNativeProfileFormMode } from './native-profile.component';
 
@@ -31,9 +34,16 @@ export class BeeNativePageOutletComponent {
   @Input() workspaceName = '';
   @Input() workspaceRole = '';
 
+  get profileConfig(): BeeTemplateProfileConfig {
+    return (this.templateId && PROFILE_CONFIGS[this.templateId]) || DEFAULT_PROFILE_CONFIG;
+  }
+
+  get profileElement(): BeeNativeProfileFormVariant {
+    return this.profileConfig.elements.personal;
+  }
+
   get profileMode(): BeeNativeProfileFormMode {
-    // The selected template chooses the interaction variant, not the profile data contract.
-    return this.templateId === 'obsidian' ? 'modal' : 'form';
+    return this.profileElement === 'form-user-profile-modal' ? 'modal' : 'form';
   }
 
   get page() {
