@@ -3,10 +3,38 @@
   --bee-native-sidebar-expanded: 248px;
   --bee-native-sidebar-collapsed: 68px;
   position: relative;
-  display: flex;
+  display: block;
   min-width: 0;
   overflow-x: clip;
   background: var(--bee-app-bg, var(--bee-surface, #f8fafc));
+}
+
+.bee-native-layout__topbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 24px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--bee-border, #e2e8f0);
+}
+
+.bee-native-layout__topbar > bee-native-user-header {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.bee-native-layout__body {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: calc(100vh - 64px);
 }
 
 .bee-native-layout__content {
@@ -87,6 +115,17 @@
   .bee-native-layout {
     display: block;
     min-height: 100vh;
+  }
+
+  .bee-native-layout__topbar {
+    min-height: 60px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .bee-native-layout__body {
+    display: block;
+    min-height: calc(100vh - 60px);
   }
 
   .bee-native-layout__sidebar {
