@@ -38,3 +38,5 @@
   .nebula-form-grid { grid-template-columns:1fr; }
   .nebula-form-grid__wide { grid-column:auto; }
 }
+
+@media(max-width:520px) { .nebula-form-actions .nebula-button { width:100%; } }
