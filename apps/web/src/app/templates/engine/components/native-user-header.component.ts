@@ -65,15 +65,7 @@ export class BeeNativeUserHeaderComponent {
   @Output() routeRequested = new EventEmitter<string>();
   menuOpen = false;
 
-  constructor(readonly templates: BeeTemplateEngine, private readonly elementRef: ElementRef<HTMLElement>) {}
-
-  @HostListener('document:click', ['$event'])
-  closeOnOutsideClick(event: MouseEvent): void {
-    if (this.menuOpen && !this.elementRef.nativeElement.contains(event.target as Node)) this.menuOpen = false;
-  }
-
-  @HostListener('document:keydown.escape')
-  closeOnEscape(): void { this.menuOpen = false; }
+  constructor(readonly templates: BeeTemplateEngine) {}
 
   get avatarColorClass(): string {
     const palette = ['bee-avatar-color-1', 'bee-avatar-color-2', 'bee-avatar-color-3', 'bee-avatar-color-4', 'bee-avatar-color-5', 'bee-avatar-color-6'];
