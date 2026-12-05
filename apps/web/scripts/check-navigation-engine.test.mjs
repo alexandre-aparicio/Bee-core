@@ -140,19 +140,18 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
 
   assert.match(registry, /'notification-bell'/);
   assert.match(registry, /'notification-dropdown'/);
-  assert.match(aura, /'notification-bell': \\{\\}/);
-  assert.match(aura, /'notification-dropdown': \\{\\}/);
+  assert.match(aura, /'notification-bell': \{\}/);
+  assert.match(aura, /'notification-dropdown': \{\}/);
   assert.doesNotMatch(auraUnstyled, /notification-(bell|dropdown)/);
   assert.match(header, /BeeNativeNotificationBellComponent/);
   assert.match(header, /BeeNativeNotificationDropdownComponent/);
-  assert.match(header, /get notificationBellConfig\\(\\)/);
-  assert.match(header, /get notificationDropdownConfig\\(\\)/);
+  assert.match(header, /get notificationBellConfig\(\)/);
+  assert.match(header, /get notificationDropdownConfig\(\)/);
   assert.match(header, /notificationsOpen/);
   assert.match(bell, /<path d="M18 8a6 6 0 0 0-12 0/);
   assert.match(bell, /aria-expanded/);
-  assert.match(dropdown, /@for \\(notification of notifications/);
+  assert.match(dropdown, /@for \(notification of notifications/);
   assert.match(dropdown, /You're all caught up/);
   assert.match(dropdown, /markAllRead/);
-  assert.match(dropdown, /document:keydown\\.escape/);
-  assert.match(aura, /'notification-bell': \\{\\}/);\n  assert.match(aura, /'notification-dropdown': \\{\\}/);
+  assert.match(dropdown, /document:keydown\.escape/);
 });
