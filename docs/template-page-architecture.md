@@ -30,7 +30,7 @@ Profile is the first reference feature:
 - `BeeProfileController` owns neutral profile state and shared derived identity values.
 - Nebula and Native each own a separate Profile component, template and presentation.
 - The Core profile frame is deliberately not used by these templates: page composition and styling remain template-owned.
-- Native's shell passes its shared profile controller to the Profile page because the shell also needs the same identity state for its user menu. Nebula's Profile component owns its controller instance.
+- Each template's Profile page owns its own controller instance. Native's shell also uses the same neutral controller for its user-menu identity; the shared Profile service provides cache and in-flight request de-duplication, so the two consumers do not need to share a visual component or page instance.
 
 ## Current page composition
 
