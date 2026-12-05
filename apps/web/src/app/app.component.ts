@@ -22,7 +22,7 @@ import type { BeeThemeMode } from './templates/template-engine.service';
 import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
 import { BeeCoreNavigationService } from './core/navigation/bee-core-navigation.service';
-import type { BeeCoreNavigationItem } from './core/navigation/bee-core-navigation.types';
+import type { BeeCoreNavigationItem } from './contracts/navigation.types';
 import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
 
 @Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
