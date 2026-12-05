@@ -43,7 +43,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
             (routeRequested)="routeRequested.emit($event)" (logout)="requestLogout()" />
         }
         @if (slideDropdownConfig) {
-          <bee-native-user-dropdown-slide [open]="menuOpen" [showIdentity]="slideDropdownConfig.showIdentity ?? false"
+          <bee-native-user-dropdown-slide [open]="menuOpen" [classes]="slideDropdownConfig.classes ?? ''" [showIdentity]="slideDropdownConfig.showIdentity ?? false"
             [initials]="initials" [name]="userName" [email]="userEmail" [items]="menuItems"
             (closed)="menuOpen = false" (routeRequested)="routeRequested.emit($event)" (logout)="requestLogout()" />
         }
