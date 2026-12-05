@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <header class="tw:flex w-full tw:items-center tw:justify-end tw:px-4 py-3 tw:sm:px-6">
+    <header class="tw:flex tw:w-full tw:items-center tw:justify-end tw:px-4 tw:py-3 tw:sm:px-6">
       <div class="tw:relative">
         <button
           type="button"
@@ -26,12 +26,12 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
           >
             <a
               href="/dashboard/profile"
-              class="block rounded-lg px-3 py-2 tw:text-sm tw:text-slate-700 tw:transition-colors hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+              class="tw:block tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800 tw:dark:focus-visible:bg-slate-800"
               role="menuitem"
             >Profile</a>
             <a
               href="#"
-              class="block rounded-lg px-3 py-2 tw:text-sm tw:text-slate-700 tw:transition-colors hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+              class="tw:block tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800 tw:dark:focus-visible:bg-slate-800"
               role="menuitem"
             >Logout</a>
           </nav>
