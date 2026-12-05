@@ -6,7 +6,7 @@
       @if (vm.path === '/dashboard/profile') {
         <nebula-profile-page [vm]="vm"></nebula-profile-page>
       } @else if (currentPage === 'account-settings') {
-        <nebula-account-settings-page [vm]="vm" [userName]="userName"></nebula-account-settings-page>
+        <nebula-account-settings-page [vm]="vm"></nebula-account-settings-page>
       } @else if (currentPage === 'activity') {
         <nebula-activity-page></nebula-activity-page>
       }
