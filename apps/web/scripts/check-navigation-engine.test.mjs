@@ -100,3 +100,28 @@ test('Aura keeps click-to-flyout sidebar while Aura Unstyled selects hover-expan
   assert.match(appTemplate, /sidebar-hover-navigation/);
   assert.match(app, /BeeNativeSidebarHoverNavigationComponent/);
 });
+
+ 
+test('Native light/dark mode toggle is engine-owned and enabled only in Aura Unstyled', () => {
+  const aura = source('../src/app/templates/packages/aura/header.config.ts');
+  const auraUnstyled = source('../src/app/templates/packages/aura-unstyled/header.config.ts');
+  const registry = source('../src/app/templates/engine/native-element.registry.ts');
+  const header = source('../src/app/templates/engine/components/native-user-header.component.ts');
+  const toggle = source('../src/app/templates/engine/components/native-theme-mode-toggle.component.ts');
+  const toggleCss = source('../src/app/templates/engine/components/native-theme-mode-toggle.component.css');
+  const templateEngine = source('../src/app/templates/template-engine.service.ts');
+
+  assert.match(registry, /'theme-mode-toggle'/);
+  assert.match(auraUnstyled, /'theme-mode-toggle': \{\}/);
+  assert.doesNotMatch(aura, /theme-mode-toggle/);
+  assert.match(header, /BeeNativeThemeModeToggleComponent/);
+  assert.match(header, /get themeModeConfig\(\)/);
+  assert.match(header, /@if \(themeModeConfig\)/);
+  assert.match(toggle, /getMode\('dashboard'\)/);
+  assert.match(toggle, /toggleMode\('dashboard'\)/);
+  assert.match(toggle, /aria-label/);
+  assert.match(toggleCss, /var\(--bee-surface/);
+  assert.match(toggleCss, /var\(--bee-text/);
+  assert.match(templateEngine, /localStorage\.setItem\(this\.modeStorageKey\(target\), mode\)/);
+  assert.match(templateEngine, /document\.documentElement\.dataset\['beeActiveMode'\]/);
+});
