@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.service';
 
 @Component({
   selector: 'bee-native-header-sidebar-toggle',
@@ -8,7 +9,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
       <div class="bee-native-header-sidebar-toggle__sidebar-zone">
         <button type="button" class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:border-0 tw:bg-transparent tw:p-0 tw:text-slate-600 hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-slate-300 tw:dark:hover:text-white"
           aria-label="Toggle sidebar" aria-controls="bee-native-sidebar"
-          [attr.aria-expanded]="expanded" (click)="toggleRequested.emit()">
+          [attr.aria-expanded]="expanded" (click)="toggleSidebar()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="tw:size-5" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
@@ -20,62 +21,40 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
     </div>
   `,
   styles: [`
-    :host {
-      display: block;
-      width: 100%;
-      min-width: 0;
-    }
-    .bee-native-header-sidebar-toggle {
-      box-sizing: border-box;
-    }
+    :host { display: block; width: 100%; min-width: 0; }
+    .bee-native-header-sidebar-toggle { box-sizing: border-box; }
     .bee-native-header-sidebar-toggle__sidebar-zone {
-      box-sizing: border-box;
-      display: flex;
+      box-sizing: border-box; display: flex;
       flex: 0 0 var(--bee-native-sidebar-expanded, 248px);
       width: var(--bee-native-sidebar-expanded, 248px);
-      min-width: 0;
-      align-items: center;
-      justify-content: flex-end;
-      padding-inline: 8px;
-      transition: width 220ms ease, flex-basis 220ms ease;
+      min-width: 0; align-items: center; justify-content: flex-end;
+      padding-inline: 8px; transition: width 220ms ease, flex-basis 220ms ease;
     }
-    .bee-native-header-sidebar-toggle__sidebar-zone button {
-      transform: translateX(50px);
-    }
+    .bee-native-header-sidebar-toggle__sidebar-zone button { transform: translateX(50px); }
     .bee-native-header-sidebar-toggle__user {
-      display: flex;
-      flex: 1 1 auto;
-      min-width: 0;
-      align-items: center;
-      justify-content: flex-end;
-      padding-inline: 24px;
+      display: flex; flex: 1 1 auto; min-width: 0; align-items: center;
+      justify-content: flex-end; padding-inline: 24px;
     }
     :host-context(.bee-native-layout--sidebar-collapsed) .bee-native-header-sidebar-toggle__sidebar-zone {
       flex-basis: var(--bee-native-sidebar-collapsed, 68px);
       width: var(--bee-native-sidebar-collapsed, 68px);
     }
     @media (max-width: 767px) {
-      .bee-native-header-sidebar-toggle__sidebar-zone {
-        flex-basis: 60px;
-        width: 60px;
-        padding-inline: 8px;
-      }
-      .bee-native-header-sidebar-toggle__sidebar-zone button {
-        transform: translateX(0);
-      }
-      .bee-native-header-sidebar-toggle__user {
-        padding-inline: 12px;
-      }
+      .bee-native-header-sidebar-toggle__sidebar-zone { flex-basis: 60px; width: 60px; padding-inline: 8px; }
+      .bee-native-header-sidebar-toggle__sidebar-zone button { transform: translateX(0); }
+      .bee-native-header-sidebar-toggle__user { padding-inline: 12px; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .bee-native-header-sidebar-toggle__sidebar-zone {
-        transition: none;
-      }
-    }
+    @media (prefers-reduced-motion: reduce) { .bee-native-header-sidebar-toggle__sidebar-zone { transition: none; } }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BeeNativeHeaderSidebarToggleComponent {
-  @Input() expanded = true;
-  @Output() toggleRequested = new EventEmitter<void>();
+  constructor(private readonly sidebarState: BeeNativeSidebarStateService) {}
+  get expanded(): boolean {
+    const state = this.sidebarState.snapshot;
+    return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      ? state.mobileOpen
+      : !state.collapsed;
+  }
+  toggleSidebar(): void { this.sidebarState.toggle(); }
 }
