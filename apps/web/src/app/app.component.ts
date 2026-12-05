@@ -63,6 +63,20 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.path === '/invite/accept') void this.loadInvitation();
   };
 
+  navigateNativePage(route: string): void {
+    if (!route || !route.startsWith('/') || route.startsWith('//')) return;
+    const target = new URL(route, window.location.origin);
+    if (target.origin !== window.location.origin) return;
+    const nextPath = target.pathname;
+    const nextUrl = nextPath + target.search + target.hash;
+    if (window.location.pathname + window.location.search + window.location.hash === nextUrl) return;
+    window.history.pushState({}, '', nextUrl);
+    this.path = nextPath;
+    this.templates.syncActiveSurface();
+    this.syncActiveSectionFromPath();
+    this.menuOpen = false;
+  }
+
   navigatePublicPath(path: '/' | '/hello-world', event: Event): void {
     event.preventDefault();
     if (this.path === path) return;
