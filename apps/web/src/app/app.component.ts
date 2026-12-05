@@ -482,7 +482,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (pluginSection) {
       const pluginId = this.pluginFrontends.pluginForSection(pluginSection);
       this.activeSection = pluginId && !this.isPluginEnabled(pluginId) ? 'dashboard' : pluginSection;
-      this.expandedMenuId = this.pluginFrontends.navigationGroupForSection(pluginSection) ?? '';
+      this.expandedMenuId = this.coreNavigation.navigationGroupForSection(pluginSection) ?? '';
       return;
     }
     if (/^\/dashboard\/plugins\/[^/]+\/details\/?$/.test(this.path)) { this.activeSection = 'settings-plugins'; this.expandedMenuId = 'settings'; return; }
@@ -504,7 +504,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
     const nextSection = this.coreNavigation.sectionForPath(this.path) || 'dashboard';
     this.activeSection = nextSection.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === nextSection) ? 'dashboard' : nextSection;
-    this.expandedMenuId = this.activeSection.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(this.activeSection) ? 'notifications' : this.activeSection.startsWith('organization-') ? 'organization' : this.coreNavigation.navigationGroupForSection(this.activeSection) ?? '');
+    this.expandedMenuId = this.coreNavigation.navigationGroupForSection(this.activeSection) ?? '';
   }
   get pluginDetailsId(): string { const match = this.path.match(/^\/dashboard\/plugins\/([^/]+)\/details\/?$/); return match ? decodeURIComponent(match[1]) : ''; }
   get platformTenantId(): string {
@@ -542,11 +542,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.expandedMenuId = menuId;
     const target = this.coreNavigation.defaultSection(menuId, this.activeCompanyRole, this.isPlatformAdmin);
     if (!target) return;
-    if (menuId === 'settings' && !this.settingsNavigationItems.some(item => item.id === target)) {
-      const firstAvailable = this.settingsNavigationItems[0];
-      if (firstAvailable) this.navigateSection(firstAvailable.id);
-      return;
-    }
     this.navigateSection(target);
   }
   get canReadActivity(): boolean {
@@ -577,7 +572,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.path = targetPath;
     this.templates.syncActiveSurface();
     this.activeSection = targetId;
-    this.expandedMenuId = targetId.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(targetId) ? 'notifications' : targetId.startsWith('organization-') ? 'organization' : this.coreNavigation.navigationGroupForSection(targetId) ?? '');
+    this.expandedMenuId = this.coreNavigation.navigationGroupForSection(targetId) ?? '';
     this.menuOpen = false;
   }
 
