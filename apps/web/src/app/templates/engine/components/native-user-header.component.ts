@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
 import { CommonModule } from '@angular/common';
 import { BeeTemplateEngine } from '../../template-engine.service';
 import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
@@ -6,10 +7,11 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
 @Component({
   selector: 'bee-native-user-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, BeeNativeHeaderFullscreenToggleComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:px-0 tw:py-0">
+      @if (fullscreenConfig) { <bee-native-header-fullscreen-toggle [classes]="fullscreenConfig.classes ?? ''"></bee-native-header-fullscreen-toggle> }
       <div class="tw:relative tw:flex tw:w-[160px] tw:shrink-0 tw:items-center tw:justify-start tw:gap-4">
         @if (avatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
@@ -111,6 +113,7 @@ export class BeeNativeUserHeaderComponent {
 
   constructor(readonly templates: BeeTemplateEngine) {}
 
+  get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
   get simpleDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
