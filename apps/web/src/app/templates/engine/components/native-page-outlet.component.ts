@@ -15,14 +15,16 @@ import { BeeNativeProfileComponent, type BeeNativeProfileFormMode } from './nati
   template: `
     @if (page) {
       <main class="tw:mx-auto tw:w-full tw:max-w-7xl tw:px-4 tw:py-8 sm:tw:px-6 lg:tw:px-8">
-        <bee-native-page-header [page]="page" [templateId]="templateId" />
-        @if (pageId === 'profile') {
-          <bee-native-profile [accessToken]="accessToken" [workspaceName]="workspaceName" [workspaceRole]="workspaceRole" [mode]="profileMode" />
-        } @else if (pageId === 'account-settings') {
-          <section class="tw:w-full" aria-label="Account settings content"></section>
-        } @else if (pageId === 'activity-log') {
-          <section class="tw:w-full" aria-label="Activity log content"></section>
-        }
+        <section [class.bee-native-page-shell--aura]="templateId === 'aura' && pageId === 'profile'">
+          <bee-native-page-header [page]="page" [templateId]="templateId" />
+          @if (pageId === 'profile') {
+            <bee-native-profile [accessToken]="accessToken" [workspaceName]="workspaceName" [workspaceRole]="workspaceRole" [mode]="profileMode" />
+          } @else if (pageId === 'account-settings') {
+            <section class="tw:w-full" aria-label="Account settings content"></section>
+          } @else if (pageId === 'activity-log') {
+            <section class="tw:w-full" aria-label="Activity log content"></section>
+          }
+        </section>
       </main>
     }
   `,
