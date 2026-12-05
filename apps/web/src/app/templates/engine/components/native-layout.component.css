@@ -1,4 +1,4 @@
-/* Layout structure and sidebar interactions belong to Base. */
+/* Shared sidebar shell and responsive behavior belong to Base. */
 .bee-native-layout {
   --bee-native-sidebar-expanded: 248px;
   --bee-native-sidebar-collapsed: 68px;
@@ -10,52 +10,16 @@
   overflow-x: clip;
   background: var(--bee-app-bg, var(--bee-surface, #f8fafc));
 }
-
 .bee-native-layout__topbar {
   position: relative;
   z-index: 40;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: stretch;
   width: 100%;
   min-height: 64px;
-  padding: 8px 24px;
   box-sizing: border-box;
   border-bottom: 1px solid var(--bee-border, #e2e8f0);
 }
-
-.bee-native-layout__topbar > bee-native-user-header {
-  display: block;
-  flex: 0 1 auto;
-  min-width: 0;
-  margin-left: auto;
-}
-
-.bee-native-layout__toggle {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  color: var(--bee-text, #334155);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, transform 220ms ease;
-}
-.bee-native-layout__toggle:hover {
-  background: var(--bee-surface-hover, rgb(148 163 184 / 12%));
-  border-color: var(--bee-border, #e2e8f0);
-}
-.bee-native-layout__toggle:focus-visible {
-  outline: 2px solid var(--bee-accent, #64748b);
-  outline-offset: 2px;
-}
-.bee-native-layout__toggle svg { width: 21px; height: 21px; }
-
 .bee-native-layout__body {
   display: flex;
   align-items: stretch;
@@ -78,46 +42,10 @@
   width: var(--bee-native-sidebar-collapsed);
 }
 .bee-native-layout__content { position: relative; flex: 1 1 auto; min-width: 0; }
-
-/* Edge-toggle composition: brand zone width tracks the sidebar width. */
-.bee-native-layout__brand-zone {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex: 0 0 var(--bee-native-sidebar-expanded);
-  width: var(--bee-native-sidebar-expanded);
-  min-width: 0;
-  align-self: stretch;
-  margin: -8px 0 -8px -24px;
-  padding: 0 8px 0 22px;
-  box-sizing: border-box;
-  border-right: 1px solid var(--bee-border, #e2e8f0);
-  transition: width 220ms ease, flex-basis 220ms ease;
-}
-.bee-native-layout__brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  color: var(--bee-accent, #475569);
-}
-.bee-native-layout__brand-mark svg { display: block; width: 36px; height: 36px; }
-.bee-native-layout--sidebar-collapsed .bee-native-layout__brand-zone {
-  flex-basis: var(--bee-native-sidebar-collapsed);
-  width: var(--bee-native-sidebar-collapsed);
-  padding: 0 4px;
-}
-.bee-native-layout--sidebar-collapsed .bee-native-layout__brand-mark { display: none; }
-.bee-native-layout__toggle--edge {
-  border-color: var(--bee-border, #e2e8f0);
-  background: var(--bee-surface-raised, #fff);
-}
-.bee-native-layout--sidebar-collapsed .bee-native-layout__toggle--edge svg { transform: rotate(180deg); }
 .bee-native-layout__backdrop { display: none; }
 
 @media (max-width: 767px) {
-  .bee-native-layout__topbar { min-height: 60px; padding: 8px 12px; gap: 8px; }
+  .bee-native-layout__topbar { min-height: 60px; }
   .bee-native-layout__body { display: block; min-height: calc(100vh - 60px); }
   .bee-native-layout__sidebar {
     position: fixed;
@@ -132,16 +60,6 @@
     width: min(82vw, 320px);
     transform: translateX(0);
   }
-  .bee-native-layout__brand-zone {
-    flex: 0 0 auto;
-    width: auto;
-    margin: -8px 0 -8px -12px;
-    padding: 0 8px 0 12px;
-    border-right: 0;
-  }
-  .bee-native-layout__brand-mark,
-  .bee-native-layout--sidebar-collapsed .bee-native-layout__brand-mark { display: none; }
-  .bee-native-layout--sidebar-collapsed .bee-native-layout__brand-zone { flex-basis: auto; width: auto; }
   .bee-native-layout__backdrop {
     display: block;
     position: fixed;
@@ -155,7 +73,5 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bee-native-layout__sidebar,
-  .bee-native-layout__toggle,
-  .bee-native-layout__brand-zone { transition: none; }
+  .bee-native-layout__sidebar { transition: none; }
 }
