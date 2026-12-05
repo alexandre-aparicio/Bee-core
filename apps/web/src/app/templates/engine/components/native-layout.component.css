@@ -10,6 +10,7 @@
 }
 
 .bee-native-layout__content {
+  position: relative;
   flex: 1 1 auto;
   min-width: 0;
 }
