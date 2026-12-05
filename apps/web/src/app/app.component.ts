@@ -98,6 +98,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   get nativeHeaderComposition() { return this.templates.headerComposition(); }
   get nativeSidebarElementId() { return this.templates.sidebarElementId(); }
+  get nativeSidebarClasses(): string { return this.templates.sidebarElementConfig()?.classes ?? ''; }
   get displayUserName(): string { return this.auth?.user?.displayName || this.auth?.user?.name || this.firstName; }
   publicThemeMode(): BeeThemeMode { return this.templates.getMode('public'); }
   togglePublicThemeMode(): void { this.templates.toggleMode('public'); }
