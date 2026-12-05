@@ -2,13 +2,12 @@ import type { BeeTemplateHeaderConfig } from '../../engine/header-config.types';
 
 export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
   elements: {
-    'user-avatar': {
+    'user-avatar-identity': {
       classes: 'tw:rounded-full'
     },
-    'user-role': {},
-    'user-name': {},
-    'user-dropdown': {
-      placement: 'right'
+    'user-dropdown-slide': {
+      profileIcon: 'circle-user',
+      logoutIcon: 'door-open'
     }
   }
 };
