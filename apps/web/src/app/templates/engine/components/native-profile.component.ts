@@ -27,7 +27,7 @@ export type BeeNativeProfileFormMode = 'form' | 'modal';
       }
       @if (profile) {
         <div class="tw:grid tw:min-w-0 tw:grid-cols-1 tw:gap-4 lg:tw:grid-cols-2">
-          <section class="bee-native-card bee-native-card--identity tw:min-w-0 tw:rounded-xl tw:border tw:border-[var(--bee-border)] tw:bg-[var(--bee-surface-raised)] tw:shadow-sm tw:p-5" aria-labelledby="profile-identity-title">
+          <section class="bee-native-card bee-native-card--identity tw:min-w-0 lg:tw:row-span-2 tw:rounded-xl tw:border tw:border-[var(--bee-border)] tw:bg-[var(--bee-surface-raised)] tw:shadow-sm tw:p-5" aria-labelledby="profile-identity-title">
             <header class="bee-native-card__header tw:mb-5 tw:flex tw:items-center tw:gap-3">
               <span class="bee-native-card__icon tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-[var(--bee-surface-deep)] tw:text-[var(--bee-accent)]"><bee-icon name="user" size="19px" /></span>
               <div class="tw:min-w-0">
