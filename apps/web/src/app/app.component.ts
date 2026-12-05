@@ -540,7 +540,7 @@ export class AppComponent implements OnInit, OnDestroy {
       return;
     }
     this.expandedMenuId = menuId;
-    const target = this.coreNavigation.defaultSection(menuId);
+    const target = this.coreNavigation.defaultSection(menuId, this.activeCompanyRole, this.isPlatformAdmin);
     if (!target) return;
     if (menuId === 'settings' && !this.settingsNavigationItems.some(item => item.id === target)) {
       const firstAvailable = this.settingsNavigationItems[0];
