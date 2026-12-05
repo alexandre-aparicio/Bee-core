@@ -7,13 +7,13 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
     <main class="bee-native-layout tw:min-h-screen tw:w-full"
       [class.bee-native-layout--sidebar-enabled]="sidebarEnabled"
       [class.bee-native-layout--sidebar-collapsed]="sidebarCollapsed"
-      [attr.data-sidebar-expanded]="!sidebarCollapsed">
+      [class.bee-native-layout--mobile-sidebar-open]="mobileSidebarOpen">
       @if (sidebarEnabled) {
-        <aside class="bee-native-layout__sidebar" aria-label="Main navigation">
+        <aside id="bee-native-sidebar" class="bee-native-layout__sidebar" aria-label="Main navigation">
           <!-- Intentionally empty: navigation items will be added to the engine later. -->
         </aside>
-        @if (sidebarCollapsed) {
-          <button type="button" class="bee-native-layout__backdrop" aria-label="Close navigation" (click)="sidebarCollapsed = false"></button>
+        @if (mobileSidebarOpen) {
+          <button type="button" class="bee-native-layout__backdrop" aria-label="Close navigation" (click)="mobileSidebarOpen = false"></button>
         }
       }
       <div class="bee-native-layout__content">
@@ -21,7 +21,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
           <div class="bee-native-layout__toolbar">
             <button type="button" class="bee-native-layout__toggle"
               aria-label="Toggle sidebar"
-              [attr.aria-expanded]="!sidebarCollapsed"
+              [attr.aria-expanded]="mobileSidebarOpen"
               aria-controls="bee-native-sidebar"
               (click)="toggleSidebar()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -44,8 +44,10 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 export class BeeNativeTemplateLayoutComponent {
   @Input() sidebarEnabled = false;
   sidebarCollapsed = false;
+  mobileSidebarOpen = false;
 
   toggleSidebar(): void {
     this.sidebarCollapsed = !this.sidebarCollapsed;
+    this.mobileSidebarOpen = !this.mobileSidebarOpen;
   }
 }
