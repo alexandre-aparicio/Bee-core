@@ -10,7 +10,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:px-0 tw:py-0">
-      <div class="tw:relative tw:flex tw:items-center tw:gap-4">
+      <div class="tw:relative tw:flex tw:w-[160px] tw:shrink-0 tw:items-center tw:justify-start tw:gap-4">
         @if (avatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
             <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[avatarConfig.classes, avatarColorClass]" >@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
@@ -124,7 +124,7 @@ export class BeeNativeUserHeaderComponent {
 
   get dropdownPanelClasses(): string {
     if (this.slideDropdownConfig) {
-      const closed = 'tw:pointer-events-none tw:translate-x-full';
+      const closed = 'tw:pointer-events-none tw:translate-x-[calc(100%+160px)]';
       const open = 'tw:pointer-events-auto tw:translate-x-0';
       return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full tw:transition-transform tw:duration-500 tw:ease-in-out', this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
     }
