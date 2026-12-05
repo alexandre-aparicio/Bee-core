@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { BeeIconComponent } from '../../../core/icons/bee-icon.component';
 import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../contracts/navigation.types';
 
@@ -6,8 +7,9 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
 @Component({
   selector: 'bee-native-sidebar-navigation',
   standalone: true,
-  imports: [BeeIconComponent],
+  imports: [BeeIconComponent, NgClass],
   template: `
+    <nav class="bee-native-sidebar-navigation" [ngClass]="classes">
     @for (group of navigation.groups; track group.id) {
       <h4 class="tw:mb-2 tw:mt-5 tw:px-3 tw:text-[10px] tw:font-semibold tw:uppercase tw:tracking-[0.12em] tw:text-slate-500 first:tw:mt-0">{{ group.label }}</h4>
       @for (item of navigation.items; track item.id) {
@@ -35,6 +37,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
         }
       }
     }
+    </nav>
   `,
   styles: [`:host { display: block; min-width: 0; }`],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -42,6 +45,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
 export class BeeNativeSidebarNavigationComponent implements OnChanges {
   @Input() navigation: BeeCoreNavigationModel = { groups: [], items: [] };
   @Input() activeSection = '';
+  @Input() classes = '';
   expandedMenuId = '';
   @Output() navigateRequested = new EventEmitter<string>();
 
