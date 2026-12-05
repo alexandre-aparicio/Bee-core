@@ -91,6 +91,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const layout = this.layoutId('dashboard');
     return layout === 'dashboard.aura' ? 'aura' : layout === 'dashboard.obsidian' ? 'obsidian' : null;
   }
+  get nativeHeaderComposition() { return this.templates.headerComposition(); }
   get displayUserName(): string { return this.auth?.user?.displayName || this.auth?.user?.name || this.firstName; }
   publicThemeMode(): BeeThemeMode { return this.templates.getMode('public'); }
   togglePublicThemeMode(): void { this.templates.toggleMode('public'); }
