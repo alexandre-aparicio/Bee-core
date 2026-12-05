@@ -602,6 +602,30 @@ export class AppComponent implements OnInit, OnDestroy {
     return items.filter(item => item.id !== 'activity' || this.canReadActivity);
   }
   get visibleMenuGroups(): string[] { return [...new Set(this.navigationItems.map(item => item.group))]; }
+  get sidebarNavigationGroups(): Array<{ id: string; label: string }> {
+    return this.visibleMenuGroups.map(id => ({ id, label: this.i18n.t('nav.group.' + id.toLowerCase()) }));
+  }
+  get sidebarNavigationItems(): Array<{ id: string; label: string; icon: string; group: string; children: Array<{ id: string; label: string; icon: string; description?: string }> }> {
+    return this.navigationItems
+      .filter(item => item.id !== 'mail')
+      .map(item => {
+        if (item.id === 'organization') return { ...item, children: [
+          { id: 'organization-company', label: this.i18n.t('organization:company'), icon: 'company' },
+          { id: 'organization-users', label: this.i18n.t('organization:users'), icon: 'users' },
+          { id: 'organization-teams', label: this.i18n.t('organization:teams'), icon: 'teams' },
+          { id: 'organization-roles', label: this.i18n.t('organization:roles'), icon: 'roles' }
+        ] };
+        if (item.id === 'notifications') return { ...item, children: [
+          { id: 'notifications', label: this.i18n.t('notifications:center'), icon: 'notifications' },
+          { id: 'messages', label: this.i18n.t('notifications:chat'), icon: 'mail' },
+          { id: 'mail', label: this.i18n.t('notifications:email'), icon: 'mail' }
+        ] };
+        if (item.id === 'settings') return { ...item, children: this.settingsNavigationItems.map(setting => ({
+          id: setting.id, label: setting.label, icon: setting.icon, description: setting.description
+        })) };
+        return { ...item, children: item.children.map(child => ({ ...child, icon: item.icon })) };
+      });
+  }
   pluginIdsForSection(sectionId:string):string[] { const pluginId=this.pluginFrontends.pluginForSection(sectionId); return pluginId && this.isPluginEnabled(pluginId) ? [pluginId] : []; }
   isNavigationItemActive(item:{id:string;children:Array<{id:string}>}):boolean { return this.activeSection===item.id || Boolean(item.children?.some(child=>child.id===this.activeSection)); }
   navigateSection(id: string): void {
