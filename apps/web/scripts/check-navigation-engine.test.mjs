@@ -53,6 +53,13 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(app, /nativeSidebarClasses\(\): string/);
   assert.match(sidebar, /@Input\(\) classes = ''/);
   assert.match(sidebar, /\[ngClass\]="classes"/);
+  assert.match(sidebar, /aria-label="Main navigation"/);
+  assert.match(sidebar, /aria-controls/);
+  assert.match(sidebar, /role="group"/);
+  assert.match(sidebar, /aria-current/);
+  assert.match(sidebar, /focus-visible:tw:outline/);
+  assert.match(dashboard, /mobile-drawer-overlay/);
+  assert.match(dashboard, /aria-expanded/);
   assert.match(sidebarConfig, /classes\?: string/);
   assert.match(coreNavigation, /sidebarNavigation\(/);
   assert.match(sidebar, /toggleItem\(item\)/);
