@@ -7,6 +7,7 @@ const app = source('../src/app/app.component.ts');
 const coreNavigation = source('../src/app/core/navigation/bee-core-navigation.service.ts');
 const sidebar = source('../src/app/templates/engine/components/native-sidebar-navigation.component.ts');
 const navigationTypes = source('../src/app/contracts/navigation.types.ts');
+const dashboard = source('../src/app/templates/packages/shared/dashboard-page.component.ts');
 
 test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /BeeCoreNavigationService/);
@@ -20,6 +21,8 @@ test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.doesNotMatch(app, /expandedMenuId = .*\['notifications','messages','mail'\]/);
   assert.doesNotMatch(app, /this\.i18n\.t\('organization:company'\)/);
   assert.doesNotMatch(app, /this\.i18n\.t\('notifications:center'\)/);
+  assert.doesNotMatch(app, /expandedMenuId|toggleNavigationMenu/);
+  assert.doesNotMatch(app, /defaultSection\(/);
 });
 
 test('Core navigation composes active plugin entries and applies role visibility', () => {
@@ -28,6 +31,7 @@ test('Core navigation composes active plugin entries and applies role visibility
   assert.match(coreNavigation, /child\.labelsByRole/);
   assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)\.find/);
   assert.doesNotMatch(coreNavigation, /this\.plugins\.defaultSection\(/);
+  assert.doesNotMatch(coreNavigation, /defaultSection\(/);
   assert.match(coreNavigation, /settingsItems\(role, isPlatformAdmin\)/);
   assert.match(coreNavigation, /CORE_SECTION_ROUTES/);
 });
@@ -41,4 +45,8 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(sidebar, /@for \(child of item\.children; track child\.id\)/);
   assert.match(sidebar, /expandedMenuId === item\.id/);
   assert.match(sidebar, /navigateRequested\.emit\(child\.id\)/);
+  assert.match(sidebar, /toggleItem\(item\)/);
+  assert.match(sidebar, /syncExpandedMenuToActiveSection/);
+  assert.match(sidebar, /item\.defaultChildId/);
+  assert.doesNotMatch(dashboard, /expandedMenuId|toggleRequested/);
 });
