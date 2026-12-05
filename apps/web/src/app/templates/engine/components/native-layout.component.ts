@@ -21,7 +21,6 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
           <div class="bee-native-layout__toolbar">
             <button type="button" class="bee-native-layout__toggle"
               aria-label="Toggle sidebar"
-              [attr.aria-expanded]="mobileSidebarOpen"
               aria-controls="bee-native-sidebar"
               (click)="toggleSidebar()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
