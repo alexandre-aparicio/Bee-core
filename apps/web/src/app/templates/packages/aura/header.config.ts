@@ -1,7 +1,9 @@
 import type { BeeTemplateHeaderConfig } from '../../engine/header-config.types';
 
 export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
+  composition: 'header-sidebar-toggle',
   elements: {
+    'header-sidebar-toggle': {},
     'user-avatar-identity': {
       classes: 'bee-header-avatar--aura'
     },
