@@ -32,8 +32,8 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
       @if (notificationBellConfig && notificationDropdownConfig) {
         <div class="tw:relative tw:flex tw:items-center">
           <bee-native-notification-bell [unreadCount]="unreadNotificationCount" [open]="notificationsOpen" (toggleRequested)="toggleNotifications()" />
-          <bee-native-notification-dropdown [open]="notificationsOpen" [notifications]="notifications"
-            (closed)="notificationsOpen = false" (markAllRead)="markAllNotificationsRead.emit()"
+          <bee-native-notification-dropdown [open]="notificationsOpen" [accessToken]="accessToken" [tenantId]="tenantId"
+            (closed)="notificationsOpen = false" (unreadCountChange)="unreadNotificationCount = $event"
             (notificationSelected)="selectNotification($event)" />
         </div>
       }
@@ -78,11 +78,10 @@ export class BeeNativeUserHeaderComponent {
   @Input() avatarImageUrl = '';\n  @Input() accessToken = '';\n  @Input() tenantId = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
-  @Output() markAllNotificationsRead = new EventEmitter<void>();
   @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
-  @Input() notifications: ReadonlyArray<BeeNativeNotification> = [];
   menuOpen = false;
   notificationsOpen = false;
+  unreadNotificationCount = 0;
 
   constructor(readonly templates: BeeTemplateEngine) {}
 
@@ -96,7 +95,6 @@ export class BeeNativeUserHeaderComponent {
   get themeModeConfig() { return this.templates.headerElementConfig('theme-mode-toggle'); }
   get notificationBellConfig() { return this.templates.headerElementConfig('notification-bell'); }
   get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }
-  get unreadNotificationCount(): number { return this.notifications.filter(notification => !notification.read).length; }
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
