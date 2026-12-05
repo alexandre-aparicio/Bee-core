@@ -36,3 +36,7 @@ See [Template authoring](../../../../../docs/template-authoring.md), [Appearance
 ## Native element styling
 
 The template engine owns native elements and their Tailwind structure. Templates may declare `elementStyles` in their manifest, keyed by registered element IDs (for example `user-avatar`). The engine applies these presentation classes to native elements; templates do not provide HTML or duplicate component behavior. `rounded-avatar` is the reference HTML-free template and changes only the native user avatar shape.
+
+## Native dashboard pages
+
+The native dashboard surface uses the engine page registry at `engine/native-page.registry.ts`. It maps dashboard paths to engine page IDs. `engine/components/native-page-outlet.component.ts` renders the selected native page inside the native layout; feature components remain responsible for their domain data and operations. Aura's menu entries are declared in `packages/aura/header.config.ts`, while the shared native header renders them. The current native pages are Profile (using the existing account profile feature), Account Setting (empty placeholder) and Activity Log (empty placeholder).
