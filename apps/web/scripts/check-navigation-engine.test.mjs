@@ -109,6 +109,7 @@ test('Native light/dark mode toggle is engine-owned and enabled only in Aura Uns
   const header = source('../src/app/templates/engine/components/native-user-header.component.ts');
   const toggle = source('../src/app/templates/engine/components/native-theme-mode-toggle.component.ts');
   const toggleCss = source('../src/app/templates/engine/components/native-theme-mode-toggle.component.css');
+  const layoutCss = source('../src/app/templates/engine/components/native-layout.component.css');
   const templateEngine = source('../src/app/templates/template-engine.service.ts');
 
   assert.match(registry, /'theme-mode-toggle'/);
@@ -122,6 +123,8 @@ test('Native light/dark mode toggle is engine-owned and enabled only in Aura Uns
   assert.match(toggle, /aria-label/);
   assert.match(toggleCss, /var\(--bee-surface/);
   assert.match(toggleCss, /var\(--bee-text/);
+  assert.match(layoutCss, /data-bee-dashboard-template="aura-unstyled"\]\[data-bee-dashboard-mode="light"/);
+  assert.match(layoutCss, /data-bee-dashboard-template="aura-unstyled"\]\[data-bee-dashboard-mode="dark"/);
   assert.match(templateEngine, /localStorage\.setItem\(this\.modeStorageKey\(target\), mode\)/);
   assert.match(templateEngine, /document\.documentElement\.dataset\['beeActiveMode'\]/);
 });
