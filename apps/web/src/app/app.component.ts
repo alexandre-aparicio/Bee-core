@@ -540,7 +540,7 @@ export class AppComponent implements OnInit, OnDestroy {
       return;
     }
     this.expandedMenuId = menuId;
-    const target = this.coreNavigation.defaultSection(menuId, this.activeCompanyRole, this.isPlatformAdmin);
+    const target = this.coreNavigation.defaultSection(menuId, this.activeCompanyRole, this.isPlatformAdmin, this.activePlugins);
     if (!target) return;
     this.navigateSection(target);
   }
@@ -560,7 +560,7 @@ export class AppComponent implements OnInit, OnDestroy {
   pluginIdsForSection(sectionId:string):string[] { const pluginId=this.pluginFrontends.pluginForSection(sectionId); return pluginId && this.isPluginEnabled(pluginId) ? [pluginId] : []; }
   isNavigationItemActive(item:{id:string;children:Array<{id:string}>}):boolean { return this.activeSection===item.id || Boolean(item.children?.some(child=>child.id===this.activeSection)); }
   navigateSection(id: string): void {
-    const targetId = this.coreNavigation.defaultSection(id, this.activeCompanyRole, this.isPlatformAdmin) ?? id;
+    const targetId = this.coreNavigation.defaultSection(id, this.activeCompanyRole, this.isPlatformAdmin, this.activePlugins) ?? id;
     if (!targetId) return;
     if (targetId.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === targetId)) return;
     const pluginId = this.pluginFrontends.pluginForSection(targetId);
