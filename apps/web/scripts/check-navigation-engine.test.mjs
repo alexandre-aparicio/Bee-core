@@ -149,6 +149,8 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.match(header, /get notificationBellConfig\(\)/);
   assert.match(header, /get notificationDropdownConfig\(\)/);
   assert.match(header, /notificationsOpen/);
+  assert.match(header, /get notificationsEnabled\(\): boolean/);
+  assert.match(header, /this\.templates\.getActive\('dashboard'\)\.id === 'aura'/);
   assert.match(bell, /<path d="M18 8a6 6 0 0 0-12 0/);
   assert.match(bell, /aria-expanded/);
   assert.match(dropdown, /@for \(notification of notifications/);
