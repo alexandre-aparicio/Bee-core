@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
 import { BeeNativeThemeModeToggleComponent } from './native-theme-mode-toggle.component';
+import { BeeNativeNotificationBellComponent } from './native-notification-bell.component';
+import { BeeNativeNotificationDropdownComponent, type BeeNativeNotification } from './native-notification-dropdown.component';
 import { BeeNativeUserAvatarComponent } from './native-user-avatar.component';
 import { BeeNativeUserAvatarIdentityComponent } from './native-user-avatar-identity.component';
 import { BeeNativeUserDropdownComponent } from './native-user-dropdown.component';
@@ -18,7 +20,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
 @Component({
   selector: 'bee-native-user-header',
   standalone: true,
-  imports: [BeeNativeHeaderFullscreenToggleComponent, BeeNativeThemeModeToggleComponent, BeeNativeUserAvatarComponent,
+  imports: [BeeNativeHeaderFullscreenToggleComponent, BeeNativeThemeModeToggleComponent, BeeNativeNotificationBellComponent, BeeNativeNotificationDropdownComponent, BeeNativeUserAvatarComponent,
     BeeNativeUserAvatarIdentityComponent, BeeNativeUserDropdownComponent,
     BeeNativeUserDropdownSlideComponent, BeeNativeUserDropdownPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +28,14 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
     <div class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:gap-3">
       @if (themeModeConfig) {
         <bee-native-theme-mode-toggle />
+      }
+      @if (notificationBellConfig && notificationDropdownConfig) {
+        <div class="tw:relative tw:flex tw:items-center">
+          <bee-native-notification-bell [unreadCount]="unreadNotificationCount" [open]="notificationsOpen" (toggleRequested)="toggleNotifications()" />
+          <bee-native-notification-dropdown [open]="notificationsOpen" [notifications]="notifications"
+            (closed)="notificationsOpen = false" (markAllRead)="markAllNotificationsRead.emit()"
+            (notificationSelected)="selectNotification($event)" />
+        </div>
       }
       @if (fullscreenConfig) {
         <bee-native-header-fullscreen-toggle [classes]="fullscreenConfig.classes ?? ''" />
@@ -68,7 +78,11 @@ export class BeeNativeUserHeaderComponent {
   @Input() avatarImageUrl = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
+  @Output() markAllNotificationsRead = new EventEmitter<void>();
+  @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
+  @Input() notifications: ReadonlyArray<BeeNativeNotification> = [];
   menuOpen = false;
+  notificationsOpen = false;
 
   constructor(readonly templates: BeeTemplateEngine) {}
 
@@ -80,6 +94,9 @@ export class BeeNativeUserHeaderComponent {
   }
 
   get themeModeConfig() { return this.templates.headerElementConfig('theme-mode-toggle'); }
+  get notificationBellConfig() { return this.templates.headerElementConfig('notification-bell'); }
+  get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }
+  get unreadNotificationCount(): number { return this.notifications.filter(notification => !notification.read).length; }
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
@@ -89,5 +106,7 @@ export class BeeNativeUserHeaderComponent {
   get menuItems(): BeeTemplateHeaderMenuItem[] { return BASE_USER_MENU_ITEMS; }
 
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
+  toggleNotifications(): void { this.notificationsOpen = !this.notificationsOpen; }
+  selectNotification(notification: BeeNativeNotification): void { this.notificationsOpen = false; this.notificationSelected.emit(notification); }
   requestLogout(): void { this.menuOpen = false; this.logoutRequested.emit(); }
 }
