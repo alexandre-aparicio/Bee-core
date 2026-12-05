@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { BeeIconComponent } from '../../../core/icons/bee-icon.component';
-import type {
-  BeeCoreNavigationItem as BeeNativeSidebarNavigationItem,
-  BeeCoreNavigationGroup as BeeNativeSidebarNavigationGroup
-} from '../../../contracts/navigation.types';
+import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../contracts/navigation.types';
 
 /** Renders Core-provided navigation data; it does not decide access or resolve routes. */
 @Component({
@@ -11,9 +8,9 @@ import type {
   standalone: true,
   imports: [BeeIconComponent],
   template: `
-    @for (group of groups; track group.id) {
+    @for (group of navigation.groups; track group.id) {
       <h4 class="tw:mb-2 tw:mt-5 tw:px-3 tw:text-[10px] tw:font-semibold tw:uppercase tw:tracking-[0.12em] tw:text-slate-500 first:tw:mt-0">{{ group.label }}</h4>
-      @for (item of items; track item.id) {
+      @for (item of navigation.items; track item.id) {
         @if (item.group === group.id) {
           @if (!item.children.length) {
             <button type="button" class="dash-nav tw:flex tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold" (click)="navigateRequested.emit(item.id)" [class.active]="activeSection === item.id" [attr.data-active]="activeSection === item.id ? 'true' : null">
@@ -43,20 +40,19 @@ import type {
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class BeeNativeSidebarNavigationComponent implements OnChanges {
-  @Input() groups: readonly BeeNativeSidebarNavigationGroup[] = [];
-  @Input() items: readonly BeeNativeSidebarNavigationItem[] = [];
+  @Input() navigation: BeeCoreNavigationModel = { groups: [], items: [] };
   @Input() activeSection = '';
   expandedMenuId = '';
   @Output() navigateRequested = new EventEmitter<string>();
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['activeSection']) this.syncExpandedMenuToActiveSection();
-    if (changes['items'] && this.expandedMenuId && !this.items.some(item => item.id === this.expandedMenuId)) {
+    if (changes['navigation'] && this.expandedMenuId && !this.navigation.items.some(item => item.id === this.expandedMenuId)) {
       this.expandedMenuId = '';
     }
   }
 
-  toggleItem(item: BeeNativeSidebarNavigationItem): void {
+  toggleItem(item: BeeCoreNavigationItem): void {
     if (this.expandedMenuId === item.id) {
       this.expandedMenuId = '';
       return;
@@ -68,13 +64,13 @@ export class BeeNativeSidebarNavigationComponent implements OnChanges {
   }
 
   private syncExpandedMenuToActiveSection(): void {
-    const activeParent = this.items.find(item =>
+    const activeParent = this.navigation.items.find(item =>
       item.id === this.activeSection || item.children.some(child => child.id === this.activeSection)
     );
     this.expandedMenuId = activeParent?.children.length ? activeParent.id : '';
   }
 
-  isActive(item: BeeNativeSidebarNavigationItem): boolean {
+  isActive(item: BeeCoreNavigationItem): boolean {
     return this.activeSection === item.id || item.children.some(child => child.id === this.activeSection);
   }
 }
