@@ -35,7 +35,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
         }
         @if (dropdownConfig) {
           <nav class="bee-native-user-menu tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900"
-            [ngClass]="dropdownPanelClasses" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
+            [ngClass]="dropdownPanelClasses" [style.transform]="menuOpen ? 'translateX(0)' : 'translateX(calc(100% + 160px))'" [style.transition]="'transform 500ms ease-in-out'" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
             @if (dropdownConfig.showIdentity) {
               <div class="bee-native-user-menu__identity">
                 <span class="bee-native-user-menu__avatar bee-native-avatar" [ngClass]="avatarColorClass">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
@@ -121,9 +121,8 @@ export class BeeNativeUserHeaderComponent {
   get menuItems(): BeeTemplateHeaderMenuItem[] { return BASE_USER_MENU_ITEMS; }
 
   get dropdownPanelClasses(): string {
-    const closed = 'tw:pointer-events-none tw:translate-x-[calc(100%+160px)]';
-    const open = 'tw:pointer-events-auto tw:translate-x-0';
-    return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full tw:transition-transform tw:duration-500 tw:ease-in-out', this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
+    const visibility = this.menuOpen ? 'tw:pointer-events-auto' : 'tw:pointer-events-none';
+    return [visibility, this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
   }
 
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
