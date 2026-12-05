@@ -10,7 +10,7 @@ import { BeeProfileService } from '../../../../../profile/profile.service';
   standalone: true,
   imports: [FormsModule, BeeProfileBaseComponent],
   templateUrl: './profile.component.html',
-  styleUrl: '../../components/user-dropdown/profile.css',
+  styleUrl: './profile.component.css',
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class BeeNebulaProfileComponent extends BeeProfileController implements OnInit {
