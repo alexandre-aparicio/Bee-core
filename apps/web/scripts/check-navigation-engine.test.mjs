@@ -47,7 +47,8 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(sidebar, /@for \(group of navigation\.groups; track group\.id\)/);
   assert.match(sidebar, /@for \(child of item\.children; track child\.id\)/);
   assert.match(sidebar, /expandedMenuId === item\.id/);
-  assert.match(sidebar, /navigateRequested\.emit\(child\.id\)/);
+  assert.match(sidebar, /navigateTo\(child\.id\)/);
+  assert.match(sidebar, /this\.navigateRequested\.emit\(sectionId\)/);
   assert.match(sidebar, /@Input\(\) navigation: BeeCoreNavigationModel/);
   assert.match(sidebar, /navigation\.items/);
   assert.match(dashboard, /\[navigation\]="vm\.sidebarNavigation"/);
