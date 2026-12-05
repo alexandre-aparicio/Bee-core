@@ -25,6 +25,8 @@ test('Core navigation composes active plugin entries and applies role visibility
   assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)/);
   assert.match(coreNavigation, /child\.visibleRoles/);
   assert.match(coreNavigation, /child\.labelsByRole/);
+  assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)\.find/);
+  assert.doesNotMatch(coreNavigation, /this\.plugins\.defaultSection\(/);
   assert.match(coreNavigation, /settingsItems\(role, isPlatformAdmin\)/);
   assert.match(coreNavigation, /CORE_SECTION_ROUTES/);
 });
