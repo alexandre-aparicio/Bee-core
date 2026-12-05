@@ -1,5 +1,5 @@
 <main class="native-page-content">
-          <div profile-heading class="native-page-heading">
+          <div class="native-page-heading">
             <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
             <div class="native-profile-summary">
               @if (controller.avatarUrl) { <img [src]="controller.avatarUrl" [alt]="controller.userName" class="native-avatar tw:h-11 tw:w-11"> }
@@ -7,7 +7,7 @@
               <div><strong>{{ controller.profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
             </div>
           </div>
-          <div profile-content>
+          <div>
           @if (controller.profileLoading) {
             <div class="native-empty-state">Loading profile…</div>
           } @else if (controller.profileData) {
