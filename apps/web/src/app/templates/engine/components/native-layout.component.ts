@@ -34,12 +34,14 @@ export class BeeNativeTemplateLayoutComponent implements OnDestroy {
   @Input() sidebarEnabled = true;
   sidebarCollapsed = false;
   mobileSidebarOpen = false;
+  sidebarHoverExpanded = false;
   private readonly stateSubscription: Subscription;
 
   constructor(private readonly sidebarState: BeeNativeSidebarStateService) {
     this.stateSubscription = this.sidebarState.state$.subscribe(state => {
       this.sidebarCollapsed = state.collapsed;
       this.mobileSidebarOpen = state.mobileOpen;
+      this.sidebarHoverExpanded = state.hoverExpanded;
     });
   }
 
@@ -50,6 +52,7 @@ export class BeeNativeTemplateLayoutComponent implements OnDestroy {
   }
 
   toggleSidebar(): void { this.sidebarState.toggle(); }
+  get isSidebarHoverExpanded(): boolean { return this.sidebarHoverExpanded; }
   closeMobileSidebar(): void { this.sidebarState.closeMobile(); }
 
   ngOnDestroy(): void { this.stateSubscription.unsubscribe(); }
