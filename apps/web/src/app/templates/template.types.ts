@@ -16,6 +16,8 @@ export interface BeeTemplateManifest {
   slots: BeeTemplateSlotName[];
   appearanceModes?: BeeTemplateAppearanceMode[];
   defaultMode?: BeeTemplateAppearanceMode;
+  /** Presentation-only classes applied by the engine to registered native elements. */
+  elementStyles?: Record<string, string>;
 }
 
 export interface BeeTemplateSelection {
