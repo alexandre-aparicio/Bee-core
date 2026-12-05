@@ -40,7 +40,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
       transition: width 220ms ease, flex-basis 220ms ease;
     }
     .bee-native-header-sidebar-toggle__sidebar-zone button {
-      transform: translateX(100px);
+      transform: translateX(50px);
     }
     .bee-native-header-sidebar-toggle__user {
       display: flex;
