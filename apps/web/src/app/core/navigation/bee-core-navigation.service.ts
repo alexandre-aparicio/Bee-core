@@ -2,39 +2,18 @@ import { Injectable } from '@angular/core';
 import { BeeI18nService } from '../../i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from '../../plugins/plugin-frontend-registry.service';
 
-export interface BeeCoreNavigationChild {
-  id: string;
-  label: string;
-  icon: string;
-  description?: string;
-  route?: string;
-}
-
-export interface BeeCoreNavigationItem {
-  id: string;
-  label: string;
-  labelKey: string;
-  icon: string;
-  group: string;
-  children: BeeCoreNavigationChild[];
-  route?: string;
-  /** Core-resolved first destination used when the engine expands this group. */
-  defaultChildId?: string;
-}
-
-export interface BeeCoreNavigationGroup {
-  id: string;
-  label: string;
-}
-
-export interface BeeCoreSettingsNavigationItem {
-  id: string;
-  label: string;
-  labelKey: string;
-  icon: string;
-  description: string;
-  route: string;
-}
+import type {
+  BeeCoreNavigationChild,
+  BeeCoreNavigationGroup,
+  BeeCoreNavigationItem,
+  BeeCoreSettingsNavigationItem
+} from './bee-core-navigation.types';
+export type {
+  BeeCoreNavigationChild,
+  BeeCoreNavigationGroup,
+  BeeCoreNavigationItem,
+  BeeCoreSettingsNavigationItem
+} from './bee-core-navigation.types';
 
 const CORE_SECTION_ROUTES: Record<string, string> = {
   dashboard: '/dashboard',
