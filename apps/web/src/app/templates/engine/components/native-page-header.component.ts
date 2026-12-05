@@ -79,7 +79,7 @@ export class BeeNativePageHeaderComponent {
 
   get templateClasses(): { container: string } {
     const classes: Record<string, string> = {
-      aura: 'bee-page-header--aura aura-surface aura-card',
+      aura: 'bee-page-header--aura',
       obsidian: 'bee-page-header--obsidian',
     };
     return { container: classes[this.templateId ?? ''] ?? '' };
