@@ -80,18 +80,14 @@
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 60;
-    width: min( min(82vw, 320px), var(--bee-native-sidebar-expanded));
+    width: min(82vw, 320px);
     min-height: 100dvh;
     transform: translateX(-100%);
     box-shadow: 12px 0 32px rgb(15 23 42 / 14%);
   }
 
-  .bee-native-layout--sidebar-collapsed .bee-native-layout__sidebar {
-    width: min( min(82vw, 320px), var(--bee-native-sidebar-expanded));
-    transform: translateX(-100%);
-  }
-
-  .bee-native-layout:not(.bee-native-layout--sidebar-collapsed) .bee-native-layout__sidebar {
+  .bee-native-layout--mobile-sidebar-open .bee-native-layout__sidebar {
+    width: min(82vw, 320px);
     transform: translateX(0);
   }
 
