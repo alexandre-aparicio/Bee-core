@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { AppComponent } from '../../../../../app.component';
-import { BeeProfileBaseComponent } from '../../../../core/profile/profile-base.component';
 import { BeeProfileController } from '../../../../core/profile/profile-controller';
 
 @Component({
   selector: 'native-profile-page',
   standalone: true,
-  imports: [FormsModule, BeeProfileBaseComponent],
+  imports: [FormsModule],
   templateUrl: './profile.component.html',
   styleUrl: '../../components/user-dropdown/profile.css',
   changeDetection: ChangeDetectionStrategy.Eager
