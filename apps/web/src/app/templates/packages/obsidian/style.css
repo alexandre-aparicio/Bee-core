@@ -45,3 +45,13 @@
 .bee-header-dropdown--obsidian a {
   border-radius: 11px !important;
 }
+
+/* Shared native page header */
+.bee-native-page-header-container.bee-page-header--obsidian {
+  padding: 24px 28px;
+  background: var(--bee-surface-raised, #e8edf2);
+  border: 1px solid var(--obsidian-border);
+  border-radius: var(--obsidian-radius-card);
+  box-shadow: var(--obsidian-shadow);
+}
+.bee-page-header--obsidian .bee-native-page-title { font-weight: 700; letter-spacing: -0.035em; }
