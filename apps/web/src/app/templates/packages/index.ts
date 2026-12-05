@@ -13,8 +13,15 @@ import { AURA_UNSTYLED_HEADER_CONFIG } from './aura-unstyled/header.config';
 import { OBSIDIAN_PROFILE_CONFIG } from './obsidian/profile.config';
 import { AURA_PROFILE_CONFIG } from './aura/profile.config';
 import { AURA_UNSTYLED_PROFILE_CONFIG } from './aura-unstyled/profile.config';
+import { MIDNIGHT_SIDEBAR_CONFIG } from './midnight/sidebar.config';
+import { PAPER_SIDEBAR_CONFIG } from './paper/sidebar.config';
+import { GLASS_SIDEBAR_CONFIG } from './glass/sidebar.config';
+import { OBSIDIAN_SIDEBAR_CONFIG } from './obsidian/sidebar.config';
+import { AURA_SIDEBAR_CONFIG } from './aura/sidebar.config';
+import { AURA_UNSTYLED_SIDEBAR_CONFIG } from './aura-unstyled/sidebar.config';
 import type { BeeTemplateHeaderConfig } from '../engine/header-config.types';
 import type { BeeTemplateProfileConfig } from '../engine/profile-config.types';
+import type { BeeTemplateSidebarConfig } from '../engine/sidebar-config.types';
 
 export const BUILT_IN_TEMPLATES = [
   AURORA_MANIFEST,
@@ -39,6 +46,15 @@ export const PROFILE_CONFIGS: Record<string, BeeTemplateProfileConfig> = {
   obsidian: OBSIDIAN_PROFILE_CONFIG,
   aura: AURA_PROFILE_CONFIG,
   'aura-unstyled': AURA_UNSTYLED_PROFILE_CONFIG
+};
+
+export const SIDEBAR_CONFIGS: Record<string, BeeTemplateSidebarConfig> = {
+  midnight: MIDNIGHT_SIDEBAR_CONFIG,
+  paper: PAPER_SIDEBAR_CONFIG,
+  glass: GLASS_SIDEBAR_CONFIG,
+  obsidian: OBSIDIAN_SIDEBAR_CONFIG,
+  aura: AURA_SIDEBAR_CONFIG,
+  'aura-unstyled': AURA_UNSTYLED_SIDEBAR_CONFIG
 };
 
 export { BeeAuroraLayoutComponent } from './aurora/components/layout.component';
