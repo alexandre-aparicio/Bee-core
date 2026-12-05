@@ -6,12 +6,14 @@ import type {
   BeeCoreNavigationChild,
   BeeCoreNavigationGroup,
   BeeCoreNavigationItem,
+  BeeCoreNavigationModel,
   BeeCoreSettingsNavigationItem
 } from '../../contracts/navigation.types';
 export type {
   BeeCoreNavigationChild,
   BeeCoreNavigationGroup,
   BeeCoreNavigationItem,
+  BeeCoreNavigationModel,
   BeeCoreSettingsNavigationItem
 } from '../../contracts/navigation.types';
 
@@ -195,4 +197,16 @@ export class BeeCoreNavigationService {
         };
       });
   }
+  sidebarNavigation(
+    activePluginIds: readonly string[],
+    role: string,
+    isPlatformAdmin: boolean
+  ): BeeCoreNavigationModel {
+    const navigationItems = this.navigationItems(activePluginIds, role);
+    return {
+      groups: this.groups(navigationItems),
+      items: this.sidebarItems(navigationItems, role, isPlatformAdmin)
+    };
+  }
+
 }
