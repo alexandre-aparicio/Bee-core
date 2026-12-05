@@ -11,6 +11,7 @@ export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-dropdown-panel',
   'header-sidebar-toggle',
   'header-fullscreen-toggle',
+  'theme-mode-toggle',
   'header-sidebar-edge-toggle',
   'sidebar-navigation',
   'sidebar-hover-navigation',
