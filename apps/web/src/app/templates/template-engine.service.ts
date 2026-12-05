@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import type { BeeTemplateManifest, BeeTemplateSelection, BeeTemplateTarget } from './template.types';
 import { isNativeTemplateElement } from './engine/native-element.registry';
 import { BUILT_IN_TEMPLATES, PACKAGE_TEMPLATES, BASE_TEMPLATE_IDS, HEADER_CONFIGS } from './packages';
-import type { BeeTemplateHeaderElementConfig } from './engine/header-config.types';
+import type { BeeTemplateHeaderCompositionId, BeeTemplateHeaderElementConfig } from './engine/header-config.types';
 
 const STORAGE_KEY = 'bee-template-selection';
 const DEFAULT_SELECTION: BeeTemplateSelection = { public: 'aurora', dashboard: 'midnight' };
@@ -97,6 +97,10 @@ export class BeeTemplateEngine {
 
   getCommittedSelection(): BeeTemplateSelection {
     return { ...(this.previewSnapshot?.selection ?? this.selection) };
+  }
+
+  headerComposition(): BeeTemplateHeaderCompositionId {
+    return HEADER_CONFIGS[this.getActive('dashboard').id]?.composition ?? 'header-sidebar-toggle';
   }
 
   headerElementConfig(elementId: string): BeeTemplateHeaderElementConfig | undefined {
