@@ -574,10 +574,10 @@ export class AppComponent implements OnInit, OnDestroy {
     this.navigateSection(target);
   }
   get canReadActivity(): boolean {
-    return this.isPlatformAdmin || ['owner', 'admin'].includes((this.activeCompanyRole || '').toLowerCase());
+    return ['owner', 'admin'].includes((this.activeCompanyRole || '').toLowerCase());
   }
   get navigationItems(): BeeCoreNavigationItem[] {
-    return this.coreNavigation.navigationItems(this.activePlugins, this.activeCompanyRole, this.isPlatformAdmin);
+    return this.coreNavigation.navigationItems(this.activePlugins, this.activeCompanyRole);
   }
   get visibleMenuGroups(): string[] { return [...new Set(this.navigationItems.map(item => item.group))]; }
   get sidebarNavigationGroups(): Array<{ id: string; label: string }> {
