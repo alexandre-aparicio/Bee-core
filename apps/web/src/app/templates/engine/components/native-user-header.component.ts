@@ -35,7 +35,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
         }
         @if (dropdownConfig) {
           <nav class="bee-native-user-menu tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900"
-            [class.bee-native-user-menu--slide]="isSlideDropdown" [ngClass]="dropdownPanelClasses" [style.display]="!menuOpen && !isSlideDropdown ? 'none' : null" [style.transform]="isSlideDropdown ? (menuOpen ? 'translateX(0)' : 'translateX(calc(100% + 160px)')) : null" [style.transition]="isSlideDropdown ? 'transform 500ms ease-in-out' : null" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
+            [class.bee-native-user-menu--slide]="isSlideDropdown" [ngClass]="dropdownPanelClasses" [style.display]="!menuOpen && !isSlideDropdown ? 'none' : null" [style.transform]="isSlideDropdown ? (menuOpen ? 'translateX(0)' : 'translateX(calc(100% + 160px))') : null" [style.transition]="isSlideDropdown ? 'transform 500ms ease-in-out' : null" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
             @if (dropdownConfig.showIdentity) {
               <div class="bee-native-user-menu__identity">
                 <span class="bee-native-user-menu__avatar bee-native-avatar" [ngClass]="avatarColorClass">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
