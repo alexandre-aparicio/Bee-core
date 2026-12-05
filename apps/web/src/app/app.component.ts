@@ -9,6 +9,7 @@ import { BeeGlassPageComponent } from './templates/packages/glass/pages/dashboar
 import { BeePersonalAreaPageComponent } from './personal-area/personal-area-page.component';
 import { BeeNativeUserHeaderComponent } from './templates/engine/components/native-user-header.component';
 import { BeeNativeSidebarNavigationComponent } from './templates/engine/components/native-sidebar-navigation.component';
+import { BeeNativeSidebarHoverNavigationComponent } from './templates/engine/components/native-sidebar-hover-navigation.component';
 import { BeeNativeTemplateLayoutComponent } from './templates/engine/components/native-layout.component';
 import { BeeNativeHeaderSidebarToggleComponent } from './templates/engine/components/native-header-sidebar-toggle.component';
 import { BeeNativeHeaderSidebarEdgeToggleComponent } from './templates/engine/components/native-header-sidebar-edge-toggle.component';
@@ -25,7 +26,7 @@ import { BeeCoreNavigationService } from './core/navigation/bee-core-navigation.
 import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from './contracts/navigation.types';
 import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
 
-@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
+@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeSidebarHoverNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
 export class AppComponent implements OnInit, OnDestroy {
   constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry, private readonly coreNavigation: BeeCoreNavigationService) {}
