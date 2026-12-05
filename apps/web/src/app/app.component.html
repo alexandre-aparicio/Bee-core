@@ -61,7 +61,7 @@
   @if (layoutId('dashboard') === 'dashboard.rounded-avatar') {
     <bee-native-template-layout>
       <bee-native-user-header [initials]="avatarInitials" />
-      <bee-template-paper-page [vm]="this"></bee-template-paper-page>
+      <bee-template-dashboard-page [vm]="this" [passSettingsAccessToken]="true"></bee-template-dashboard-page>
     </bee-native-template-layout>
   } @else if (layoutId('dashboard') === 'dashboard.midnight') {
     <bee-template-midnight-layout><bee-template-midnight-page [vm]="this"></bee-template-midnight-page></bee-template-midnight-layout>
