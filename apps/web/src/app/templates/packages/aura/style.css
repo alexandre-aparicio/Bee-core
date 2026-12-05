@@ -27,6 +27,24 @@
 .aura-card-title { font-weight: 600; }
 
 /* 3. Native element refinements */
+.bee-native-header-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  color: var(--bee-text-muted, #64748b);
+  text-decoration: none;
+}
+
+.bee-native-header-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.bee-native-header-icon:hover {
+  color: var(--bee-text, #334155);
+}
+
 .bee-header-avatar--aura {
   border-radius: 50% !important;
   background: var(--bee-surface-raised, #e8edf2) !important;
