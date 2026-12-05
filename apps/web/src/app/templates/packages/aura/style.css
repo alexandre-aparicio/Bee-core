@@ -1,4 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
 /* Aura — shared visual language and element-specific refinements. */
+
+/* Aura typography is scoped to this template; other templates keep their own font stack. */
+.bee-template-aura,
+.bee-template-aura * {
+  font-family: 'Manrope', sans-serif !important;
+}
 
 /* 1. Shared design tokens */
 :root {
@@ -13,6 +21,7 @@
   background: var(--bee-surface-raised, #e8edf2);
   border: 1px solid var(--aura-border);
   border-radius: var(--aura-radius-card);
+  box-shadow: var(--aura-shadow);
 }
 
 .aura-card { padding: 16px; }
@@ -110,9 +119,5 @@
 /* Shared native page header */
 .bee-native-page-header-container.bee-page-header--aura {
   padding: 20px 24px;
-  background: var(--bee-surface-raised, #e8edf2);
-  border: 1px solid var(--aura-border);
-  border-radius: var(--aura-radius-card);
-  box-shadow: var(--aura-shadow);
 }
 .bee-page-header--aura .bee-native-page-title { font-weight: 650; }
