@@ -121,6 +121,7 @@ export class BeeCoreNavigationService {
       labelKey: '',
       icon: item.icon,
       group: item.group,
+      route: item.route,
       children: (item.children ?? [])
         .filter(child => !child.visibleRoles || child.visibleRoles.includes(normalizedRole))
         .map(child => ({
