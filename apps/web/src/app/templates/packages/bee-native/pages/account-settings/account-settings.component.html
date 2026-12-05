@@ -1,0 +1,18 @@
+<main class="native-page-content">
+  <div class="native-page-heading">
+    <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
+  </div>
+  <div class="native-grid native-grid--two">
+    <section class="native-card native-card--padded">
+      <header class="native-card-header"><div><h2>Account information</h2><p>Your account identity and sign-in details.</p></div></header>
+      <div class="native-data-list">
+        <div><span>Name</span><strong>{{ controller.userName }}</strong></div>
+        <div><span>Email address</span><strong>{{ vm.signedEmail }}</strong></div>
+      </div>
+    </section>
+    <section class="native-card native-card--padded">
+      <header class="native-card-header"><div><h2>Security</h2><p>Keep your account protected.</p></header>
+      <div class="native-empty-state">Account security settings will be available here.</div>
+    </section>
+  </div>
+</main>
