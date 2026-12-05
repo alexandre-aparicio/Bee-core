@@ -1,5 +1,3 @@
-import type { BeeNativeTemplateProfileElementId } from './native-page-element.registry';
-
 export type BeeNativeProfileFormVariant = 'form-user-profile' | 'form-user-profile-modal';
 
 export interface BeeTemplateProfileConfig {
