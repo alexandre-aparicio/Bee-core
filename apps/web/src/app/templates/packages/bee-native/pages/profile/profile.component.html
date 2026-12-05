@@ -2,8 +2,8 @@
           <div profile-heading class="native-page-heading">
             <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
             <div class="native-profile-summary">
-              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-11 tw:w-11"> }
-              @else { <span class="native-avatar-fallback tw:h-11 tw:w-11">{{ avatarInitials }}</span> }
+              @if (controller.avatarUrl) { <img [src]="controller.avatarUrl" [alt]="controller.userName" class="native-avatar tw:h-11 tw:w-11"> }
+              @else { <span class="native-avatar-fallback tw:h-11 tw:w-11">{{ controller.avatarInitials }}</span> }
               <div><strong>{{ controller.profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
             </div>
           </div>
