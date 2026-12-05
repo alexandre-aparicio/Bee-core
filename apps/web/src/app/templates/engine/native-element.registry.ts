@@ -1,13 +1,13 @@
 /**
  * Native elements owned by the template engine.
- * Templates may configure only elements registered here. Missing entries are
- * intentionally absent from that template; no visibility flags are required.
+ * Templates select the concrete native element they want to render.
+ * Elements not declared by a template are not rendered.
  */
 export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-avatar',
-  'user-role',
-  'user-name',
+  'user-avatar-identity',
   'user-dropdown',
+  'user-dropdown-slide',
 ] as const;
 
 export type BeeNativeTemplateElementId = typeof NATIVE_TEMPLATE_ELEMENTS[number];
