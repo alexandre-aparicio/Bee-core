@@ -9,6 +9,7 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
     <main class="bee-native-layout tw:min-h-screen tw:w-full"
       [class.bee-native-layout--sidebar-enabled]="sidebarEnabled"
       [class.bee-native-layout--sidebar-collapsed]="sidebarCollapsed"
+      [class.bee-native-layout--sidebar-hover-expanded]="sidebarHoverExpanded"
       [class.bee-native-layout--mobile-sidebar-open]="mobileSidebarOpen">
       <header class="bee-native-layout__topbar">
         <ng-content select="bee-native-header-sidebar-toggle, bee-native-header-sidebar-edge-toggle"></ng-content>
