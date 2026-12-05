@@ -7,21 +7,10 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
   selector: 'bee-native-user-header',
   standalone: true,
   imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="tw:flex tw:w-full tw:items-center tw:justify-end tw:px-4 tw:py-3 tw:sm:px-6">
       <div class="tw:relative tw:flex tw:items-center tw:gap-4">
-        @if (notificationConfig) {
-          <a class="bee-native-header-icon" [href]="notificationConfig.route || '/dashboard/notifications'" aria-label="Notifications" title="Notifications">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-          </a>
-        }
-        @if (settingsButtonConfig) {
-          <a class="bee-native-header-icon" [href]="settingsButtonConfig.route || '/dashboard/account-settings'" aria-label="Settings" title="Settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg>
-          </a>
-        }
-
         @if (avatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
             <span class="tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-slate-200 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:bg-slate-700 tw:dark:text-slate-100" [ngClass]="avatarConfig.classes">{{ initials }}</span>
@@ -89,8 +78,6 @@ export class BeeNativeUserHeaderComponent {
 
   constructor(readonly templates: BeeTemplateEngine) {}
 
-  get notificationConfig() { return this.templates.headerElementConfig('notification-button'); }
-  get settingsButtonConfig() { return this.templates.headerElementConfig('settings-button'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
   get simpleDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
