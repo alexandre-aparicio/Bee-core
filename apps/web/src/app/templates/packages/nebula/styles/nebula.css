@@ -1,5 +1,5 @@
 /* Bee Nebula shared design primitives.
-   All visual decisions live here or in tokens.css; components compose these primitives. */
+   Base rules target small screens; wider layouts are progressively enhanced below. */
 [data-bee-template="nebula"] {
   --nebula-color-surface: var(--nebula-surface, #fff);
   --nebula-color-border: var(--nebula-border, #e5e7eb);
@@ -19,13 +19,13 @@
 .nebula-card { min-width:0; border:1px solid var(--nebula-color-border); border-radius:var(--nebula-card-radius); background:var(--nebula-color-surface); box-shadow:var(--nebula-shadow,0 1px 2px rgb(15 23 42 / 5%)); color:var(--nebula-color-text); }
 .nebula-divider { border-color:var(--nebula-color-border); }
 .nebula-muted { color:var(--nebula-color-muted); }
-.nebula-icon-button { display:grid; width:28px; height:28px; flex:none; place-items:center; border:0; border-radius:7px; padding:0; background:transparent; color:var(--nebula-color-muted); cursor:pointer; }
+.nebula-icon-button { display:grid; width:36px; height:36px; flex:none; place-items:center; border:0; border-radius:7px; padding:0; background:transparent; color:var(--nebula-color-muted); cursor:pointer; }
 
 /* Reusable controls */
-.nebula-button { display:inline-flex; min-height:38px; align-items:center; justify-content:center; gap:8px; border:1px solid var(--nebula-color-text); border-radius:var(--nebula-control-radius); padding:0 16px; background:var(--nebula-color-text); color:var(--nebula-text-inverse,#fff); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.nebula-button { display:inline-flex; min-height:42px; align-items:center; justify-content:center; gap:8px; border:1px solid var(--nebula-color-text); border-radius:var(--nebula-control-radius); padding:0 16px; background:var(--nebula-color-text); color:var(--nebula-text-inverse,#fff); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 .nebula-button:disabled { opacity:.55; cursor:wait; }
 .nebula-field { display:flex; min-width:0; flex-direction:column; gap:7px; color:var(--nebula-color-text); font-size:13px; font-weight:600; }
-.nebula-field input,.nebula-field select,.nebula-field textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--nebula-color-border); border-radius:var(--nebula-control-radius); padding:10px 11px; background:var(--nebula-color-surface); color:var(--nebula-color-text); font:inherit; font-size:14px; }
+.nebula-field input,.nebula-field select,.nebula-field textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--nebula-color-border); border-radius:var(--nebula-control-radius); padding:11px 12px; background:var(--nebula-color-surface); color:var(--nebula-color-text); font:inherit; font-size:16px; }
 .nebula-field input:focus,.nebula-field select:focus,.nebula-field textarea:focus { border-color:var(--nebula-color-focus); outline:0; box-shadow:0 0 0 3px color-mix(in srgb,var(--nebula-color-focus) 18%,transparent); }
 .nebula-state { color:var(--nebula-color-muted); font-size:13px; }
 .nebula-focus:focus-visible { outline:2px solid var(--nebula-color-focus); outline-offset:3px; }
@@ -39,18 +39,23 @@
 .nebula-scrollbar::-webkit-scrollbar-thumb { border-radius:9999px; background:var(--bee-border-strong,#cbd5e1); }
 .nebula-scrollbar::-webkit-scrollbar-thumb:hover { background:var(--nebula-color-muted); }
 
-/* Application frame */
-.nebula-app-shell { display:flex; width:100%; min-height:100vh; overflow:hidden; background:var(--nebula-bg,#fff); }
-.nebula-main-shell { display:flex; min-width:0; min-height:100vh; flex:1; flex-direction:column; }
-.nebula-header-leading { display:flex; align-items:center; gap:24px; }
-.nebula-header-leading .nebula-header-icon { width:28px; height:30px; }
-.nebula-header-leading .nebula-header-icon svg { width:25px; height:25px; }
-.nebula-page-content { max-width:1120px; margin:0 auto; padding:40px 32px; color:var(--nebula-color-text); }
+/* Application frame: narrow screens first */
+.nebula-app-shell { display:flex; width:100%; min-height:100vh; min-height:100dvh; overflow:hidden; background:var(--nebula-bg,#fff); }
+.nebula-main-shell { display:flex; width:100%; min-width:0; min-height:100vh; min-height:100dvh; flex:1; flex-direction:column; }
+.nebula-header-leading { display:flex; min-width:0; align-items:center; gap:12px; }
+.nebula-header-leading .nebula-header-icon { width:36px; height:40px; }
+.nebula-header-leading .nebula-header-icon svg { width:22px; height:22px; }
+.nebula-page-content { width:100%; max-width:1120px; min-width:0; margin:0 auto; padding:20px 16px 24px; color:var(--nebula-color-text); }
 
+@media (min-width: 768px) {
+  .nebula-app-shell { flex-direction:row; }
+  .nebula-main-shell { width:auto; }
+  .nebula-header-leading { gap:24px; }
+  .nebula-header-leading .nebula-header-icon { width:28px; height:30px; }
+  .nebula-header-leading .nebula-header-icon svg { width:25px; height:25px; }
+  .nebula-page-content { padding:40px 32px; }
+}
 
-@media(max-width:700px) {
-  .nebula-app-shell { overflow-x:hidden; }
-  .nebula-main-shell { width:100%; }
-  .nebula-header-leading { gap:16px; }
-  .nebula-page-content { padding:28px 16px; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; }
 }
