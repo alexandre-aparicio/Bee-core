@@ -1,4 +1,4 @@
-/* Profile-only identity and workspace details. Shared page primitives live in native.css. */
+/* Profile-only identity and workspace details. Shared page primitives live in components/ui/ui.css. */
 .native-profile-summary { display:flex; min-width:0; align-items:center; gap:12px; padding:10px 14px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; }
 .native-profile-summary>div { display:flex; min-width:0; flex-direction:column; gap:4px; }
 .native-profile-summary strong { overflow:hidden; color:#344054; font-size:14px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
