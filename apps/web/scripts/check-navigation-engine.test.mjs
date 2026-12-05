@@ -154,5 +154,5 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.match(dropdown, /You're all caught up/);
   assert.match(dropdown, /markAllRead/);
   assert.match(dropdown, /document:keydown\\.escape/);
-  assert.doesNotMatch(aura, /classes:/);
+  assert.match(aura, /'notification-bell': \\{\\}/);\n  assert.match(aura, /'notification-dropdown': \\{\\}/);
 });
