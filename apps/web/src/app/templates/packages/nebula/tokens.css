@@ -7,14 +7,14 @@ html[data-bee-active-template="nebula"] {
   --bee-dashboard-sidebar-heading-font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   --bee-dashboard-sidebar-heading-letter-spacing: .12em;
   --bee-dashboard-welcome-font-weight: 600;
-  --bee-dashboard-sidebar-width: 256px;
-  --bee-dashboard-sidebar-padding: 20px 16px;
-  --bee-dashboard-sidebar-gap: 9px;
-  --bee-dashboard-main-padding-inline: 28px;
-  --bee-dashboard-main-padding-bottom: 30px;
-  --bee-dashboard-header-height: 65px;
+  --bee-dashboard-sidebar-width: min(280px, 86vw);
+  --bee-dashboard-sidebar-padding: 16px 12px;
+  --bee-dashboard-sidebar-gap: 8px;
+  --bee-dashboard-main-padding-inline: 16px;
+  --bee-dashboard-main-padding-bottom: 20px;
+  --bee-dashboard-header-height: 60px;
   --bee-dashboard-content-width: 1440px;
-  --bee-dashboard-content-margin: 24px auto;
+  --bee-dashboard-content-margin: 16px auto;
   --bee-dashboard-sidebar-background: var(--bee-surface);
   --bee-dashboard-sidebar-border: var(--bee-border);
   --bee-dashboard-header-background: var(--bee-surface);
@@ -72,6 +72,19 @@ html[data-bee-active-template="nebula"] {
   --nebula-header-foreground: #ffffff;
 }
 
+@media (min-width: 768px) {
+  .bee-template-package-host[data-bee-template="nebula"],
+  html[data-bee-active-template="nebula"] {
+    --bee-dashboard-sidebar-width: 256px;
+    --bee-dashboard-sidebar-padding: 20px 16px;
+    --bee-dashboard-sidebar-gap: 9px;
+    --bee-dashboard-main-padding-inline: 28px;
+    --bee-dashboard-main-padding-bottom: 30px;
+    --bee-dashboard-header-height: 65px;
+    --bee-dashboard-content-margin: 24px auto;
+  }
+}
+
 .bee-template-package-host[data-bee-template="nebula"][data-bee-dashboard-mode="light"],
 html[data-bee-active-template="nebula"][data-bee-active-mode="light"] {
   --bee-public-hero-grid-opacity: .55;
@@ -127,8 +140,6 @@ html[data-bee-active-template="nebula"][data-bee-active-mode="light"] {
   --nebula-category-calendar-bg: #dbeafe;
   --nebula-category-calendar-text: #2563eb;
   --nebula-notification-dot: #2563eb;
-
-
 }
 
 .bee-template-package-host[data-bee-template="nebula"][data-bee-dashboard-mode="dark"],
@@ -186,6 +197,4 @@ html[data-bee-active-template="nebula"][data-bee-active-mode="dark"] {
   --nebula-category-calendar-bg: var(--bee-accent-soft);
   --nebula-category-calendar-text: var(--bee-accent);
   --nebula-notification-dot: var(--bee-accent);
-
-
-
+}
