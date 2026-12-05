@@ -1,25 +1,9 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BeeIconComponent } from '../../../core/icons/bee-icon.component';
-
-export interface BeeNativeSidebarNavigationChild {
-  id: string;
-  label: string;
-  icon: string;
-  description?: string;
-}
-
-export interface BeeNativeSidebarNavigationItem {
-  id: string;
-  label: string;
-  icon: string;
-  group: string;
-  children: BeeNativeSidebarNavigationChild[];
-}
-
-export interface BeeNativeSidebarNavigationGroup {
-  id: string;
-  label: string;
-}
+import type {
+  BeeCoreNavigationItem as BeeNativeSidebarNavigationItem,
+  BeeCoreNavigationGroup as BeeNativeSidebarNavigationGroup
+} from '../../../core/navigation/bee-core-navigation.service';
 
 /** Renders Core-provided navigation data; it does not decide access or resolve routes. */
 @Component({
