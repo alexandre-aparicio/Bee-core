@@ -1,0 +1,56 @@
+<bee-profile-base>
+          <div profile-heading class="native-page-heading">
+            <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
+            <div class="native-profile-summary">
+              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-11 tw:w-11"> }
+              @else { <span class="native-avatar-fallback tw:h-11 tw:w-11">{{ avatarInitials }}</span> }
+              <div><strong>{{ controller.profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
+            </div>
+          </div>
+          <div profile-content>
+          @if (controller.profileLoading) {
+            <div class="native-empty-state">Loading profile…</div>
+          } @else if (controller.profileData) {
+            @if (controller.profileError) { <p class="native-feedback native-feedback--error" role="alert">{{ controller.profileError }}</p> }
+            @if (controller.profileSuccess) { <p class="native-feedback native-feedback--success" role="status">{{ controller.profileSuccess }}</p> }
+            <div class="native-grid native-grid--two">
+              <section class="native-card native-card--padded">
+                <div class="native-card-header"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
+                <form (ngSubmit)="controller.saveProfile($event)">
+                  <div class="native-form-grid">
+                    <label>Legal first name
+                      <input name="legalFirstName" [(ngModel)]="controller.profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
+                    </label>
+                    <label>Legal last name
+                      <input name="legalLastName" [(ngModel)]="controller.profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
+                    </label>
+                    <label class="native-form-grid__wide">Preferred name
+                      <input name="preferredName" [(ngModel)]="controller.profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
+                      <small class="native-field-hint">This name is used across Bee Native when available.</small>
+                    </label>
+                  </div>
+                  <div class="native-form-actions"><button type="submit" [disabled]="controller.profileSaving">{{ controller.profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
+                </form>
+              </section>
+              <section class="native-card native-card--padded">
+                <div class="native-card-header"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
+                <div class="native-data-list">
+                  <div><span>Email address</span><strong>{{ controller.profileData.account?.email || vm.signedEmail }}</strong></div>
+                  <div><span>Account status</span><strong>{{ controller.profileData.account?.status || 'Not available' }}</strong></div>
+                  <div><span>Member since</span><strong>{{ controller.profileCreatedAt }}</strong></div>
+                </div>
+              </section>
+              <section class="native-card native-card--padded">
+                <div class="native-card-header"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
+                <div class="native-profile-workspace">
+                  <span>{{ controller.workspaceInitial }}</span>
+                  <div><strong>{{ vm.activeCompanyName || 'No active workspace' }}</strong><small>{{ controller.roleLabel }}</small></div>
+                </div>
+                <p class="native-note">Workspace roles and permissions are managed by your workspace administrator.</p>
+              </section>
+            </div>
+          } @else {
+            <div class="native-empty-state">Profile information is unavailable.</div>
+          }
+          </div>
+        </bee-profile-base>
