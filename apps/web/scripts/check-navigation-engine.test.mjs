@@ -9,6 +9,8 @@ const sidebar = source('../src/app/templates/engine/components/native-sidebar-na
 const navigationTypes = source('../src/app/contracts/navigation.types.ts');
 const dashboard = source('../src/app/templates/packages/shared/dashboard-page.component.ts');
 const sidebarConfig = source('../src/app/templates/engine/sidebar-config.types.ts');
+const appTemplate = source('../src/app/app.component.html');
+const nativeLayout = source('../src/app/templates/engine/components/native-layout.component.css');
 
 test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /BeeCoreNavigationService/);
@@ -65,5 +67,11 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(sidebar, /toggleItem\(item\)/);
   assert.match(sidebar, /syncExpandedMenuToActiveSection/);
   assert.match(sidebar, /item\.defaultChildId/);
+  assert.match(sidebar, /@Input\(\) collapsed = false/);
+  assert.match(sidebar, /floatingMenuId === item\.id/);
+  assert.match(sidebar, /tw:absolute tw:left-\[calc\(100%_/);
+  assert.match(sidebar, /document:keydown\.escape/);
+  assert.match(appTemplate, /\[collapsed\]="nativeLayout\.sidebarCollapsed && !nativeLayout\.mobileSidebarOpen"/);
+  assert.match(nativeLayout, /overflow: visible/);
   assert.doesNotMatch(dashboard, /expandedMenuId|toggleRequested/);
 });
