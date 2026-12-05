@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { BeeTemplateManifest, BeeTemplateSelection, BeeTemplateTarget } from './template.types';
+import { isNativeTemplateElement } from './engine/native-element.registry';
 import { BUILT_IN_TEMPLATES, PACKAGE_TEMPLATES, BASE_TEMPLATE_IDS } from './packages';
 
 const STORAGE_KEY = 'bee-template-selection';
@@ -98,6 +99,7 @@ export class BeeTemplateEngine {
   }
 
   elementClasses(elementId: string, target: BeeTemplateTarget = 'dashboard'): string {
+    if (!isNativeTemplateElement(elementId)) return '';
     return this.getActive(target)?.elementStyles?.[elementId] ?? '';
   }
 
@@ -112,6 +114,9 @@ export class BeeTemplateEngine {
     const existing = this.registry.get(manifest.id);
     if (existing) {
       if (existing.builtIn || existing.target !== manifest.target) throw new Error(`Template '${manifest.id}' is already registered`);
+    }
+    for (const elementId of Object.keys(manifest.elementStyles ?? {})) {
+      if (!isNativeTemplateElement(elementId)) throw new Error(`Template '${manifest.id}' targets unknown native element '${elementId}'`);
     }
     this.registry.set(manifest.id, { ...manifest, slots: [...manifest.slots] });
   }
