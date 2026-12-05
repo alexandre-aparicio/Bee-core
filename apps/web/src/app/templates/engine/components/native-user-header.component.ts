@@ -65,7 +65,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
                   @default { <path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/> }
                 }
               </svg>
-              <span>{{ dropdownConfig.logoutLabel || 'Sign Out' }}</span>
+              <span>Sign Out</span>
             </button>
           </nav>
         }
@@ -73,14 +73,10 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
     </header>
   `,
   styles: [`
-    .bee-native-avatar,
-    .bee-native-user-menu__avatar {
-      box-sizing: border-box;
-      overflow: hidden;
+    .bee-native-avatar, .bee-native-user-menu__avatar {
+      box-sizing: border-box; overflow: hidden;
       border: 2px solid color-mix(in srgb, #64748b 42%, white);
-      border-radius: 9999px;
-      color: #263445;
-      font-weight: 800;
+      border-radius: 9999px; color: #263445; font-weight: 800;
     }
     .bee-native-avatar__image { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
     .bee-avatar-color-1 { background: #dceafe; color: #1e40af; }
@@ -99,7 +95,6 @@ export class BeeNativeUserHeaderComponent {
   @Input() avatarImageUrl = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
-
   menuOpen = false;
 
   constructor(readonly templates: BeeTemplateEngine, private readonly elementRef: ElementRef<HTMLElement>) {}
@@ -122,10 +117,8 @@ export class BeeNativeUserHeaderComponent {
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
-  get simpleDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
-  get slideDropdownConfig() { return this.templates.headerElementConfig('user-dropdown-slide'); }
-  get dropdownConfig() { return this.slideDropdownConfig ?? this.simpleDropdownConfig; }
-  get menuItems(): BeeTemplateHeaderMenuItem[] { return this.dropdownConfig?.menuItems ?? BASE_USER_MENU_ITEMS; }
+  get dropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
+  get menuItems(): BeeTemplateHeaderMenuItem[] { return BASE_USER_MENU_ITEMS; }
 
   get dropdownPanelClasses(): string {
     const closed = 'tw:pointer-events-none tw:translate-x-[calc(100%+160px)]';
