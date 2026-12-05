@@ -6,7 +6,7 @@ const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = source('../src/app/app.component.ts');
 const coreNavigation = source('../src/app/core/navigation/bee-core-navigation.service.ts');
 const sidebar = source('../src/app/templates/engine/components/native-sidebar-navigation.component.ts');
-const navigationTypes = source('../src/app/core/navigation/bee-core-navigation.types.ts');
+const navigationTypes = source('../src/app/contracts/navigation.types.ts');
 
 test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /BeeCoreNavigationService/);
