@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.service';
 
 @Component({
   selector: 'bee-native-template-layout',
@@ -13,14 +15,14 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
       </header>
       <div class="bee-native-layout__body">
         <aside id="bee-native-sidebar" class="bee-native-layout__sidebar" aria-label="Main navigation">
-          <!-- Navigation content will be added to the engine later. -->
+          <ng-content select="[beeNativeSidebar]"></ng-content>
         </aside>
         <section class="bee-native-layout__content">
           <ng-content></ng-content>
         </section>
       </div>
       @if (mobileSidebarOpen) {
-        <button type="button" class="bee-native-layout__backdrop" aria-label="Close navigation" (click)="mobileSidebarOpen = false"></button>
+        <button type="button" class="bee-native-layout__backdrop" aria-label="Close navigation" (click)="closeMobileSidebar()"></button>
       }
     </main>
   `,
@@ -28,10 +30,18 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'bee-native-template-host', 'data-bee-native-layout': 'true' },
 })
-export class BeeNativeTemplateLayoutComponent {
+export class BeeNativeTemplateLayoutComponent implements OnDestroy {
   @Input() sidebarEnabled = true;
   sidebarCollapsed = false;
   mobileSidebarOpen = false;
+  private readonly stateSubscription: Subscription;
+
+  constructor(private readonly sidebarState: BeeNativeSidebarStateService) {
+    this.stateSubscription = this.sidebarState.state$.subscribe(state => {
+      this.sidebarCollapsed = state.collapsed;
+      this.mobileSidebarOpen = state.mobileOpen;
+    });
+  }
 
   get isSidebarExpanded(): boolean {
     return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
@@ -39,11 +49,8 @@ export class BeeNativeTemplateLayoutComponent {
       : !this.sidebarCollapsed;
   }
 
-  toggleSidebar(): void {
-    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
-      this.mobileSidebarOpen = !this.mobileSidebarOpen;
-      return;
-    }
-    this.sidebarCollapsed = !this.sidebarCollapsed;
-  }
+  toggleSidebar(): void { this.sidebarState.toggle(); }
+  closeMobileSidebar(): void { this.sidebarState.closeMobile(); }
+
+  ngOnDestroy(): void { this.stateSubscription.unsubscribe(); }
 }
