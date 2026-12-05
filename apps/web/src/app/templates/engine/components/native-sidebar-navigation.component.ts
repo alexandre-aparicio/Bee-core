@@ -3,7 +3,7 @@ import { BeeIconComponent } from '../../../core/icons/bee-icon.component';
 import type {
   BeeCoreNavigationItem as BeeNativeSidebarNavigationItem,
   BeeCoreNavigationGroup as BeeNativeSidebarNavigationGroup
-} from '../../../core/navigation/bee-core-navigation.types';
+} from '../../../contracts/navigation.types';
 
 /** Renders Core-provided navigation data; it does not decide access or resolve routes. */
 @Component({
