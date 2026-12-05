@@ -1,6 +1,0 @@
-/* Profile-only presentation. Shared UI primitives live in components/ui/ui.css. */
-.nebula-profile-workspace { display:flex; align-items:center; gap:12px; }
-.nebula-profile-workspace>span { display:grid; width:42px; height:42px; flex:none; place-items:center; border-radius:3px; background:var(--nebula-control-hover,var(--nebula-color-hover)); color:var(--nebula-color-text); font-size:17px; font-weight:650; }
-.nebula-profile-workspace>div { display:flex; min-width:0; flex-direction:column; gap:5px; }
-.nebula-profile-workspace strong { color:var(--nebula-color-text); font-size:14px; font-weight:600; }
-.nebula-profile-workspace small { color:var(--nebula-color-muted); font-size:12px; }
