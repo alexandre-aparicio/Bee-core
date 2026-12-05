@@ -10,7 +10,9 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
     },
     'user-dropdown-slide': {
       classes: 'bee-header-dropdown--aura aura-surface',
-      showIdentity: true
+      showIdentity: true,
+      profileIcon: 'id-card',
+      logoutIcon: 'door-open'
     }
   }
 };
