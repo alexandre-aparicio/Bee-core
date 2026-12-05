@@ -128,3 +128,31 @@ test('Native light/dark mode toggle is engine-owned and enabled only in Aura Uns
   assert.match(templateEngine, /localStorage\.setItem\(this\.modeStorageKey\(target\), mode\)/);
   assert.match(templateEngine, /document\.documentElement\.dataset\['beeActiveMode'\]/);
 });
+
+
+test('Native notification bell and dropdown are engine-owned and enabled in Aura only', () => {
+  const aura = source('../src/app/templates/packages/aura/header.config.ts');
+  const auraUnstyled = source('../src/app/templates/packages/aura-unstyled/header.config.ts');
+  const registry = source('../src/app/templates/engine/native-element.registry.ts');
+  const header = source('../src/app/templates/engine/components/native-user-header.component.ts');
+  const bell = source('../src/app/templates/engine/components/native-notification-bell.component.ts');
+  const dropdown = source('../src/app/templates/engine/components/native-notification-dropdown.component.ts');
+
+  assert.match(registry, /'notification-bell'/);
+  assert.match(registry, /'notification-dropdown'/);
+  assert.match(aura, /'notification-bell': \\{\\}/);
+  assert.match(aura, /'notification-dropdown': \\{\\}/);
+  assert.doesNotMatch(auraUnstyled, /notification-(bell|dropdown)/);
+  assert.match(header, /BeeNativeNotificationBellComponent/);
+  assert.match(header, /BeeNativeNotificationDropdownComponent/);
+  assert.match(header, /get notificationBellConfig\\(\\)/);
+  assert.match(header, /get notificationDropdownConfig\\(\\)/);
+  assert.match(header, /notificationsOpen/);
+  assert.match(bell, /<path d="M18 8a6 6 0 0 0-12 0/);
+  assert.match(bell, /aria-expanded/);
+  assert.match(dropdown, /@for \\(notification of notifications/);
+  assert.match(dropdown, /You're all caught up/);
+  assert.match(dropdown, /markAllRead/);
+  assert.match(dropdown, /document:keydown\\.escape/);
+  assert.doesNotMatch(aura, /classes:/);
+});
