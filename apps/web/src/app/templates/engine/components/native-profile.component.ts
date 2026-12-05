@@ -26,7 +26,8 @@ export type BeeNativeProfileFormMode = 'form' | 'modal';
         <div class="bee-native-feedback bee-native-feedback--success tw:mb-4 tw:rounded-lg tw:bg-emerald-500/10 tw:p-3 tw:text-sm tw:text-emerald-600" role="status">{{ success | beeT }}</div>
       }
       @if (profile) {
-        <section class="bee-native-profile-shell" aria-label="Profile information">\n          <div class="bee-native-profile-grid tw:grid tw:min-w-0 tw:grid-cols-1 tw:gap-4 lg:tw:grid-cols-2">
+        <section class="bee-native-profile-shell" aria-label="Profile information">
+          <div class="bee-native-profile-grid tw:grid tw:min-w-0 tw:grid-cols-1 tw:gap-4 lg:tw:grid-cols-2">
           <section class="bee-native-card bee-native-card--identity tw:min-w-0 lg:tw:row-span-2 tw:rounded-xl tw:border tw:border-[var(--bee-border)] tw:bg-[var(--bee-surface-raised)] tw:shadow-sm tw:p-5" aria-labelledby="profile-identity-title">
             <header class="bee-native-card__header tw:mb-5 tw:flex tw:items-center tw:gap-3">
               <span class="bee-native-card__icon tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-[var(--bee-surface-deep)] tw:text-[var(--bee-accent)]"><bee-icon name="user" size="19px" /></span>
