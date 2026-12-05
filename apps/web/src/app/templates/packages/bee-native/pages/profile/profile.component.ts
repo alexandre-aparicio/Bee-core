@@ -9,6 +9,7 @@ import { BeeProfileController } from '../../../../core/profile/profile-controlle
   standalone: true,
   imports: [FormsModule, BeeProfileBaseComponent],
   templateUrl: './profile.component.html',
+  styleUrl: '../../components/user-dropdown/profile.css',
   styleUrl: './profile.component.css',
   changeDetection: ChangeDetectionStrategy.Eager
 })
