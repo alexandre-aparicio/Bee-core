@@ -8,6 +8,7 @@ export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-avatar-identity',
   'user-dropdown',
   'user-dropdown-slide',
+  'user-dropdown-panel',
   'header-sidebar-toggle',
   'header-fullscreen-toggle',
   'header-sidebar-edge-toggle',
