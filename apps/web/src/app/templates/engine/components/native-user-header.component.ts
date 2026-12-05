@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
+import { BeeNativeUserAvatarComponent } from './native-user-avatar.component';
+import { BeeNativeUserAvatarIdentityComponent } from './native-user-avatar-identity.component';
+import { BeeNativeUserDropdownPanelComponent } from './native-user-dropdown-panel.component';
 import { CommonModule } from '@angular/common';
 import { BeeTemplateEngine } from '../../template-engine.service';
 import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
@@ -13,47 +16,26 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
 @Component({
   selector: 'bee-native-user-header',
   standalone: true,
-  imports: [CommonModule, BeeNativeHeaderFullscreenToggleComponent],
+  imports: [CommonModule, BeeNativeHeaderFullscreenToggleComponent, BeeNativeUserAvatarComponent, BeeNativeUserAvatarIdentityComponent, BeeNativeUserDropdownPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:px-0 tw:py-0">
       @if (fullscreenConfig) { <bee-native-header-fullscreen-toggle [classes]="fullscreenConfig.classes ?? ''"></bee-native-header-fullscreen-toggle> }
       <div class="tw:relative tw:flex tw:w-[160px] tw:shrink-0 tw:items-center tw:justify-start tw:gap-4">
         @if (avatarConfig) {
-          <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
-            <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[avatarConfig.classes, avatarColorClass]">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
-          </button>
+          <bee-native-user-avatar [initials]="initials" [name]="userName" [imageUrl]="avatarImageUrl"
+            [classes]="avatarConfig.classes ?? ''" [colorClass]="avatarColorClass" [expanded]="menuOpen"
+            (activate)="toggleMenu()" />
         }
         @if (identityAvatarConfig) {
-          <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
-            <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[identityAvatarConfig.classes, avatarColorClass]">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
-            <span class="tw:flex tw:min-w-0 tw:flex-col tw:items-start tw:justify-center tw:gap-0.5">
-              <span class="tw:text-[11px] tw:font-medium tw:uppercase tw:tracking-wide tw:text-slate-500 tw:dark:text-slate-400">{{ userRole }}</span>
-              <span class="tw:max-w-48 tw:truncate tw:text-sm tw:font-semibold tw:text-slate-800 tw:dark:text-slate-100">{{ userName }}</span>
-            </span>
-          </button>
+          <bee-native-user-avatar-identity [initials]="initials" [name]="userName" [role]="userRole"
+            [imageUrl]="avatarImageUrl" [classes]="identityAvatarConfig.classes ?? ''"
+            [colorClass]="avatarColorClass" [expanded]="menuOpen" (activate)="toggleMenu()" />
         }
         @if (panelDropdownConfig) {
-          <nav class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-56 tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-lg tw:dark:border-slate-700 tw:dark:bg-slate-900"
-            [style.display]="menuOpen ? null : 'none'" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
-            <a href="/dashboard/profile" (click)="navigateTo('/dashboard/profile', $event)" class="tw:flex tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-700 tw:no-underline tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-              <span>Profile</span>
-            </a>
-            <a href="/dashboard/account-settings" (click)="navigateTo('/dashboard/account-settings', $event)" class="tw:flex tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-700 tw:no-underline tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg>
-              <span>Account Settings</span>
-            </a>
-            <a href="/dashboard/activity-log" (click)="navigateTo('/dashboard/activity-log', $event)" class="tw:flex tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-700 tw:no-underline tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
-              <span>Activity Logs</span>
-            </a>
-            <div class="tw:my-1 tw:border-t tw:border-slate-200 tw:dark:border-slate-700"></div>
-            <button type="button" class="tw:flex tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem" (click)="requestLogout()">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
-              <span>Sign Out</span>
-            </button>
-          </nav>
+          <bee-native-user-dropdown-panel [open]="menuOpen"
+            (closed)="menuOpen = false" (routeRequested)="routeRequested.emit($event)"
+            (logout)="requestLogout()" />
         }
         @if (!panelDropdownConfig && dropdownConfig) {
           <nav class="bee-native-user-menu tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900"
@@ -106,18 +88,6 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
     .bee-native-user-menu--slide .bee-native-user-menu__item { min-height: 42px; padding: 9px 10px; border-radius: 4px !important; color: var(--bee-text, #334155); font-size: 14px; font-weight: 600; text-decoration: none; }
     .bee-native-user-menu--slide .bee-native-user-menu__divider { height: 1px; margin: 8px 0; background: var(--bee-border, #cbd5e1); }
     .bee-native-user-menu--slide .bee-native-user-menu__signout { border: 0; background: transparent; cursor: pointer; text-align: left; }
-    .bee-native-avatar, .bee-native-user-menu__avatar {
-      box-sizing: border-box; overflow: hidden;
-      border: 2px solid color-mix(in srgb, #64748b 42%, white);
-      border-radius: 9999px; color: #263445; font-weight: 800;
-    }
-    .bee-native-avatar__image { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-    .bee-avatar-color-1 { background: #dceafe; color: #1e40af; }
-    .bee-avatar-color-2 { background: #fce7d6; color: #9a3412; }
-    .bee-avatar-color-3 { background: #dcfce7; color: #166534; }
-    .bee-avatar-color-4 { background: #f3e8ff; color: #6b21a8; }
-    .bee-avatar-color-5 { background: #fce7f3; color: #9d174d; }
-    .bee-avatar-color-6 { background: #fef3c7; color: #92400e; }
   `],
 })
 export class BeeNativeUserHeaderComponent {
