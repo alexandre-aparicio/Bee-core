@@ -6,7 +6,7 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
       classes: 'bee-header-avatar--aura'
     },
     'user-dropdown-slide': {
-      classes: 'bee-header-dropdown--aura',
+      classes: 'bee-header-dropdown--aura aura-surface',
       showIdentity: true,
       menuItems: [
         { id: 'profile', label: 'Profile', route: '/dashboard/profile', icon: 'circle-user' },
