@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
 import type { AppComponent } from '../../../../app.component';
-import { FormsModule } from '@angular/forms';
 import { BeeNativeSidebarComponent } from '../components/sidebar/sidebar.component';
-import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
+import { BeeNativeProfileComponent } from './profile/profile.component';
 import { BeeProfileService } from '../../../../profile/profile.service';
 import { BeeProfileController } from '../../../core/profile/profile-controller';
 
@@ -20,7 +19,7 @@ type NativeNotification = {
 @Component({
   selector: 'bee-template-bee-native-page',
   standalone: true,
-  imports: [FormsModule, BeeNativeSidebarComponent, BeeProfileBaseComponent],
+  imports: [BeeNativeSidebarComponent, BeeNativeProfileComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     '../components/user-dropdown/dropdowns.css',
@@ -111,63 +110,8 @@ type NativeNotification = {
         </div>
       </header>
       @if (currentPage === 'profile') {
-        <bee-profile-base>
-          <div profile-heading class="native-page-heading">
-            <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
-            <div class="native-profile-summary">
-              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-11 tw:w-11"> }
-              @else { <span class="native-avatar-fallback tw:h-11 tw:w-11">{{ avatarInitials }}</span> }
-              <div><strong>{{ profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
-            </div>
-          </div>
-          <div profile-content>
-          @if (profileLoading) {
-            <div class="native-empty-state">Loading profile…</div>
-          } @else if (profileData) {
-            @if (profileError) { <p class="native-feedback native-feedback--error" role="alert">{{ profileError }}</p> }
-            @if (profileSuccess) { <p class="native-feedback native-feedback--success" role="status">{{ profileSuccess }}</p> }
-            <div class="native-grid native-grid--two">
-              <section class="native-card native-card--padded">
-                <div class="native-card-header"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
-                <form (ngSubmit)="saveProfile($event)">
-                  <div class="native-form-grid">
-                    <label>Legal first name
-                      <input name="legalFirstName" [(ngModel)]="profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
-                    </label>
-                    <label>Legal last name
-                      <input name="legalLastName" [(ngModel)]="profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
-                    </label>
-                    <label class="native-form-grid__wide">Preferred name
-                      <input name="preferredName" [(ngModel)]="profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
-                      <small class="native-field-hint">This name is used across Bee Native when available.</small>
-                    </label>
-                  </div>
-                  <div class="native-form-actions"><button type="submit" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
-                </form>
-              </section>
-              <section class="native-card native-card--padded">
-                <div class="native-card-header"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
-                <div class="native-data-list">
-                  <div><span>Email address</span><strong>{{ profileData.account?.email || vm.signedEmail }}</strong></div>
-                  <div><span>Account status</span><strong>{{ profileData.account?.status || 'Not available' }}</strong></div>
-                  <div><span>Member since</span><strong>{{ profileCreatedAt }}</strong></div>
-                </div>
-              </section>
-              <section class="native-card native-card--padded">
-                <div class="native-card-header"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
-                <div class="native-profile-workspace">
-                  <span>{{ workspaceInitial }}</span>
-                  <div><strong>{{ vm.activeCompanyName || 'No active workspace' }}</strong><small>{{ roleLabel }}</small></div>
-                </div>
-                <p class="native-note">Workspace roles and permissions are managed by your workspace administrator.</p>
-              </section>
-            </div>
-          } @else {
-            <div class="native-empty-state">Profile information is unavailable.</div>
-          }
-          </div>
-        </bee-profile-base>
-      } @else if (currentPage === 'account-settings') {
+        <native-profile-page [vm]="vm" [controller]="this"></native-profile-page>
+ @else if (currentPage === 'account-settings') {
         <main class="native-page-content">
           <div class="native-page-heading">
             <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
