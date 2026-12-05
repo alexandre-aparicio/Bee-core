@@ -23,8 +23,7 @@ type NativeNotification = {
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     '../components/user-dropdown/dropdowns.css',
-    '../components/user-dropdown/notifications.css',
-    '../components/user-dropdown/profile.css'
+    '../components/user-dropdown/notifications.css'
   ],
   template: `
     <div class="native-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
@@ -110,7 +109,7 @@ type NativeNotification = {
         </div>
       </header>
       @if (currentPage === 'profile') {
-        <native-profile-page [vm]="vm" [controller]="this"></native-profile-page>
+        <native-profile-page [vm]="vm" [controller]="profileController"></native-profile-page>
  @else if (currentPage === 'account-settings') {
         <main class="native-page-content">
           <div class="native-page-heading">
@@ -154,6 +153,8 @@ export class BeeNativePageComponent extends BeeProfileController implements OnIn
   }
 
   protected get profileVm(): AppComponent { return this.vm; }
+
+  get profileController(): BeeProfileController { return this; }
 
   toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
