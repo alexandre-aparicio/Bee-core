@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const app = source('../src/app/app.component.ts');
+const coreNavigation = source('../src/app/core/navigation/bee-core-navigation.service.ts');
+const sidebar = source('../src/app/templates/engine/components/native-sidebar-navigation.component.ts');
+
+test('AppComponent delegates menu data and route resolution to Core', () => {
+  assert.match(app, /BeeCoreNavigationService/);
+  assert.match(app, /this\.coreNavigation\.navigationItems\(/);
+  assert.match(app, /this\.coreNavigation\.sidebarItems\(/);
+  assert.match(app, /this\.coreNavigation\.sectionForPath\(/);
+  assert.match(app, /this\.coreNavigation\.routeForSection\(/);
+  assert.doesNotMatch(app, /sectionRoutes|allSettingsSections/);
+  assert.doesNotMatch(app, /organization-company.*organization-users.*organization-teams/);
+});
+
+test('Core navigation composes active plugin entries and applies role visibility', () => {
+  assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)/);
+  assert.match(coreNavigation, /child\.visibleRoles/);
+  assert.match(coreNavigation, /child\.labelsByRole/);
+  assert.match(coreNavigation, /settingsItems\(role, isPlatformAdmin\)/);
+  assert.match(coreNavigation, /CORE_SECTION_ROUTES/);
+});
+
+test('Template engine sidebar renders the shared Core navigation contract', () => {
+  assert.match(sidebar, /BeeCoreNavigationItem as BeeNativeSidebarNavigationItem/);
+  assert.match(sidebar, /@for \(group of groups; track group\.id\)/);
+  assert.match(sidebar, /@for \(child of item\.children; track child\.id\)/);
+  assert.match(sidebar, /expandedMenuId === item\.id/);
+  assert.match(sidebar, /navigateRequested\.emit\(child\.id\)/);
+});
