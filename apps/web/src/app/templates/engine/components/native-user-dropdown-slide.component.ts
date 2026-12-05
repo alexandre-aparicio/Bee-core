@@ -16,5 +16,8 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
 export class BeeNativeUserDropdownSlideComponent {
  @Input() open=false;@Input() classes='';@Input() showIdentity=false;@Input() initials='U';@Input() name='User';@Input() email='';@Input() items:ReadonlyArray<BeeTemplateHeaderMenuItem>=[];
  @Output() closed=new EventEmitter<void>();@Output() routeRequested=new EventEmitter<string>();@Output() logout=new EventEmitter<void>();
- constructor(private readonly elementRef:ElementRef<HTMLElement>){}\n @HostListener('document:click',['$event']) closeOutside(event:MouseEvent):void{const target=event.target as HTMLElement;if(this.open&&!this.elementRef.nativeElement.contains(target)&&!target.closest('[data-user-menu-trigger]'))this.closed.emit();}\n @HostListener('document:keydown.escape') closeEscape():void{if(this.open)this.closed.emit();}\n navigate(route:string,event:MouseEvent):void{if(!route||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();this.routeRequested.emit(route);this.closed.emit();}
+ constructor(private readonly elementRef:ElementRef<HTMLElement>){}
+ @HostListener('document:click',['$event']) closeOutside(event:MouseEvent):void{const target=event.target as HTMLElement;if(this.open&&!this.elementRef.nativeElement.contains(target)&&!target.closest('[data-user-menu-trigger]'))this.closed.emit();}
+ @HostListener('document:keydown.escape') closeEscape():void{if(this.open)this.closed.emit();}
+ navigate(route:string,event:MouseEvent):void{if(!route||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();this.routeRequested.emit(route);this.closed.emit();}
 }
