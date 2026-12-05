@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import type { AppComponent } from '../../../../../app.component';
-import { BeeProfileController } from '../../../../core/profile/profile-controller';
 
 @Component({
   selector: 'native-account-settings-page',
@@ -10,5 +9,5 @@ import { BeeProfileController } from '../../../../core/profile/profile-controlle
 })
 export class BeeNativeAccountSettingsComponent {
   @Input({ required: true }) vm!: AppComponent;
-  @Input({ required: true }) controller!: BeeProfileController;
+  @Input({ required: true }) userName = '';
 }
