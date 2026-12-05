@@ -9,6 +9,7 @@ export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-dropdown',
   'user-dropdown-slide',
   'header-sidebar-toggle',
+  'header-fullscreen-toggle',
   'header-sidebar-edge-toggle',
 ] as const;
 
