@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { AppComponent } from '../../../../../app.component';
-import { BeeProfileBaseComponent } from '../../../../core/profile/profile-base.component';
 import { BeeProfileController } from '../../../../core/profile/profile-controller';
 import { BeeProfileService } from '../../../../../profile/profile.service';
 
 @Component({
   selector: 'nebula-profile-page',
   standalone: true,
-  imports: [FormsModule, BeeProfileBaseComponent],
+  imports: [FormsModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css',
   changeDetection: ChangeDetectionStrategy.Eager
