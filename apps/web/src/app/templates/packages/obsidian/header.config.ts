@@ -5,11 +5,10 @@ export const OBSIDIAN_HEADER_CONFIG: BeeTemplateHeaderConfig = {
   elements: {
     'header-sidebar-edge-toggle': {},
     'user-avatar': {
-      classes: 'bee-header-avatar--obsidian'
+      
     },
     'user-dropdown': {
-      classes: 'bee-header-dropdown--obsidian',
-      profileIcon: 'user',
+            profileIcon: 'user',
       logoutIcon: 'log-out'
     }
   }
