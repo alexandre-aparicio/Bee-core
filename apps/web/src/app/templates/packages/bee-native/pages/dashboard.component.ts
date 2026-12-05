@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, On
 import type { AppComponent } from '../../../../app.component';
 import { BeeNativeSidebarComponent } from '../components/sidebar/sidebar.component';
 import { BeeNativeProfileComponent } from './profile/profile.component';
+import { BeeNativeAccountSettingsComponent } from './account-settings/account-settings.component';
+import { BeeNativeActivityComponent } from './activity/activity.component';
 import { BeeProfileService } from '../../../../profile/profile.service';
 import { BeeProfileController } from '../../../core/profile/profile-controller';
 
@@ -19,7 +21,7 @@ type NativeNotification = {
 @Component({
   selector: 'bee-template-bee-native-page',
   standalone: true,
-  imports: [BeeNativeSidebarComponent, BeeNativeProfileComponent],
+  imports: [BeeNativeSidebarComponent, BeeNativeProfileComponent, BeeNativeAccountSettingsComponent, BeeNativeActivityComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     '../components/user-dropdown/dropdowns.css',
@@ -111,29 +113,9 @@ type NativeNotification = {
       @if (currentPage === 'profile') {
         <native-profile-page [vm]="vm" [controller]="profileController"></native-profile-page>
       } @else if (currentPage === 'account-settings') {
-        <main class="native-page-content">
-          <div class="native-page-heading">
-            <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
-          </div>
-          <div class="native-grid native-grid--two">
-            <section class="native-card native-card--padded">
-              <header class="native-card-header"><div><h2>Account information</h2><p>Your account identity and sign-in details.</p></div></header>
-              <div class="native-data-list">
-                <div><span>Name</span><strong>{{ userName }}</strong></div>
-                <div><span>Email address</span><strong>{{ vm.signedEmail }}</strong></div>
-              </div>
-            </section>
-            <section class="native-card native-card--padded">
-              <header class="native-card-header"><div><h2>Security</h2><p>Keep your account protected.</p></div></header>
-              <div class="native-empty-state">Account security settings will be available here.</div>
-            </section>
-          </div>
-        </main>
+        <native-account-settings-page [vm]="vm" [controller]="profileController"></native-account-settings-page>
       } @else if (currentPage === 'activity') {
-        <main class="native-page-content">
-          <div class="native-page-heading"><div><h1>Activity Log</h1><p>Review your recent account activity.</p></div></div>
-          <section class="native-card native-card--padded"><div class="native-empty-state">Your activity history will appear here when available.</div></section>
-        </main>
+        <native-activity-page></native-activity-page>
       }
       </div>
     </div>
