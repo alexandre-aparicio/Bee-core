@@ -149,7 +149,11 @@ export class BeeNativeSidebarNavigationComponent implements OnChanges {
   toggleItem(item: BeeCoreNavigationItem): void {
     if (this.collapsed) {
       this.expandedMenuId = '';
-      this.floatingMenuId = this.floatingMenuId === item.id ? '' : item.id;
+      if (this.floatingMenuId === item.id) {
+        this.floatingMenuId = '';
+        return;
+      }
+      this.floatingMenuId = item.id;
     } else {
       this.floatingMenuId = '';
       this.expandedMenuId = this.expandedMenuId === item.id ? '' : item.id;
