@@ -8,6 +8,7 @@ import { BeePaperPageComponent } from './templates/packages/paper/pages/dashboar
 import { BeeGlassPageComponent } from './templates/packages/glass/pages/dashboard.component';
 import { BeePersonalAreaPageComponent } from './personal-area/personal-area-page.component';
 import { BeeNativeUserHeaderComponent } from './templates/engine/components/native-user-header.component';
+import { BeeNativeSidebarNavigationComponent } from './templates/engine/components/native-sidebar-navigation.component';
 import { BeeNativeTemplateLayoutComponent } from './templates/engine/components/native-layout.component';
 import { BeeNativeHeaderSidebarToggleComponent } from './templates/engine/components/native-header-sidebar-toggle.component';
 import { BeeNativeHeaderSidebarEdgeToggleComponent } from './templates/engine/components/native-header-sidebar-edge-toggle.component';
@@ -22,7 +23,7 @@ import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
 import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
 
-@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
+@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
 export class AppComponent implements OnInit, OnDestroy {
   constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry) {}
@@ -94,6 +95,7 @@ export class AppComponent implements OnInit, OnDestroy {
     return layout === 'dashboard.aura' ? 'aura' : layout === 'dashboard.aura-unstyled' ? 'aura-unstyled' : layout === 'dashboard.obsidian' ? 'obsidian' : null;
   }
   get nativeHeaderComposition() { return this.templates.headerComposition(); }
+  get nativeSidebarElementId() { return this.templates.sidebarElementId(); }
   get displayUserName(): string { return this.auth?.user?.displayName || this.auth?.user?.name || this.firstName; }
   publicThemeMode(): BeeThemeMode { return this.templates.getMode('public'); }
   togglePublicThemeMode(): void { this.templates.toggleMode('public'); }
