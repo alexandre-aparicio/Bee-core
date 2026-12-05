@@ -165,9 +165,9 @@ export class BeeCoreNavigationService {
     return this.plugins.navigationGroupForSection(sectionId);
   }
 
-  defaultSection(menuId: string): string | undefined {
+  defaultSection(menuId: string, role: string, isPlatformAdmin: boolean): string | undefined {
+    if (menuId === 'settings') return this.settingsItems(role, isPlatformAdmin)[0]?.id;
     const defaults: Record<string, string> = {
-      settings: this.settingsItems('owner', false)[0]?.id ?? 'settings-localization',
       notifications: 'notifications',
       organization: 'organization-company'
     };
