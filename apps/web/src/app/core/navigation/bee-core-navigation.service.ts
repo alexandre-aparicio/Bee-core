@@ -76,7 +76,7 @@ export class BeeCoreNavigationService {
       });
   }
 
-  navigationItems(activePluginIds: readonly string[], role: string, isPlatformAdmin: boolean): BeeCoreNavigationItem[] {
+  navigationItems(activePluginIds: readonly string[], role: string): BeeCoreNavigationItem[] {
     const normalizedRole = (role || '').toLowerCase();
     const pluginItems: BeeCoreNavigationItem[] = this.plugins.navigation(activePluginIds).map(item => ({
       id: item.id,
@@ -105,7 +105,7 @@ export class BeeCoreNavigationService {
       { id: 'settings', label: this.i18n.t('nav.settings'), labelKey: 'nav.settings', icon: 'settings', group: 'SYSTEM', children: [] }
     ];
 
-    const canReadActivity = isPlatformAdmin || ['owner', 'admin'].includes(normalizedRole);
+    const canReadActivity = ['owner', 'admin'].includes(normalizedRole);
     return items.filter(item => item.id !== 'activity' || canReadActivity);
   }
 
