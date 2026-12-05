@@ -69,6 +69,9 @@
           <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
         </bee-native-header-sidebar-toggle>
       }
+      @if (nativeSidebarElementId === 'sidebar-navigation') {
+        <bee-native-sidebar-navigation beeNativeSidebar [groups]="sidebarNavigationGroups" [items]="sidebarNavigationItems" [activeSection]="activeSection" [expandedMenuId]="expandedMenuId" (navigateRequested)="navigateSection($event)" (toggleRequested)="toggleNavigationMenu($event)" />
+      }
       <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
     </bee-native-template-layout>
   } @else if (layoutId('dashboard') === 'dashboard.midnight') {
