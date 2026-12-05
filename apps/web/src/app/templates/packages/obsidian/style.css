@@ -1,0 +1,47 @@
+/* Obsidian — shared visual language and element-specific refinements. */
+
+/* 1. Shared design tokens */
+:root {
+  --obsidian-radius: 14px;
+  --obsidian-radius-card: 16px;
+  --obsidian-border: var(--bee-border, #cbd5e1);
+  --obsidian-shadow: 0 16px 38px rgb(15 23 42 / 16%);
+}
+
+/* 2. Shared primitives — reusable by any native element */
+.obsidian-surface {
+  background: var(--bee-surface-raised, #e8edf2);
+  border: 1px solid var(--obsidian-border);
+  border-radius: var(--obsidian-radius-card);
+}
+
+.obsidian-card {
+  padding: 18px;
+}
+
+.obsidian-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.obsidian-card-title {
+  font-weight: 650;
+}
+
+/* 3. Native element refinements */
+.bee-header-avatar--obsidian {
+  border-radius: var(--obsidian-radius) !important;
+  background: var(--bee-surface-raised, #e8edf2) !important;
+}
+
+.bee-header-dropdown--obsidian {
+  border-radius: var(--obsidian-radius-card) !important;
+  border: 1px solid var(--obsidian-border) !important;
+  box-shadow: var(--obsidian-shadow) !important;
+}
+
+.bee-header-dropdown--obsidian a {
+  border-radius: 11px !important;
+}
