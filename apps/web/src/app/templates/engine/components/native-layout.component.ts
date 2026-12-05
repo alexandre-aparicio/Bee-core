@@ -18,16 +18,18 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
       }
       <div class="bee-native-layout__content">
         @if (sidebarEnabled) {
-          <div class="bee-native-layout__toolbar">
-            <button type="button" class="bee-native-layout__toggle"
-              aria-label="Toggle sidebar"
-              aria-controls="bee-native-sidebar"
-              (click)="toggleSidebar()">
+          <div class="bee-native-layout__topbar">
+          <button type="button" class="bee-native-layout__toggle"
+            aria-label="Toggle sidebar"
+            aria-controls="bee-native-sidebar"
+            [attr.aria-expanded]="!sidebarCollapsed"
+            (click)="toggleSidebar()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                 <path d="M4 6h16M4 12h16M4 18h16"/>
               </svg>
-            </button>
-          </div>
+          </button>
+          <ng-content select="bee-native-user-header"></ng-content>
+        </div>
         }
         <ng-content></ng-content>
       </div>
@@ -46,7 +48,10 @@ export class BeeNativeTemplateLayoutComponent {
   mobileSidebarOpen = false;
 
   toggleSidebar(): void {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches) {
+      this.mobileSidebarOpen = !this.mobileSidebarOpen;
+      return;
+    }
     this.sidebarCollapsed = !this.sidebarCollapsed;
-    this.mobileSidebarOpen = !this.mobileSidebarOpen;
   }
 }
