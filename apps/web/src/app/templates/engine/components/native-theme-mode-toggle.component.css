@@ -1,0 +1,33 @@
+.bee-native-theme-mode-toggle {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0;
+  border: 1px solid var(--bee-border, #dbe2ea);
+  border-radius: 11px;
+  background: var(--bee-surface, #fff);
+  color: var(--bee-text, #172033);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.bee-native-theme-mode-toggle:hover {
+  border-color: var(--bee-accent, currentColor);
+  background: color-mix(in srgb, var(--bee-accent, currentColor) 8%, var(--bee-surface, #fff));
+}
+.bee-native-theme-mode-toggle:active { transform: scale(.96); }
+.bee-native-theme-mode-toggle:focus-visible {
+  outline: 2px solid var(--bee-accent, currentColor);
+  outline-offset: 3px;
+}
+.bee-native-theme-mode-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bee-native-theme-mode-toggle { transition: none; }
+}
