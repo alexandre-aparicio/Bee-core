@@ -15,7 +15,7 @@ import { BeeNativeProfileComponent, type BeeNativeProfileFormMode } from './nati
   template: `
     @if (page) {
       <main class="tw:mx-auto tw:w-full tw:max-w-7xl tw:px-4 tw:py-8 sm:tw:px-6 lg:tw:px-8">
-        <section [class.bee-native-page-shell--aura]="templateId === 'aura' && pageId === 'profile'">
+        <section class="bee-native-page-shell tw:min-w-0 tw:rounded-xl tw:border tw:border-[var(--bee-border)] tw:bg-[var(--bee-surface-raised)] tw:p-5 tw:shadow-sm">
           <bee-native-page-header [page]="page" [templateId]="templateId" />
           @if (pageId === 'profile') {
             <bee-native-profile [accessToken]="accessToken" [workspaceName]="workspaceName" [workspaceRole]="workspaceRole" [mode]="profileMode" />
