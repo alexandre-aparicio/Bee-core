@@ -5,7 +5,7 @@ export const AURA_MANIFEST: BeeTemplateManifest = {
   name: 'Aura',
   version: '1.0.0',
   target: 'dashboard',
-  description: 'Keeps the native user avatar circular.',
+  description: 'Shows a circular avatar with role and name, and opens its dropdown to the right.',
   builtIn: true,
   layout: 'dashboard.aura',
   componentId: 'BeeNativeTemplateLayoutComponent',

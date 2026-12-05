@@ -1,9 +1,13 @@
+import type { BeeNativeTemplateElementId } from './native-element.registry';
+
+export type BeeTemplateDropdownPlacement = 'below' | 'right';
+
 export interface BeeTemplateHeaderElementConfig {
-  visible?: boolean;
   icon?: string;
   classes?: string;
+  placement?: BeeTemplateDropdownPlacement;
 }
 
 export interface BeeTemplateHeaderConfig {
-  elements: Record<string, BeeTemplateHeaderElementConfig>;
+  elements: Partial<Record<BeeNativeTemplateElementId, BeeTemplateHeaderElementConfig>>;
 }

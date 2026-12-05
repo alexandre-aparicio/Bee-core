@@ -1,9 +1,13 @@
 /**
  * Native elements owned by the template engine.
- * Templates may only provide presentation overrides for IDs in this registry.
+ * Templates may configure only elements registered here. Missing entries are
+ * intentionally absent from that template; no visibility flags are required.
  */
 export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-avatar',
+  'user-role',
+  'user-name',
+  'user-dropdown',
 ] as const;
 
 export type BeeNativeTemplateElementId = typeof NATIVE_TEMPLATE_ELEMENTS[number];

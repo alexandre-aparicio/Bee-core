@@ -5,7 +5,7 @@ export const OBSIDIAN_MANIFEST: BeeTemplateManifest = {
   name: 'Obsidian',
   version: '1.0.0',
   target: 'dashboard',
-  description: 'Changes only the native user avatar to a rounded square.',
+  description: 'Uses a rounded-square avatar with its dropdown below.',
   builtIn: true,
   layout: 'dashboard.obsidian',
   componentId: 'BeeNativeTemplateLayoutComponent',

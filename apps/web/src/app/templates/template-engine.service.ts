@@ -99,14 +99,9 @@ export class BeeTemplateEngine {
     return { ...(this.previewSnapshot?.selection ?? this.selection) };
   }
 
-  headerElementConfig(elementId: string): Required<BeeTemplateHeaderElementConfig> {
-    if (!isNativeTemplateElement(elementId)) return { visible: false, icon: '', classes: '' };
-    const configured = HEADER_CONFIGS[this.getActive('dashboard').id]?.elements?.[elementId];
-    return {
-      visible: configured?.visible ?? true,
-      icon: configured?.icon ?? '',
-      classes: configured?.classes ?? ''
-    };
+  headerElementConfig(elementId: string): BeeTemplateHeaderElementConfig | undefined {
+    if (!isNativeTemplateElement(elementId)) return undefined;
+    return HEADER_CONFIGS[this.getActive('dashboard').id]?.elements?.[elementId];
   }
 
   getActive(target: BeeTemplateTarget): BeeTemplateManifest {
