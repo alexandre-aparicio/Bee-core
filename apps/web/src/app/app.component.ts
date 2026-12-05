@@ -22,7 +22,7 @@ import type { BeeThemeMode } from './templates/template-engine.service';
 import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
 import { BeeCoreNavigationService } from './core/navigation/bee-core-navigation.service';
-import type { BeeCoreNavigationItem } from './contracts/navigation.types';
+import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from './contracts/navigation.types';
 import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
 
 @Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
@@ -535,17 +535,13 @@ export class AppComponent implements OnInit, OnDestroy {
   get navigationItems(): BeeCoreNavigationItem[] {
     return this.coreNavigation.navigationItems(this.activePlugins, this.activeCompanyRole);
   }
-  get visibleMenuGroups(): string[] { return [...new Set(this.navigationItems.map(item => item.group))]; }
-  get sidebarNavigationGroups(): Array<{ id: string; label: string }> {
-    return this.coreNavigation.groups(this.navigationItems);
-  }
-  get sidebarNavigationItems(): BeeCoreNavigationItem[] {
-    return this.coreNavigation.sidebarItems(this.navigationItems, this.activeCompanyRole, this.isPlatformAdmin);
+  get sidebarNavigation(): BeeCoreNavigationModel {
+    return this.coreNavigation.sidebarNavigation(this.activePlugins, this.activeCompanyRole, this.isPlatformAdmin);
   }
   pluginIdsForSection(sectionId:string):string[] { const pluginId=this.pluginFrontends.pluginForSection(sectionId); return pluginId && this.isPluginEnabled(pluginId) ? [pluginId] : []; }
   isNavigationItemActive(item:{id:string;children:Array<{id:string}>}):boolean { return this.activeSection===item.id || Boolean(item.children?.some(child=>child.id===this.activeSection)); }
   navigateSection(id: string): void {
-    const targetId = this.sidebarNavigationItems.find(item => item.id === id)?.defaultChildId ?? id;
+    const targetId = this.sidebarNavigation.items.find(item => item.id === id)?.defaultChildId ?? id;
     if (!targetId) return;
     if (targetId.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === targetId)) return;
     const pluginId = this.pluginFrontends.pluginForSection(targetId);
