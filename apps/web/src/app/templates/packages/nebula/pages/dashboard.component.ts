@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, On
 import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNebulaSidebarComponent } from '../components/sidebar/sidebar.component';
-import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
-import { BeeProfileService } from '../../../../profile/profile.service';
-import { BeeProfileController } from '../../../core/profile/profile-controller';
+import { BeeNebulaProfileComponent } from './profile/profile.component';
 
 type NebulaNotification = {
   id: string;
@@ -20,12 +18,11 @@ type NebulaNotification = {
 @Component({
   selector: 'bee-template-nebula-page',
   standalone: true,
-  imports: [FormsModule, BeeNebulaSidebarComponent, BeeProfileBaseComponent],
+  imports: [FormsModule, BeeNebulaSidebarComponent, BeeNebulaProfileComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     '../components/user-dropdown/dropdowns.css',
     '../components/user-dropdown/notifications.css',
-    '../components/user-dropdown/profile.css'
   ],
   template: `
     <div class="nebula-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
@@ -111,70 +108,8 @@ type NebulaNotification = {
           </div>
         </div>
       </header>
-      @if (currentPage === 'profile') {
-        <bee-profile-base>
-          <div profile-heading class="nebula-page-heading">
-            <div class="nebula-page-heading-top">
-              <div class="nebula-page-title">
-                <h1>Profile</h1>
-                <p>Manage your personal profile information.</p>
-              </div>
-              <nav class="nebula-breadcrumb" aria-label="Breadcrumb">
-                <span>Pages</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
-                <span>Dashboard</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
-                <strong aria-current="page">Profile</strong>
-              </nav>
-            </div>
-          </div>
-          <div profile-content>
-          @if (profileLoading) {
-            <div class="nebula-empty-state">Loading profile…</div>
-          } @else if (profileData) {
-            @if (profileError) { <p class="nebula-feedback nebula-feedback--error" role="alert">{{ profileError }}</p> }
-            @if (profileSuccess) { <p class="nebula-feedback nebula-feedback--success" role="status">{{ profileSuccess }}</p> }
-            <div class="nebula-grid nebula-grid--two">
-              <section class="nebula-card nebula-card--padded">
-                <div class="nebula-card-header"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
-                <form (ngSubmit)="saveProfile($event)">
-                  <div class="nebula-form-grid">
-                    <label class="nebula-field">Legal first name
-                      <input name="legalFirstName" [(ngModel)]="profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
-                    </label>
-                    <label class="nebula-field">Legal last name
-                      <input name="legalLastName" [(ngModel)]="profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
-                    </label>
-                    <label class="nebula-field nebula-form-grid__wide">Preferred name
-                      <input name="preferredName" [(ngModel)]="profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
-                      <small class="nebula-field-hint">This name is used across Bee Nebula when available.</small>
-                    </label>
-                  </div>
-                  <div class="nebula-form-actions"><button type="submit" class="nebula-button" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
-                </form>
-              </section>
-              <section class="nebula-card nebula-card--padded">
-                <div class="nebula-card-header"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
-                <div class="nebula-data-list">
-                  <div><span>Email address</span><strong>{{ profileData.account?.email || vm.signedEmail }}</strong></div>
-                  <div><span>Account status</span><strong>{{ profileData.account?.status || 'Not available' }}</strong></div>
-                  <div><span>Member since</span><strong>{{ profileCreatedAt }}</strong></div>
-                </div>
-              </section>
-              <section class="nebula-card nebula-card--padded">
-                <div class="nebula-card-header"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
-                <div class="nebula-profile-workspace">
-                  <span>{{ workspaceInitial }}</span>
-                  <div><strong>{{ vm.activeCompanyName || 'No active workspace' }}</strong><small>{{ roleLabel }}</small></div>
-                </div>
-                <p class="nebula-note">Workspace roles and permissions are managed by your workspace administrator.</p>
-              </section>
-            </div>
-          } @else {
-            <div class="nebula-empty-state">Profile information is unavailable.</div>
-          }
-          </div>
-        </bee-profile-base>
+      @if (vm.path === '/dashboard/profile') {
+        <nebula-profile-page [vm]="vm"></nebula-profile-page>
       } @else if (currentPage === 'account-settings') {
         <main class="nebula-page-content">
           <div class="nebula-page-heading">
@@ -218,7 +153,7 @@ type NebulaNotification = {
     </div>
   `
 })
-export class BeeNebulaPageComponent extends BeeProfileController implements OnInit {
+export class BeeNebulaPageComponent implements OnInit {
   @Input({ required: true }) vm!: AppComponent;
   menuOpen = false;
   sidebarCollapsed = false;
@@ -228,16 +163,12 @@ export class BeeNebulaPageComponent extends BeeProfileController implements OnIn
   unreadCount = 0;
   notificationsLoading = false;
   notificationsError = '';
-  constructor(private readonly element: ElementRef<HTMLElement>, profileService: BeeProfileService) {
-    super(profileService);
-  }
-
-  protected get profileVm(): AppComponent { return this.vm; }
+  constructor(private readonly element: ElementRef<HTMLElement>) {}
 
   toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
   ngOnInit(): void {
-    void this.loadAccountIdentity();
+
     void this.refreshUnreadCount();
   }
 
@@ -339,7 +270,6 @@ export class BeeNebulaPageComponent extends BeeProfileController implements OnIn
   }
 
   get currentPage(): string {
-    if (this.vm.path === '/dashboard/profile') { void this.loadProfile(); return 'profile'; }
     if (this.vm.path === '/dashboard/account-settings') return 'account-settings';
     if (this.vm.path === '/dashboard/activity') return 'activity';
     return 'dashboard';
