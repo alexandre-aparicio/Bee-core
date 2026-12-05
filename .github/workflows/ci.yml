@@ -158,10 +158,10 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Prove template package and navigation engine architecture
+        run: node --test scripts/check-extensibility.test.mjs scripts/check-navigation-engine.test.mjs
       - name: Check template token contract and package manifests
         run: npm run check:template-tokens -- --contrast-blocking
-      - name: Prove template package extensibility
-        run: node --test scripts/check-extensibility.test.mjs scripts/check-navigation-engine.test.mjs
       - name: Audit style source
         run: npm run audit:styles -- --strict
       - name: Lint standalone application and asset CSS
