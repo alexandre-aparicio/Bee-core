@@ -6,6 +6,7 @@ export const AURA_UNSTYLED_HEADER_CONFIG: BeeTemplateHeaderConfig = {
   elements: {
     'header-sidebar-toggle': {},
     'header-fullscreen-toggle': {},
+    'theme-mode-toggle': {},
     'user-avatar-identity': {},
     'user-dropdown-slide': { showIdentity: true }
   }
