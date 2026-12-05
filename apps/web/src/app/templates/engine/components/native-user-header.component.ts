@@ -29,7 +29,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
       @if (themeModeConfig) {
         <bee-native-theme-mode-toggle />
       }
-      @if (notificationBellConfig && notificationDropdownConfig) {
+      @if (notificationsEnabled) {
         <div class="tw:relative tw:flex tw:items-center">
           <bee-native-notification-bell [unreadCount]="unreadNotificationCount" [open]="notificationsOpen" (toggleRequested)="toggleNotifications()" />
           <bee-native-notification-dropdown [open]="notificationsOpen" [accessToken]="accessToken" [tenantId]="tenantId"
@@ -96,7 +96,7 @@ export class BeeNativeUserHeaderComponent {
 
   get themeModeConfig() { return this.templates.headerElementConfig('theme-mode-toggle'); }
   get notificationBellConfig() { return this.templates.headerElementConfig('notification-bell'); }
-  get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }
+  get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }\n  get notificationsEnabled(): boolean {\n    return this.templates.getActive('dashboard').id === 'aura'\n      && !!this.notificationBellConfig\n      && !!this.notificationDropdownConfig;\n  }
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
