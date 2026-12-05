@@ -1,6 +1,7 @@
-/* Obsidian — shared visual language and element-specific refinements. */
+/* Obsidian — visual refinements are intentionally limited to its header and page heading.
+   Profile uses the engine's native Tailwind classes until this template defines its own design. */
 
-/* 1. Shared design tokens */
+/* Shared visual tokens used by the header. */
 :root {
   --obsidian-radius: 14px;
   --obsidian-radius-card: 16px;
@@ -8,45 +9,27 @@
   --obsidian-shadow: 0 16px 38px rgb(15 23 42 / 16%);
 }
 
-/* 2. Shared primitives — reusable by any native element */
 .obsidian-surface {
   background: var(--bee-surface-raised, #e8edf2);
   border: 1px solid var(--obsidian-border);
   border-radius: var(--obsidian-radius-card);
 }
 
-.obsidian-card {
-  padding: 18px;
-}
+.obsidian-card { padding: 18px; }
+.obsidian-card-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.obsidian-card-title { font-weight: 650; }
 
-.obsidian-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.obsidian-card-title {
-  font-weight: 650;
-}
-
-/* 3. Native element refinements */
 .bee-header-avatar--obsidian {
   border-radius: var(--obsidian-radius) !important;
   background: var(--bee-surface-raised, #e8edf2) !important;
 }
-
 .bee-header-dropdown--obsidian {
   border-radius: var(--obsidian-radius-card) !important;
   border: 1px solid var(--obsidian-border) !important;
   box-shadow: var(--obsidian-shadow) !important;
 }
+.bee-header-dropdown--obsidian a { border-radius: 11px !important; }
 
-.bee-header-dropdown--obsidian a {
-  border-radius: 11px !important;
-}
-
-/* Shared native page header */
 .bee-native-page-header-container.bee-page-header--obsidian {
   padding: 24px 28px;
   background: var(--bee-surface-raised, #e8edf2);
@@ -55,33 +38,3 @@
   box-shadow: var(--obsidian-shadow);
 }
 .bee-page-header--obsidian .bee-native-page-title { font-weight: 700; letter-spacing: -0.035em; }
-
-/* Native Profile elements — Obsidian visual language */
-.bee-native-card {
-  background: var(--bee-surface-raised, #e8edf2);
-  border: 1px solid var(--obsidian-border);
-  border-radius: var(--obsidian-radius-card);
-  box-shadow: var(--obsidian-shadow);
-}
-.bee-native-card--identity { grid-row: span 2; }
-.bee-native-card__icon { border-radius: 12px; background: color-mix(in srgb, var(--bee-accent) 13%, transparent); color: var(--bee-accent-hover); }
-.bee-native-card__title { margin: 0; color: var(--bee-text); }
-.bee-native-field { color: var(--bee-text); font-size: 12px; font-weight: 650; }
-.bee-native-field input { box-sizing: border-box; width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--obsidian-border); border-radius: 10px; background: var(--bee-surface-deep); color: var(--bee-text); font: inherit; font-size: 13px; }
-.bee-native-field input:focus { outline: 3px solid color-mix(in srgb, var(--bee-accent) 22%, transparent); border-color: var(--bee-accent); }
-.bee-native-field small { color: var(--bee-text-muted); font-size: 11px; font-weight: 400; }
-.bee-native-button { border: 0; border-radius: 10px; padding: 10px 14px; background: var(--bee-accent); color: var(--bee-accent-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.bee-native-button:disabled { opacity: .55; cursor: wait; }
-.bee-native-button--secondary { border: 1px solid var(--obsidian-border); background: transparent; color: var(--bee-text); }
-.bee-native-details > div { display: grid; gap: 5px; padding: 11px 0; border-top: 1px solid var(--obsidian-border); }
-.bee-native-details dt { color: var(--bee-text-muted); font-size: 11px; }
-.bee-native-details dd { margin: 0; color: var(--bee-text); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
-.bee-native-note { border-radius: 10px; background: var(--bee-surface-deep); color: var(--bee-text-muted); }
-.bee-native-status { color: var(--bee-status-success); font-weight: 700; }
-.bee-native-status--inactive { color: var(--bee-status-danger); }
-.bee-native-workspace-mark { border-radius: 12px; background: color-mix(in srgb, var(--bee-status-success) 14%, transparent); color: var(--bee-status-success); }
-.bee-native-feedback--error { background: color-mix(in srgb, var(--bee-status-danger) 12%, transparent); color: var(--bee-status-danger); }
-.bee-native-feedback--success { background: color-mix(in srgb, var(--bee-status-success) 12%, transparent); color: var(--bee-status-success); }
-.bee-native-modal-backdrop { background: rgb(15 23 42 / 58%); }
-.bee-native-modal { border: 1px solid var(--obsidian-border); border-radius: var(--obsidian-radius-card); background: var(--bee-surface-raised); box-shadow: 0 24px 70px rgb(15 23 42 / 25%); }
-@media (max-width: 1023px) { .bee-native-card--identity { grid-row: auto; } }
