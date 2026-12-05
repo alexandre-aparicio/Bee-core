@@ -35,7 +35,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
         }
         @if (dropdownConfig) {
           <nav class="bee-native-user-menu tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900"
-            [class.bee-native-user-menu--slide]="isSlideDropdown" [ngClass]="dropdownPanelClasses" [style.display]="!menuOpen && !isSlideDropdown ? 'none' : null" [style.transform]="isSlideDropdown ? (menuOpen ? 'translateX(0)' : 'translateX(calc(100% + 160px))') : null" [style.transition]="isSlideDropdown ? 'transform 500ms ease-in-out' : null" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
+            [class.bee-native-user-menu--slide]="isSlideDropdown" [class.bee-native-user-menu--slide-open]="isSlideDropdown && menuOpen" [ngClass]="dropdownPanelClasses" [style.display]="!menuOpen && !isSlideDropdown ? 'none' : null" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
             @if (dropdownConfig.showIdentity) {
               <div class="bee-native-user-menu__identity">
                 <span class="bee-native-user-menu__avatar bee-native-avatar" [ngClass]="avatarColorClass">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
@@ -73,7 +73,8 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
     </header>
   `,
   styles: [`
-    .bee-native-user-menu--slide { width: 302px; padding: 8px; border: 1px solid var(--bee-border, #cbd5e1) !important; border-radius: 4px !important; background: var(--bee-surface-raised, #e8edf2) !important; box-shadow: 0 4px 14px rgb(15 23 42 / 7%) !important; }
+    .bee-native-user-menu--slide { width: 302px; padding: 8px; border: 1px solid var(--bee-border, #cbd5e1) !important; border-radius: 4px !important; background: var(--bee-surface-raised, #e8edf2) !important; box-shadow: 0 4px 14px rgb(15 23 42 / 7%) !important; transform: translate3d(calc(100% + 160px), 0, 0); visibility: hidden; opacity: 0; pointer-events: none; transition: transform 500ms ease-in-out, opacity 180ms ease-in-out, visibility 0s linear 500ms; will-change: transform; }
+    .bee-native-user-menu--slide.bee-native-user-menu--slide-open { transform: translate3d(0, 0, 0); visibility: visible; opacity: 1; pointer-events: auto; transition: transform 500ms ease-in-out, opacity 180ms ease-in-out, visibility 0s; }
     .bee-native-user-menu--slide .bee-native-user-menu__identity { display: flex; align-items: center; gap: 12px; padding: 10px 12px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--bee-border, #cbd5e1); }
     .bee-native-user-menu--slide .bee-native-user-menu__avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; background: var(--bee-surface-raised, #e8edf2); color: var(--bee-text, #334155); font-size: 12px; font-weight: 700; }
     .bee-native-user-menu--slide .bee-native-user-menu__identity-copy { display: grid; gap: 4px; min-width: 0; }
