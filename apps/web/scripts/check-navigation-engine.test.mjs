@@ -137,6 +137,7 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   const header = source('../src/app/templates/engine/components/native-user-header.component.ts');
   const bell = source('../src/app/templates/engine/components/native-notification-bell.component.ts');
   const dropdown = source('../src/app/templates/engine/components/native-notification-dropdown.component.ts');
+  const appTemplate = source('../src/app/app.component.html');
 
   assert.match(registry, /'notification-bell'/);
   assert.match(registry, /'notification-dropdown'/);
@@ -160,5 +161,7 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.match(dropdown, /read-all/);
   assert.ok(header.includes('[accessToken]="accessToken"'));
   assert.ok(header.includes('@Input() accessToken'));
+  assert.match(appTemplate, /\\[accessToken\\]="auth\\?\\.accessToken \\|\\| ''"/);
+  assert.match(dropdown, /unreadCountChange/);
   assert.match(dropdown, /document:keydown\.escape/);
 });
