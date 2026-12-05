@@ -1,11 +1,17 @@
 import type { BeeNativeTemplateElementId } from './native-element.registry';
 
-export type BeeTemplateDropdownPlacement = 'below' | 'right';
+export type BeeTemplateMenuIcon =
+  | 'user'
+  | 'circle-user'
+  | 'id-card'
+  | 'log-out'
+  | 'door-open'
+  | 'arrow-right-from-line';
 
 export interface BeeTemplateHeaderElementConfig {
-  icon?: string;
   classes?: string;
-  placement?: BeeTemplateDropdownPlacement;
+  profileIcon?: BeeTemplateMenuIcon;
+  logoutIcon?: BeeTemplateMenuIcon;
 }
 
 export interface BeeTemplateHeaderConfig {
