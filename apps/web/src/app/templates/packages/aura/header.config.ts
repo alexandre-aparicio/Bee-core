@@ -5,6 +5,8 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
     'user-avatar-identity': {
       classes: 'bee-header-avatar--aura'
     },
+    'notification-button': { route: '/dashboard/notifications' },
+    'settings-button': { route: '/dashboard/account-settings' },
     'user-dropdown-slide': {
       classes: 'bee-header-dropdown--aura',
       showIdentity: true,
