@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListe
     @if (open) {
       <nav class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-56 tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-lg tw:dark:border-slate-700 tw:dark:bg-slate-900"
         aria-label="User menu" role="menu">
-        <a href="/dashboard/profile" (click)="navigate('/dashboard/profile',$event)" class="item" role="menuitem">
+        <a href="/dashboard/profile" (click)="navigate('/dashboard/profile',$event)" class="tw:flex tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-700 tw:no-underline tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Profile</span>
         </a>
         <a href="/dashboard/account-settings" (click)="navigate('/dashboard/account-settings',$event)" class="item" role="menuitem">
@@ -18,18 +18,12 @@ import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListe
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity Logs</span>
         </a>
         <div class="tw:my-1 tw:border-t tw:border-slate-200 tw:dark:border-slate-700"></div>
-        <button type="button" class="item tw:w-full tw:text-left" role="menuitem" (click)="logout.emit()">
+        <button type="button" class="tw:flex tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem" (click)="logout.emit()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Sign Out</span>
         </button>
       </nav>
     }
   `,
-  styles: [`
-    .item { display:flex; align-items:center; gap:12px; border:0; border-radius:6px; padding:10px 12px; color:#334155; font-size:14px; text-decoration:none; transition:background-color .15s; }
-    .item:hover,.item:focus-visible { background:#f1f5f9; outline:none; }
-    :host-context(.dark) .item { color:#e2e8f0; }
-    :host-context(.dark) .item:hover,:host-context(.dark) .item:focus-visible { background:#1e293b; }
-  `],
 })
 export class BeeNativeUserDropdownPanelComponent {
   @Input() open = false;
@@ -41,7 +35,9 @@ export class BeeNativeUserDropdownPanelComponent {
 
   @HostListener('document:click', ['$event'])
   closeOutside(event: MouseEvent): void {
-    if (this.open && !this.elementRef.nativeElement.contains(event.target as Node)) this.closed.emit();
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-user-menu-trigger]')) return;
+    if (this.open && !this.elementRef.nativeElement.contains(target)) this.closed.emit();
   }
 
   @HostListener('document:keydown.escape')
