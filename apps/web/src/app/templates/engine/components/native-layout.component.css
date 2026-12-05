@@ -1,0 +1,121 @@
+/* Structural navigation behavior belongs to the engine, not to a template. */
+.bee-native-layout {
+  --bee-native-sidebar-expanded: 248px;
+  --bee-native-sidebar-collapsed: 68px;
+  display: flex;
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--bee-app-bg, var(--bee-surface, #f8fafc));
+}
+
+.bee-native-layout__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bee-native-layout__sidebar {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 var(--bee-native-sidebar-expanded);
+  width: var(--bee-native-sidebar-expanded);
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--bee-sidebar-bg, var(--bee-surface-raised, #fff));
+  border-right: 1px solid var(--bee-border, #e2e8f0);
+  transition: width 220ms ease, flex-basis 220ms ease, transform 220ms ease;
+}
+
+.bee-native-layout--sidebar-collapsed .bee-native-layout__sidebar {
+  flex-basis: var(--bee-native-sidebar-collapsed);
+  width: var(--bee-native-sidebar-collapsed);
+}
+
+.bee-native-layout__toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 16px 0;
+}
+
+.bee-native-layout__toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--bee-text, #334155);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.bee-native-layout__toggle:hover {
+  background: var(--bee-surface-hover, rgb(148 163 184 / 12%));
+  border-color: var(--bee-border, #e2e8f0);
+}
+
+.bee-native-layout__toggle:focus-visible {
+  outline: 2px solid var(--bee-accent, #64748b);
+  outline-offset: 2px;
+}
+
+.bee-native-layout__toggle svg {
+  width: 21px;
+  height: 21px;
+}
+
+.bee-native-layout__backdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bee-native-layout {
+    display: block;
+    min-height: 100vh;
+  }
+
+  .bee-native-layout__sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min( min(82vw, 320px), var(--bee-native-sidebar-expanded));
+    min-height: 100dvh;
+    transform: translateX(-100%);
+    box-shadow: 12px 0 32px rgb(15 23 42 / 14%);
+  }
+
+  .bee-native-layout--sidebar-collapsed .bee-native-layout__sidebar {
+    width: min( min(82vw, 320px), var(--bee-native-sidebar-expanded));
+    transform: translateX(-100%);
+  }
+
+  .bee-native-layout:not(.bee-native-layout--sidebar-collapsed) .bee-native-layout__sidebar {
+    transform: translateX(0);
+  }
+
+  .bee-native-layout__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgb(15 23 42 / 38%);
+  }
+
+  .bee-native-layout__toolbar {
+    min-height: 52px;
+    padding: 8px 12px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bee-native-layout__sidebar,
+  .bee-native-layout__toggle {
+    transition: none;
+  }
+}
