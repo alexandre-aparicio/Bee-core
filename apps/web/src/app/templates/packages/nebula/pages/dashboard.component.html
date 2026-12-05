@@ -1,24 +1,8 @@
     <div class="nebula-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
       <nebula-sidebar [vm]="vm" [collapsed]="sidebarCollapsed"></nebula-sidebar>
       <div class="nebula-main-shell">
-      <header class="nebula-header tw:flex tw:h-[74px] tw:items-center tw:justify-between tw:border-b tw:border-blue-600 tw:bg-blue-700 tw:px-4 tw:text-white">
-        <div class="nebula-header-leading">
-          <button type="button" class="nebula-header-icon nebula-focus" aria-label="Collapse or expand navigation" [attr.aria-expanded]="!sidebarCollapsed" (click)="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-          <button type="button" class="nebula-header-icon nebula-focus" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
-        </div>
-        <div class="nebula-header-tools tw:flex tw:items-center tw:gap-7">
-          <div class="nebula-notifications-dropdown">
-            <button type="button" class="nebula-header-icon nebula-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-              @if (unreadCount > 0) { <i></i> }
-            </button>
-            @if (notificationsOpen) {
-              <button type="button" class="nebula-notifications-backdrop" aria-label="Close notifications" (click)="closeNotifications()"></button>
-              <section class="nebula-notifications-panel nebula-menu" role="dialog" aria-modal="true" aria-label="Notifications">
-                <header class="nebula-notifications-heading nebula-divider">
-                  <div class="nebula-notifications-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><h2>{{ notificationsDate }}</h2></div>
-                  <button type="button" class="nebula-icon-button nebula-notifications-close nebula-focus" aria-label="Close notifications" (click)="closeNotifications()">×</button>
-                </header>
+      <nebula-header [vm]="vm" [sidebarCollapsed]="sidebarCollapsed" (sidebarToggle)="toggleSidebar()"></nebula-header>
+
                 <label class="nebula-notifications-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg><input type="search" placeholder="Search notifications..." [(ngModel)]="notificationSearch" [ngModelOptions]="{standalone:true}"></label>
                 <div class="nebula-notifications-subheading"><h3>Notifications</h3><button type="button" class="nebula-icon-button nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button></div>
                 <div class="nebula-notifications-list nebula-scrollbar">
