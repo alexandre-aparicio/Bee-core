@@ -31,3 +31,8 @@ Do not add literal colors, legacy aliases (`--bg`, `--panel`, `--muted`, `--bord
 The legacy backend `/templates/theme` endpoint remains unchanged for compatibility; the current client ignores legacy custom-token fields.
 
 See [Template authoring](../../../../../docs/template-authoring.md), [Appearance modes](../../../../../docs/template-appearance.md) and [Business model](../../../../../docs/template-business-model.md).
+
+
+## Native element styling
+
+The template engine owns native elements and their Tailwind structure. Templates may declare `elementStyles` in their manifest, keyed by registered element IDs (for example `user-avatar`). The engine applies these presentation classes to native elements; templates do not provide HTML or duplicate component behavior. `rounded-avatar` is the reference HTML-free template and changes only the native user avatar shape.
