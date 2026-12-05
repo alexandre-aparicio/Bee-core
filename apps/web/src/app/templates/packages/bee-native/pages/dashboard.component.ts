@@ -110,7 +110,7 @@ type NativeNotification = {
       </header>
       @if (currentPage === 'profile') {
         <native-profile-page [vm]="vm" [controller]="profileController"></native-profile-page>
- @else if (currentPage === 'account-settings') {
+      } @else if (currentPage === 'account-settings') {
         <main class="native-page-content">
           <div class="native-page-heading">
             <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
