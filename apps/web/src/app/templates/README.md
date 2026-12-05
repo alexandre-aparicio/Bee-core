@@ -19,9 +19,10 @@ The Angular template runtime has two targets: `public` and `dashboard`. A packag
 | Public | Studio | Light | No |
 | Dashboard | Midnight | Dark | Yes |
 | Dashboard | Paper | Light | Yes |
+| Dashboard | Tailwind | Light | Yes |
 | Dashboard | Glass | Dark | No |
 
-Base owns shared structure; the contract owns token names; each package owns its fixed palette and layout decoration; runtime owns lifecycle and mode activation; feature components own content and interactions. Dashboard content and plugin integration remain shared.
+Base owns shared structure; the contract owns token names; each visual package owns its own implementation; Tailwind uses only prefixed native Tailwind utility classes and no package stylesheet; runtime owns lifecycle and mode activation; feature components own content and interactions. Dashboard content and plugin integration remain shared.
 
 The engine mirrors the active package/mode to `html[data-bee-active-template]` and `html[data-bee-active-mode]`, with independent surface metadata on `body`. Package token rules target their own host and the matching HTML surface.
 
