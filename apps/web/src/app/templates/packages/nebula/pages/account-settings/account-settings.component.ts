@@ -9,5 +9,4 @@ import type { AppComponent } from '../../../../../app.component';
 })
 export class BeeNebulaAccountSettingsComponent {
   @Input({ required: true }) vm!: AppComponent;
-  @Input({ required: true }) userName = '';
 }
