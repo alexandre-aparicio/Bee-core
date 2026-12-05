@@ -37,7 +37,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
               </div>
             }
             @for (item of menuItems; track item.id) {
-              <a [href]="item.route" class="bee-native-user-menu__item tw:flex tw:items-center tw:gap-2 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800 tw:dark:focus-visible:bg-slate-800" role="menuitem">
+              <a [href]="item.route" (click)="navigateTo(item.route, $event)" class="bee-native-user-menu__item tw:flex tw:items-center tw:gap-2 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800 tw:dark:focus-visible:bg-slate-800" role="menuitem">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true">
                   @switch (item.icon) {
                     @case ('circle-user') { <circle cx="12" cy="12" r="10"/><circle cx="12" cy="8" r="3"/><path d="M6.5 19a6 6 0 0 1 11 0"/> }
@@ -73,6 +73,7 @@ export class BeeNativeUserHeaderComponent {
   @Input() userRole = 'Member';
   @Input() userEmail = '';
   @Output() logoutRequested = new EventEmitter<void>();
+  @Output() routeRequested = new EventEmitter<string>();
 
   menuOpen = false;
 
@@ -102,6 +103,12 @@ export class BeeNativeUserHeaderComponent {
   }
 
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
+  navigateTo(route: string, event: MouseEvent): void {
+    if (!route || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.menuOpen = false;
+    this.routeRequested.emit(route);
+  }
   requestLogout(): void {
     this.menuOpen = false;
     this.logoutRequested.emit();
