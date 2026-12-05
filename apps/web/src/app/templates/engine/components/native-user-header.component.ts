@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
+import { BeeNativeThemeModeToggleComponent } from './native-theme-mode-toggle.component';
 import { BeeNativeUserAvatarComponent } from './native-user-avatar.component';
 import { BeeNativeUserAvatarIdentityComponent } from './native-user-avatar-identity.component';
 import { BeeNativeUserDropdownComponent } from './native-user-dropdown.component';
@@ -17,12 +18,15 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
 @Component({
   selector: 'bee-native-user-header',
   standalone: true,
-  imports: [BeeNativeHeaderFullscreenToggleComponent, BeeNativeUserAvatarComponent,
+  imports: [BeeNativeHeaderFullscreenToggleComponent, BeeNativeThemeModeToggleComponent, BeeNativeUserAvatarComponent,
     BeeNativeUserAvatarIdentityComponent, BeeNativeUserDropdownComponent,
     BeeNativeUserDropdownSlideComponent, BeeNativeUserDropdownPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:gap-3">
+      @if (themeModeConfig) {
+        <bee-native-theme-mode-toggle />
+      }
       @if (fullscreenConfig) {
         <bee-native-header-fullscreen-toggle [classes]="fullscreenConfig.classes ?? ''" />
       }
@@ -75,6 +79,7 @@ export class BeeNativeUserHeaderComponent {
     return palette[hash % palette.length];
   }
 
+  get themeModeConfig() { return this.templates.headerElementConfig('theme-mode-toggle'); }
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
