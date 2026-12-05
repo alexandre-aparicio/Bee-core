@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
 export interface BeeNativeNotification {
@@ -80,7 +80,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
   private retry?: ReturnType<typeof setTimeout>;
   private stopped = false;
 
-  constructor(private readonly elementRef: ElementRef<HTMLElement>) {}
+  constructor(private readonly elementRef: ElementRef<HTMLElement>, private readonly changeDetector: ChangeDetectorRef) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['accessToken'] || changes['tenantId']) {
@@ -123,6 +123,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       this.error = 'Unable to load notifications. Please refresh and try again.';
     } finally {
       this.loading = false;
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -141,6 +142,8 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       this.error = '';
     } catch {
       this.error = 'Could not mark notifications as read.';
+    } finally {
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -164,6 +167,8 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       this.unreadCountChange.emit(this.unreadCount);
     } catch {
       this.error = 'Could not mark this notification as read.';
+    } finally {
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -191,6 +196,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
           if (message.type === 'notification:new') {
             this.unreadCount += 1;
             this.unreadCountChange.emit(this.unreadCount);
+            this.changeDetector.markForCheck();
             if (this.open) void this.load();
           }
         } catch { /* Ignore malformed realtime messages. */ }
