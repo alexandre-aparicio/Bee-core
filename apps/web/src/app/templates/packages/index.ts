@@ -8,7 +8,10 @@ import { OBSIDIAN_MANIFEST } from './obsidian/manifest';
 import { AURA_MANIFEST } from './aura/manifest';
 import { OBSIDIAN_HEADER_CONFIG } from './obsidian/header.config';
 import { AURA_HEADER_CONFIG } from './aura/header.config';
+import { OBSIDIAN_PROFILE_CONFIG } from './obsidian/profile.config';
+import { AURA_PROFILE_CONFIG } from './aura/profile.config';
 import type { BeeTemplateHeaderConfig } from '../engine/header-config.types';
+import type { BeeTemplateProfileConfig } from '../engine/profile-config.types';
 
 export const BUILT_IN_TEMPLATES = [
   AURORA_MANIFEST,
@@ -25,6 +28,11 @@ export const ALL_TEMPLATE_MANIFESTS = [...BUILT_IN_TEMPLATES, ...PACKAGE_TEMPLAT
 export const HEADER_CONFIGS: Record<string, BeeTemplateHeaderConfig> = {
   obsidian: OBSIDIAN_HEADER_CONFIG,
   aura: AURA_HEADER_CONFIG
+};
+
+export const PROFILE_CONFIGS: Record<string, BeeTemplateProfileConfig> = {
+  obsidian: OBSIDIAN_PROFILE_CONFIG,
+  aura: AURA_PROFILE_CONFIG
 };
 
 export { BeeAuroraLayoutComponent } from './aurora/components/layout.component';
