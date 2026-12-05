@@ -39,7 +39,7 @@ import { BeeTemplateEngine } from '../../template-engine.service';
         }
         @if (dropdownConfig) {
           <nav
-            class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:transition-[opacity,transform,visibility] tw:duration-300 tw:ease-out"
+            class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900 [ngClass]="dropdownMotionClasses""
             [ngClass]="dropdownPanelClasses"
             [attr.aria-hidden]="!menuOpen"
             [attr.inert]="menuOpen ? null : ''"
@@ -69,9 +69,20 @@ export class BeeNativeUserHeaderComponent {
   get dropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
 
   get dropdownPanelClasses(): string {
-    const closed = 'tw:pointer-events-none tw:invisible tw:translate-x-4 tw:opacity-0';
-    const open = 'tw:pointer-events-auto tw:visible tw:translate-x-0 tw:opacity-100';
-    return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full'].join(' ');
+    if (this.dropdownConfig?.placement === 'right') {
+      const closed = 'tw:pointer-events-none tw:invisible tw:translate-x-4 tw:opacity-0';
+      const open = 'tw:pointer-events-auto tw:visible tw:translate-x-0 tw:opacity-100';
+      return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full'].join(' ');
+    }
+    return this.menuOpen
+      ? 'tw:pointer-events-auto tw:visible tw:right-0 tw:top-full'
+      : 'tw:pointer-events-none tw:invisible tw:right-0 tw:top-full';
+  }
+
+  get dropdownMotionClasses(): string {
+    return this.dropdownConfig?.placement === 'right'
+      ? 'tw:transition-[opacity,transform,visibility] tw:duration-300 tw:ease-out'
+      : 'tw:transition-none';
   }
 
   toggleMenu(): void {
