@@ -37,14 +37,18 @@ test('Core navigation composes active plugin entries and applies role visibility
 });
 
 test('Template engine sidebar renders the shared Core navigation contract', () => {
-  assert.match(sidebar, /BeeCoreNavigationItem as BeeNativeSidebarNavigationItem/);
+  assert.match(sidebar, /BeeCoreNavigationModel/);
   assert.match(sidebar, /bee-core-navigation\.types/);
   assert.doesNotMatch(sidebar, /bee-core-navigation\.service/);
   assert.match(navigationTypes, /defaultChildId\?: string/);
-  assert.match(sidebar, /@for \(group of groups; track group\.id\)/);
+  assert.match(sidebar, /@for \(group of navigation\.groups; track group\.id\)/);
   assert.match(sidebar, /@for \(child of item\.children; track child\.id\)/);
   assert.match(sidebar, /expandedMenuId === item\.id/);
   assert.match(sidebar, /navigateRequested\.emit\(child\.id\)/);
+  assert.match(sidebar, /@Input\(\) navigation: BeeCoreNavigationModel/);
+  assert.match(sidebar, /navigation\.items/);
+  assert.match(dashboard, /\[navigation\]="vm\.sidebarNavigation"/);
+  assert.match(coreNavigation, /sidebarNavigation\(/);
   assert.match(sidebar, /toggleItem\(item\)/);
   assert.match(sidebar, /syncExpandedMenuToActiveSection/);
   assert.match(sidebar, /item\.defaultChildId/);
