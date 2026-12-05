@@ -9,17 +9,17 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header class="tw:flex tw:w-full tw:items-center tw:justify-end tw:px-4 tw:py-3 tw:sm:px-6">
+    <header class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:px-0 tw:py-0">
       <div class="tw:relative tw:flex tw:items-center tw:gap-4">
         @if (avatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
-            <span class="tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-slate-200 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:bg-slate-700 tw:dark:text-slate-100" [ngClass]="avatarConfig.classes">{{ initials }}</span>
+            <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[avatarConfig.classes, avatarColorClass]" >@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
           </button>
         }
 
         @if (identityAvatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
-            <span class="tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-slate-200 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:bg-slate-700 tw:dark:text-slate-100" [ngClass]="identityAvatarConfig.classes">{{ initials }}</span>
+            <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[identityAvatarConfig.classes, avatarColorClass]">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
             <span class="tw:flex tw:min-w-0 tw:flex-col tw:items-start tw:justify-center tw:gap-0.5">
               <span class="tw:text-[11px] tw:font-medium tw:uppercase tw:tracking-wide tw:text-slate-500 tw:dark:text-slate-400">{{ userRole }}</span>
               <span class="tw:max-w-48 tw:truncate tw:text-sm tw:font-semibold tw:text-slate-800 tw:dark:text-slate-100">{{ userName }}</span>
@@ -32,7 +32,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
             [ngClass]="dropdownPanelClasses" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
             @if (dropdownConfig.showIdentity) {
               <div class="bee-native-user-menu__identity">
-                <span class="bee-native-user-menu__avatar">{{ initials }}</span>
+                <span class="bee-native-user-menu__avatar bee-native-avatar" [ngClass]="avatarColorClass">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
                 <span class="bee-native-user-menu__identity-copy"><strong>{{ userName }}</strong><small>{{ userEmail }}</small></span>
               </div>
             }
@@ -72,10 +72,18 @@ export class BeeNativeUserHeaderComponent {
   @Input() userName = 'User';
   @Input() userRole = 'Member';
   @Input() userEmail = '';
+  @Input() avatarImageUrl = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
 
   menuOpen = false;
+
+  get avatarColorClass(): string {
+    const palette = ['bee-avatar-color-1', 'bee-avatar-color-2', 'bee-avatar-color-3', 'bee-avatar-color-4', 'bee-avatar-color-5', 'bee-avatar-color-6'];
+    const seed = (this.initials || 'U').toUpperCase();
+    const hash = [...seed].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+    return palette[hash % palette.length];
+  }
 
   constructor(readonly templates: BeeTemplateEngine) {}
 
