@@ -10,7 +10,6 @@ import { BeeProfileController } from '../../../../core/profile/profile-controlle
   imports: [FormsModule, BeeProfileBaseComponent],
   templateUrl: './profile.component.html',
   styleUrl: '../../components/user-dropdown/profile.css',
-  styleUrl: './profile.component.css',
   changeDetection: ChangeDetectionStrategy.Eager
 })
 export class BeeNativeProfileComponent {
