@@ -1,47 +1,57 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
-/* Aura — shared visual language and element-specific refinements. */
+/* Aura owns its visual language. All rules are scoped to the Aura host. */
+.bee-template-aura {
+  --aura-radius: 4px;
+  --aura-radius-card: 6px;
+  --aura-border: color-mix(in srgb, var(--bee-border, #64748b) 62%, transparent);
+  --aura-shadow: 0 4px 14px rgb(15 23 42 / 7%);
+  --aura-surface: var(--bee-surface-raised, #e8edf2);
+  --aura-font: 'Manrope', sans-serif;
+  font-family: var(--aura-font);
+}
 
-/* Aura typography is scoped to this template; other templates keep their own font stack. */
 .bee-template-aura,
 .bee-template-aura * {
-  font-family: 'Manrope', sans-serif !important;
+  font-family: var(--aura-font) !important;
 }
 
-/* 1. Shared design tokens */
-:root {
-  --aura-radius: 5px;
-  --aura-radius-card: 12px;
-  --aura-border: color-mix(in srgb, var(--bee-border, #64748b) 55%, transparent);
-  --aura-shadow: 0 8px 22px rgb(15 23 42 / 8%);
-}
-
-/* 2. Shared primitives — reusable by any native element */
-.aura-surface {
-  background: var(--bee-surface-raised, #e8edf2);
+/* Shared primitives: compose these classes in every Aura-native element. */
+.bee-template-aura .aura-surface {
+  background: var(--aura-surface);
   border: 1px solid var(--aura-border);
   border-radius: var(--aura-radius-card);
   box-shadow: var(--aura-shadow);
 }
 
-.aura-card { padding: 16px; }
+.bee-template-aura .aura-card {
+  box-sizing: border-box;
+  padding: 16px;
+}
 
-.aura-card-header {
+.bee-template-aura .aura-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.aura-card-title { font-weight: 600; }
-
-/* 3. Native element refinements */
-.bee-header-avatar--aura {
-  border-radius: 50% !important;
-  background: var(--bee-surface-raised, #e8edf2) !important;
+.bee-template-aura .aura-card-title {
+  margin: 0;
+  font-weight: 650;
 }
 
-.bee-header-dropdown--aura {
+.bee-template-aura .aura-control {
+  border-radius: var(--aura-radius);
+}
+
+/* Header elements */
+.bee-template-aura .bee-header-avatar--aura {
+  border-radius: 50% !important;
+  background: var(--aura-surface) !important;
+}
+
+.bee-template-aura .bee-header-dropdown--aura {
   width: 302px;
   padding: 8px;
   border-radius: var(--aura-radius) !important;
@@ -49,7 +59,7 @@
   box-shadow: var(--aura-shadow) !important;
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__identity {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__identity {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -58,26 +68,26 @@
   border-bottom: 1px solid var(--aura-border);
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__avatar {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__avatar {
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
   flex: 0 0 42px;
   border-radius: 50%;
-  background: var(--bee-surface-raised, #e8edf2);
+  background: var(--aura-surface);
   color: var(--bee-text, #334155);
   font-size: 12px;
   font-weight: 700;
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__identity-copy {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__identity-copy {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__identity-copy strong {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__identity-copy strong {
   overflow: hidden;
   color: var(--bee-text, #334155);
   font-size: 14px;
@@ -85,7 +95,7 @@
   white-space: nowrap;
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__identity-copy small {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__identity-copy small {
   overflow: hidden;
   color: var(--bee-text-muted, #64748b);
   font-size: 12px;
@@ -93,31 +103,41 @@
   white-space: nowrap;
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__item {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__item {
   min-height: 42px;
   padding: 9px 10px;
-  border-radius: 3px;
+  border-radius: var(--aura-radius) !important;
   color: var(--bee-text, #334155);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__divider {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__divider {
   height: 1px;
   margin: 8px 0;
   background: var(--aura-border);
 }
 
-.bee-header-dropdown--aura .bee-native-user-menu__signout {
+.bee-template-aura .bee-header-dropdown--aura .bee-native-user-menu__signout {
   border: 0;
   background: transparent;
   cursor: pointer;
   text-align: left;
 }
 
-/* Shared native page header */
-.bee-native-page-header-container.bee-page-header--aura {
+/* Native page-header composition */
+.bee-template-aura .bee-native-page-header-container.bee-page-header--aura {
   padding: 20px 24px;
 }
-.bee-page-header--aura .bee-native-page-title { font-weight: 650; }
+
+.bee-template-aura .bee-page-header--aura .bee-native-page-title {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.bee-template-aura .bee-page-header--aura .bee-native-page-description {
+  margin: 0;
+  line-height: 1.55;
+}
