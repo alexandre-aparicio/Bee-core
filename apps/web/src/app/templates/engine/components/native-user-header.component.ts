@@ -124,9 +124,9 @@ export class BeeNativeUserHeaderComponent {
 
   get dropdownPanelClasses(): string {
     if (this.slideDropdownConfig) {
-      const closed = 'tw:pointer-events-none tw:invisible tw:translate-x-4 tw:opacity-0';
-      const open = 'tw:pointer-events-auto tw:visible tw:translate-x-0 tw:opacity-100';
-      return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full tw:transition-[opacity,transform,visibility] tw:duration-500 tw:ease-in-out', this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
+      const closed = 'tw:pointer-events-none tw:translate-x-full';
+      const open = 'tw:pointer-events-auto tw:translate-x-0';
+      return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full tw:transition-transform tw:duration-500 tw:ease-in-out', this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
     }
     return [
       this.menuOpen ? 'tw:pointer-events-auto tw:visible tw:right-0 tw:top-full tw:transition-none' : 'tw:pointer-events-none tw:invisible tw:right-0 tw:top-full tw:transition-none',
