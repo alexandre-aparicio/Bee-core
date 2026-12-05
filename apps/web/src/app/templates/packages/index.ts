@@ -6,6 +6,9 @@ import { PAPER_MANIFEST } from './paper/manifest';
 import { GLASS_MANIFEST } from './glass/manifest';
 import { OBSIDIAN_MANIFEST } from './obsidian/manifest';
 import { AURA_MANIFEST } from './aura/manifest';
+import { OBSIDIAN_HEADER_CONFIG } from './obsidian/header.config';
+import { AURA_HEADER_CONFIG } from './aura/header.config';
+import type { BeeTemplateHeaderConfig } from '../engine/header-config.types';
 
 export const BUILT_IN_TEMPLATES = [
   AURORA_MANIFEST,
@@ -18,6 +21,11 @@ export const BUILT_IN_TEMPLATES = [
 export const PACKAGE_TEMPLATES = [STUDIO_MANIFEST, GLASS_MANIFEST];
 export const BASE_TEMPLATE_IDS = BUILT_IN_TEMPLATES.map(template => template.id);
 export const ALL_TEMPLATE_MANIFESTS = [...BUILT_IN_TEMPLATES, ...PACKAGE_TEMPLATES];
+
+export const HEADER_CONFIGS: Record<string, BeeTemplateHeaderConfig> = {
+  obsidian: OBSIDIAN_HEADER_CONFIG,
+  aura: AURA_HEADER_CONFIG
+};
 
 export { BeeAuroraLayoutComponent } from './aurora/components/layout.component';
 export { BeeEditorialLayoutComponent } from './editorial/components/layout.component';

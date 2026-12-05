@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import type { BeeTemplateManifest, BeeTemplateSelection, BeeTemplateTarget } from './template.types';
 import { isNativeTemplateElement } from './engine/native-element.registry';
-import { BUILT_IN_TEMPLATES, PACKAGE_TEMPLATES, BASE_TEMPLATE_IDS } from './packages';
+import { BUILT_IN_TEMPLATES, PACKAGE_TEMPLATES, BASE_TEMPLATE_IDS, HEADER_CONFIGS } from './packages';
+import type { BeeTemplateHeaderElementConfig } from './engine/header-config.types';
 
 const STORAGE_KEY = 'bee-template-selection';
 const DEFAULT_SELECTION: BeeTemplateSelection = { public: 'aurora', dashboard: 'midnight' };
@@ -98,9 +99,14 @@ export class BeeTemplateEngine {
     return { ...(this.previewSnapshot?.selection ?? this.selection) };
   }
 
-  elementClasses(elementId: string, target: BeeTemplateTarget = 'dashboard'): string {
-    if (!isNativeTemplateElement(elementId)) return '';
-    return this.getActive(target)?.elementStyles?.[elementId] ?? '';
+  headerElementConfig(elementId: string): Required<BeeTemplateHeaderElementConfig> {
+    if (!isNativeTemplateElement(elementId)) return { visible: false, icon: '', classes: '' };
+    const configured = HEADER_CONFIGS[this.getActive('dashboard').id]?.elements?.[elementId];
+    return {
+      visible: configured?.visible ?? true,
+      icon: configured?.icon ?? '',
+      classes: configured?.classes ?? ''
+    };
   }
 
   getActive(target: BeeTemplateTarget): BeeTemplateManifest {
@@ -114,9 +120,6 @@ export class BeeTemplateEngine {
     const existing = this.registry.get(manifest.id);
     if (existing) {
       if (existing.builtIn || existing.target !== manifest.target) throw new Error(`Template '${manifest.id}' is already registered`);
-    }
-    for (const elementId of Object.keys(manifest.elementStyles ?? {})) {
-      if (!isNativeTemplateElement(elementId)) throw new Error(`Template '${manifest.id}' targets unknown native element '${elementId}'`);
     }
     this.registry.set(manifest.id, { ...manifest, slots: [...manifest.slots] });
   }

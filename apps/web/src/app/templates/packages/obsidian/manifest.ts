@@ -11,8 +11,5 @@ export const OBSIDIAN_MANIFEST: BeeTemplateManifest = {
   componentId: 'BeeNativeTemplateLayoutComponent',
   appearanceModes: ['light', 'dark'],
   defaultMode: 'light',
-  slots: ['header', 'content'],
-  elementStyles: {
-    'user-avatar': 'tw:!rounded-xl'
-  }
+  slots: ['header', 'content']
 };
