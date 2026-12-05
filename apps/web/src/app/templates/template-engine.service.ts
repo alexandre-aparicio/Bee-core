@@ -97,6 +97,10 @@ export class BeeTemplateEngine {
     return { ...(this.previewSnapshot?.selection ?? this.selection) };
   }
 
+  elementClasses(elementId: string, target: BeeTemplateTarget = 'dashboard'): string {
+    return this.getActive(target)?.elementStyles?.[elementId] ?? '';
+  }
+
   getActive(target: BeeTemplateTarget): BeeTemplateManifest {
     const active = this.registry.get(this.selection[target]);
     return active?.target === target ? active : this.list(target)[0];
