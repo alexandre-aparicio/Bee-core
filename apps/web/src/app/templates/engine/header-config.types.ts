@@ -22,9 +22,7 @@ export interface BeeTemplateHeaderElementConfig {
   route?: string;
   profileIcon?: BeeTemplateMenuIcon;
   logoutIcon?: BeeTemplateMenuIcon;
-  logoutLabel?: string;
   showIdentity?: boolean;
-  menuItems?: BeeTemplateHeaderMenuItem[];
 }
 
 export type BeeTemplateHeaderCompositionId = 'header-sidebar-toggle' | 'header-sidebar-edge-toggle';
