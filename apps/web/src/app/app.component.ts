@@ -477,28 +477,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
   activeSection = 'dashboard';
   expandedMenuId = '';
-  private readonly sectionRoutes: Record<string, string> = {
-    dashboard: '/dashboard', profile: '/dashboard/profile', 'account-settings': '/dashboard/account-settings', 'activity-log': '/dashboard/activity-log', plugins: '/dashboard/plugins', organization: '/dashboard/organization', 'organization-company':'/dashboard/organization/company', 'organization-users':'/dashboard/organization/users', 'organization-teams':'/dashboard/organization/teams', 'organization-roles':'/dashboard/organization/roles',
-    activity: '/dashboard/activity', mail: '/dashboard/mail', notifications: '/dashboard/notifications', messages: '/dashboard/messages', 'settings-general': '/dashboard/settings/general',
-    'settings-tenants': '/dashboard/settings/tenants', 'settings-users': '/dashboard/settings/users', 'settings-roles': '/dashboard/settings/roles-permissions', 'settings-plugins': '/dashboard/settings/plugins',
-    'settings-plans': '/dashboard/settings/plans-licensing',
-    'settings-security': '/dashboard/settings/security', 'settings-infrastructure': '/dashboard/settings/infrastructure',
-    'settings-localization': '/dashboard/settings/localization',
-    'themes-dashboard': '/dashboard/themes', 'themes-public': '/dashboard/public-theme',
-    branding: '/dashboard/branding', domains: '/dashboard/domains', integrations: '/dashboard/integrations',
-    security: '/dashboard/security', system: '/dashboard/system'
-  };
-  private readonly allSettingsSections = [
-    {id:'settings-general',label:'General',icon:'general',description:'Platform name, domain, identity and global configuration.'},
-    {id:'settings-tenants',label:'Tenants',icon:'tenants',description:'Tenant directory, company status, subdomains and platform-level controls.'},
-    {id:'settings-roles',label:'Roles & Permissions',icon:'roles',description:'Global permission catalogue, system roles and tenant delegation boundaries.'},
-    {id:'settings-users',label:'Platform Users',icon:'users',description:'Global user administration and company membership onboarding.'},
-    {id:'settings-plugins',label:'Plugins',icon:'plugins',description:'Catalogue, authorization, versions and dependencies.'},
-    {id:'settings-plans',label:'Plans & Licensing',icon:'plans',description:'Plans, subscriptions, pricing and licenses.'},
-    {id:'settings-security',label:'Security',icon:'security',description:'Global policies, authentication, sessions and audit.'},
-    {id:'settings-infrastructure',label:'Infrastructure',icon:'infrastructure',description:'Runtime, storage, queues, logs and services.'},
-    {id:'settings-localization',label:'Localization',icon:'localization',description:'Languages, regions, currencies and global formats.'}
-  ];
   private syncActiveSectionFromPath(): void {
     const pluginSection = this.pluginFrontends.sectionForPath(this.path);
     if (pluginSection) {
@@ -524,10 +502,9 @@ export class AppComponent implements OnInit, OnDestroy {
       this.expandedMenuId = 'organization';
       return;
     }
-    const entry = Object.entries(this.sectionRoutes).find(([, route]) => route === this.path);
-    const nextSection = entry?.[0] || 'dashboard';
+    const nextSection = this.coreNavigation.sectionForPath(this.path) || 'dashboard';
     this.activeSection = nextSection.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === nextSection) ? 'dashboard' : nextSection;
-    this.expandedMenuId = this.activeSection.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(this.activeSection) ? 'notifications' : this.activeSection.startsWith('organization-') ? 'organization' : this.pluginFrontends.navigationGroupForSection(this.activeSection) ?? '');
+    this.expandedMenuId = this.activeSection.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(this.activeSection) ? 'notifications' : this.activeSection.startsWith('organization-') ? 'organization' : this.coreNavigation.navigationGroupForSection(this.activeSection) ?? '');
   }
   get pluginDetailsId(): string { const match = this.path.match(/^\/dashboard\/plugins\/([^/]+)\/details\/?$/); return match ? decodeURIComponent(match[1]) : ''; }
   get platformTenantId(): string {
@@ -563,8 +540,7 @@ export class AppComponent implements OnInit, OnDestroy {
       return;
     }
     this.expandedMenuId = menuId;
-    const defaults: Record<string, string> = { settings: 'settings-general', notifications: 'notifications', organization: 'organization-company' };
-    const target = defaults[menuId] ?? this.pluginFrontends.defaultSection(menuId);
+    const target = this.coreNavigation.defaultSection(menuId);
     if (!target) return;
     if (menuId === 'settings' && !this.settingsNavigationItems.some(item => item.id === target)) {
       const firstAvailable = this.settingsNavigationItems[0];
@@ -594,14 +570,14 @@ export class AppComponent implements OnInit, OnDestroy {
     if (targetId.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === targetId)) return;
     const pluginId = this.pluginFrontends.pluginForSection(targetId);
     if (pluginId && !this.isPluginEnabled(pluginId)) { this.navigateSection('dashboard'); return; }
-    const route = this.sectionRoutes[targetId] ?? this.pluginFrontends.routeForSection(targetId);
+    const route = this.coreNavigation.routeForSection(targetId);
     if (!route) return;
     const targetPath = route.split('?')[0];
     if (window.location.pathname + window.location.search !== route) window.history.pushState({}, '', route);
     this.path = targetPath;
     this.templates.syncActiveSurface();
     this.activeSection = targetId;
-    this.expandedMenuId = targetId.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(targetId) ? 'notifications' : targetId.startsWith('organization-') ? 'organization' : this.pluginFrontends.navigationGroupForSection(targetId) ?? '');
+    this.expandedMenuId = targetId.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(targetId) ? 'notifications' : targetId.startsWith('organization-') ? 'organization' : this.coreNavigation.navigationGroupForSection(targetId) ?? '');
     this.menuOpen = false;
   }
 
