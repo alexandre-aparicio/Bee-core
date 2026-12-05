@@ -19,6 +19,7 @@ export interface BeeTemplateHeaderMenuItem {
 
 export interface BeeTemplateHeaderElementConfig {
   classes?: string;
+  route?: string;
   profileIcon?: BeeTemplateMenuIcon;
   logoutIcon?: BeeTemplateMenuIcon;
   logoutLabel?: string;
