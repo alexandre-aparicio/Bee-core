@@ -28,23 +28,23 @@ export interface BeeNativeSidebarNavigationGroup {
   imports: [BeeIconComponent],
   template: `
     @for (group of groups; track group.id) {
-      <h4>{{ group.label }}</h4>
+      <h4 class="tw:mb-2 tw:mt-5 tw:px-3 tw:text-[10px] tw:font-semibold tw:uppercase tw:tracking-[0.12em] tw:text-slate-500 first:tw:mt-0">{{ group.label }}</h4>
       @for (item of items; track item.id) {
         @if (item.group === group.id) {
           @if (!item.children.length) {
-            <button type="button" class="dash-nav" (click)="navigateRequested.emit(item.id)" [class.active]="activeSection === item.id">
+            <button type="button" class="dash-nav tw:flex tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600" (click)="navigateRequested.emit(item.id)" [class.active]="activeSection === item.id" [class.tw:bg-slate-100]="activeSection === item.id" [class.tw:font-semibold]="activeSection === item.id">
               <bee-icon [name]="item.icon" size="18px"></bee-icon><span>{{ item.label }}</span>
             </button>
           } @else {
-            <button type="button" class="settings-nav" [class.active]="isActive(item)" [attr.aria-expanded]="expandedMenuId === item.id" (click)="toggleRequested.emit(item.id)">
+            <button type="button" class="settings-nav tw:flex tw:w-full tw:items-center tw:justify-between tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600" [class.active]="isActive(item)" [class.tw:bg-slate-100]="isActive(item)" [class.tw:font-semibold]="isActive(item)" [attr.aria-expanded]="expandedMenuId === item.id" (click)="toggleRequested.emit(item.id)">
               <span><bee-icon [name]="item.icon" size="18px"></bee-icon> {{ item.label }}</span>
-              <span class="settings-nav__chevron"><bee-icon [name]="expandedMenuId === item.id ? 'chevronDown' : 'chevronRight'" size="14px"></bee-icon></span>
+              <span class="settings-nav__chevron tw:shrink-0 tw:text-slate-400"><bee-icon [name]="expandedMenuId === item.id ? 'chevronDown' : 'chevronRight'" size="14px"></bee-icon></span>
             </button>
             @if (expandedMenuId === item.id) {
-              <div class="settings-nav__children">
+              <div class="settings-nav__children tw:ml-4 tw:mt-1 tw:flex tw:flex-col tw:gap-0.5 tw:border-l tw:border-slate-200 tw:pl-2">
                 @for (child of item.children; track child.id) {
-                  <button type="button" [class.active]="activeSection === child.id" (click)="navigateRequested.emit(child.id)" [attr.title]="child.description || null">
-                    <span class="settings-nav__icon"><bee-icon [name]="child.icon || item.icon" size="16px"></bee-icon></span>
+                  <button type="button" class="tw:flex tw:min-h-9 tw:w-full tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-1.5 tw:text-left tw:text-[13px] tw:text-slate-600 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600" [class.active]="activeSection === child.id" [class.tw:bg-slate-100]="activeSection === child.id" [class.tw:font-medium]="activeSection === child.id" (click)="navigateRequested.emit(child.id)" [attr.title]="child.description || null">
+                    <span class="settings-nav__icon tw:grid tw:size-5 tw:shrink-0 tw:place-items-center tw:text-slate-400"><bee-icon [name]="child.icon || item.icon" size="16px"></bee-icon></span>
                     <span>{{ child.label }}</span>
                   </button>
                 }
@@ -55,6 +55,7 @@ export interface BeeNativeSidebarNavigationGroup {
       }
     }
   `,
+  styles: [`:host { display: block; min-width: 0; }`],
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class BeeNativeSidebarNavigationComponent {
