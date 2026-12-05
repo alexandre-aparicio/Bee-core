@@ -21,7 +21,7 @@ import { BeeNebulaActivityComponent } from './activity/activity.component';
 })
 export class BeeNebulaPageComponent {
   @Input({ required: true }) vm!: AppComponent;
-  sidebarCollapsed = false;
+  sidebarCollapsed = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 
   toggleSidebar(): void {
     this.sidebarCollapsed = !this.sidebarCollapsed;
