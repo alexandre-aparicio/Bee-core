@@ -165,13 +165,25 @@ export class BeeCoreNavigationService {
     return this.plugins.navigationGroupForSection(sectionId);
   }
 
-  defaultSection(menuId: string, role: string, isPlatformAdmin: boolean): string | undefined {
+  defaultSection(
+    menuId: string,
+    role: string,
+    isPlatformAdmin: boolean,
+    activePluginIds: readonly string[]
+  ): string | undefined {
     if (menuId === 'settings') return this.settingsItems(role, isPlatformAdmin)[0]?.id;
     const defaults: Record<string, string> = {
       notifications: 'notifications',
       organization: 'organization-company'
     };
-    return defaults[menuId] ?? this.plugins.defaultSection(menuId);
+    if (defaults[menuId]) return defaults[menuId];
+
+    const normalizedRole = (role || '').toLowerCase();
+    const pluginNavigation = this.plugins.navigation(activePluginIds).find(item => item.id === menuId);
+    if (!pluginNavigation) return undefined;
+    return pluginNavigation.children?.find(child =>
+      !child.visibleRoles || child.visibleRoles.includes(normalizedRole)
+    )?.id ?? pluginNavigation.id;
   }
 
   groups(items: readonly BeeCoreNavigationItem[]): BeeCoreNavigationGroup[] {
