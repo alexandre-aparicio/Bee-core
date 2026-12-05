@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
-  <rect width="640" height="400" rx="18" fill="#F8FAFC"/>
-  <rect x="1" y="1" width="638" height="398" rx="17" stroke="#CBD5E1"/>
-  <path d="M1 64h638" stroke="#E2E8F0"/>
-  <circle cx="590" cy="32" r="17" fill="#CBD5E1"/>
-  <rect x="36" y="112" width="568" height="252" rx="12" fill="#fff" stroke="#E2E8F0"/>
-  <text x="36" y="35" fill="#475569" font-family="Arial,sans-serif" font-size="16" font-weight="700">Tailwind</text>
-  <text x="36" y="92" fill="#64748B" font-family="Arial,sans-serif" font-size="13">Native utility-first template</text>
-</svg>
