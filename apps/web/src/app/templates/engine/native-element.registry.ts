@@ -8,8 +8,6 @@ export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-avatar-identity',
   'user-dropdown',
   'user-dropdown-slide',
-  'notification-button',
-  'settings-button',
 ] as const;
 
 export type BeeNativeTemplateElementId = typeof NATIVE_TEMPLATE_ELEMENTS[number];
