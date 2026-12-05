@@ -79,3 +79,42 @@
 @media (prefers-reduced-motion: reduce) {
   .bee-native-layout__sidebar { transition: none; }
 }
+
+/*
+ * Aura Unstyled appearance palettes belong to the native engine.
+ * Scope them to this template so Aura and every other surface keep their own tokens.
+ */
+:host-context(body[data-bee-dashboard-template="aura-unstyled"][data-bee-dashboard-mode="light"]) .bee-native-layout {
+  color-scheme: light;
+  --bee-bg: #f6f8fc;
+  --bee-surface: #ffffff;
+  --bee-surface-raised: #ffffff;
+  --bee-surface-deep: #eef2f7;
+  --bee-surface-subtle: #e7edf5;
+  --bee-text: #182230;
+  --bee-text-muted: #667085;
+  --bee-text-subtle: #98a2b3;
+  --bee-border: #dfe5ec;
+  --bee-input-bg: #ffffff;
+  --bee-app-bg: #f6f8fc;
+  --bee-sidebar-bg: #ffffff;
+  --bee-overlay-strong: rgb(15 23 42 / 58%);
+}
+
+:host-context(body[data-bee-dashboard-template="aura-unstyled"][data-bee-dashboard-mode="dark"]) .bee-native-layout {
+  color-scheme: dark;
+  --bee-bg: #0b1220;
+  --bee-surface: #111b2b;
+  --bee-surface-raised: #162235;
+  --bee-surface-deep: #0d1726;
+  --bee-surface-subtle: #243247;
+  --bee-text: #e8eef7;
+  --bee-text-muted: #a5b2c5;
+  --bee-text-subtle: #718096;
+  --bee-border: #2a3a50;
+  --bee-input-bg: #0d1726;
+  --bee-app-bg: #0b1220;
+  --bee-sidebar-bg: #111b2b;
+  --bee-overlay-strong: rgb(0 0 0 / 72%);
+}
+
