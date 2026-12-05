@@ -13,7 +13,7 @@ import { BeeTemplateEngine } from '../../template-engine.service';
         @if (avatarConfig || roleConfig || nameConfig) {
           <button
             type="button"
-            class="tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:text-left tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600"
+            class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600"
             aria-label="Open user menu"
             aria-haspopup="menu"
             [attr.aria-expanded]="menuOpen"
@@ -37,10 +37,12 @@ import { BeeTemplateEngine } from '../../template-engine.service';
             }
           </button>
         }
-        @if (dropdownConfig && menuOpen) {
+        @if (dropdownConfig) {
           <nav
-            class="tw:absolute tw:z-50 tw:mt-2 tw:w-48 tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-lg tw:dark:border-slate-700 tw:dark:bg-slate-900"
-            [ngClass]="dropdownPositionClasses"
+            class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:transition-[opacity,transform,visibility] tw:duration-300 tw:ease-out"
+            [ngClass]="dropdownPanelClasses"
+            [attr.aria-hidden]="!menuOpen"
+            [attr.inert]="menuOpen ? null : ''"
             aria-label="User menu"
             role="menu"
           >
@@ -66,11 +68,10 @@ export class BeeNativeUserHeaderComponent {
   get nameConfig() { return this.templates.headerElementConfig('user-name'); }
   get dropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
 
-  get dropdownPositionClasses(): string {
-    if (this.dropdownConfig?.placement === 'right') {
-      return 'tw:left-0 tw:top-full tw:mt-2 tw:sm:left-full tw:sm:top-0 tw:sm:ml-3 tw:sm:mt-0';
-    }
-    return 'tw:right-0 tw:top-full';
+  get dropdownPanelClasses(): string {
+    const closed = 'tw:pointer-events-none tw:invisible tw:translate-x-4 tw:opacity-0';
+    const open = 'tw:pointer-events-auto tw:visible tw:translate-x-0 tw:opacity-100';
+    return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full'].join(' ');
   }
 
   toggleMenu(): void {
