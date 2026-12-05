@@ -92,6 +92,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       } else {
         this.notifications = [];
         this.unreadCount = 0;
+        this.unreadCountChange.emit(this.unreadCount);
       }
     } else if (changes['open'] && this.open && this.accessToken) {
       void this.load();
