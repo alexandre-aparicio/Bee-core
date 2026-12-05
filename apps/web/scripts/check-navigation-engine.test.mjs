@@ -151,6 +151,9 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.match(header, /notificationsOpen/);
   assert.match(header, /get notificationsEnabled\(\): boolean/);
   assert.match(header, /this\.templates\.getActive\('dashboard'\)\.id === 'aura'/);
+  assert.doesNotMatch(header, /\\\\n\\s+get notificationsEnabled/);
+  assert.match(header, /if \(this\.menuOpen\) this\.notificationsOpen = false/);
+  assert.match(header, /if \(this\.notificationsOpen\) this\.menuOpen = false/);
   assert.match(bell, /<path d="M18 8a6 6 0 0 0-12 0/);
   assert.match(bell, /aria-expanded/);
   assert.match(dropdown, /@for \(notification of notifications/);
@@ -166,4 +169,6 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.ok(appTemplate.includes('[accessToken]="auth?.accessToken || \'\'"'));
   assert.match(dropdown, /unreadCountChange/);
   assert.match(dropdown, /document:keydown\.escape/);
+  assert.match(dropdown, /ChangeDetectorRef/);
+  assert.match(dropdown, /markForCheck\(\)/);
 });
