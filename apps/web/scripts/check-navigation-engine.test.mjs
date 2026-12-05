@@ -6,6 +6,7 @@ const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = source('../src/app/app.component.ts');
 const coreNavigation = source('../src/app/core/navigation/bee-core-navigation.service.ts');
 const sidebar = source('../src/app/templates/engine/components/native-sidebar-navigation.component.ts');
+const navigationTypes = source('../src/app/core/navigation/bee-core-navigation.types.ts');
 
 test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /BeeCoreNavigationService/);
@@ -33,6 +34,9 @@ test('Core navigation composes active plugin entries and applies role visibility
 
 test('Template engine sidebar renders the shared Core navigation contract', () => {
   assert.match(sidebar, /BeeCoreNavigationItem as BeeNativeSidebarNavigationItem/);
+  assert.match(sidebar, /bee-core-navigation\.types/);
+  assert.doesNotMatch(sidebar, /bee-core-navigation\.service/);
+  assert.match(navigationTypes, /defaultChildId\?: string/);
   assert.match(sidebar, /@for \(group of groups; track group\.id\)/);
   assert.match(sidebar, /@for \(child of item\.children; track child\.id\)/);
   assert.match(sidebar, /expandedMenuId === item\.id/);
