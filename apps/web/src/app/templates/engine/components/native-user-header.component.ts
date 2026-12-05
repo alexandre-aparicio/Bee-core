@@ -1,8 +1,14 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
 import { CommonModule } from '@angular/common';
 import { BeeTemplateEngine } from '../../template-engine.service';
 import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
+
+const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
+  { id: 'profile', label: 'Profile', route: '/dashboard/profile', icon: 'circle-user' },
+  { id: 'account-settings', label: 'Account Setting', route: '/dashboard/account-settings', icon: 'settings' },
+  { id: 'activity-log', label: 'Activity Log', route: '/dashboard/activity-log', icon: 'activity' }
+];
 
 @Component({
   selector: 'bee-native-user-header',
@@ -15,10 +21,9 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
       <div class="tw:relative tw:flex tw:w-[160px] tw:shrink-0 tw:items-center tw:justify-start tw:gap-4">
         @if (avatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
-            <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[avatarConfig.classes, avatarColorClass]" >@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
+            <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[avatarConfig.classes, avatarColorClass]">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
           </button>
         }
-
         @if (identityAvatarConfig) {
           <button type="button" class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:shadow-none tw:outline-none tw:transition-colors tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600" aria-label="Open user menu" aria-haspopup="menu" [attr.aria-expanded]="menuOpen" (click)="toggleMenu()">
             <span class="bee-native-avatar tw:flex tw:size-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:text-sm tw:font-semibold" [ngClass]="[identityAvatarConfig.classes, avatarColorClass]">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
@@ -28,7 +33,6 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
             </span>
           </button>
         }
-
         @if (dropdownConfig) {
           <nav class="bee-native-user-menu tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900"
             [ngClass]="dropdownPanelClasses" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
@@ -55,13 +59,13 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
             <div class="bee-native-user-menu__divider"></div>
             <button type="button" class="bee-native-user-menu__item bee-native-user-menu__signout tw:flex tw:w-full tw:items-center tw:gap-2 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:focus-visible:bg-slate-100 tw:focus-visible:outline-none tw:dark:text-slate-200 tw:dark:hover:bg-slate-800" role="menuitem" (click)="requestLogout()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-4 tw:shrink-0" aria-hidden="true">
-                @switch (dropdownConfig.logoutIcon || 'log-out') {
+                @switch (dropdownConfig.logoutIcon || 'door-open') {
                   @case ('door-open') { <path d="M13 4h7v16h-7"/><path d="M3 12h11m-4-4 4 4-4 4"/><path d="M13 4 7 6v12l6 2"/> }
                   @case ('arrow-right-from-line') { <path d="M3 12h12m-4-4 4 4-4 4M21 5v14"/> }
                   @default { <path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/> }
                 }
               </svg>
-              <span>{{ dropdownConfig.logoutLabel || 'Logout' }}</span>
+              <span>{{ dropdownConfig.logoutLabel || 'Sign Out' }}</span>
             </button>
           </nav>
         }
@@ -78,13 +82,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
       color: #263445;
       font-weight: 800;
     }
-    .bee-native-avatar__image {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: inherit;
-    }
+    .bee-native-avatar__image { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
     .bee-avatar-color-1 { background: #dceafe; color: #1e40af; }
     .bee-avatar-color-2 { background: #fce7d6; color: #9a3412; }
     .bee-avatar-color-3 { background: #dcfce7; color: #166534; }
@@ -104,6 +102,16 @@ export class BeeNativeUserHeaderComponent {
 
   menuOpen = false;
 
+  constructor(readonly templates: BeeTemplateEngine, private readonly elementRef: ElementRef<HTMLElement>) {}
+
+  @HostListener('document:click', ['$event'])
+  closeOnOutsideClick(event: MouseEvent): void {
+    if (this.menuOpen && !this.elementRef.nativeElement.contains(event.target as Node)) this.menuOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void { this.menuOpen = false; }
+
   get avatarColorClass(): string {
     const palette = ['bee-avatar-color-1', 'bee-avatar-color-2', 'bee-avatar-color-3', 'bee-avatar-color-4', 'bee-avatar-color-5', 'bee-avatar-color-6'];
     const seed = (this.initials || 'U').toUpperCase();
@@ -111,30 +119,18 @@ export class BeeNativeUserHeaderComponent {
     return palette[hash % palette.length];
   }
 
-  constructor(readonly templates: BeeTemplateEngine) {}
-
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
   get simpleDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
   get slideDropdownConfig() { return this.templates.headerElementConfig('user-dropdown-slide'); }
   get dropdownConfig() { return this.slideDropdownConfig ?? this.simpleDropdownConfig; }
-  get menuItems(): BeeTemplateHeaderMenuItem[] {
-    return this.dropdownConfig?.menuItems ?? [
-      { id: 'profile', label: 'Profile', route: '/dashboard/profile', icon: 'user' },
-    ];
-  }
+  get menuItems(): BeeTemplateHeaderMenuItem[] { return this.dropdownConfig?.menuItems ?? BASE_USER_MENU_ITEMS; }
 
   get dropdownPanelClasses(): string {
-    if (this.slideDropdownConfig) {
-      const closed = 'tw:pointer-events-none tw:translate-x-[calc(100%+160px)]';
-      const open = 'tw:pointer-events-auto tw:translate-x-0';
-      return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full tw:transition-transform tw:duration-500 tw:ease-in-out', this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
-    }
-    return [
-      this.menuOpen ? 'tw:pointer-events-auto tw:visible tw:right-0 tw:top-full tw:transition-none' : 'tw:pointer-events-none tw:invisible tw:right-0 tw:top-full tw:transition-none',
-      this.dropdownConfig?.classes ?? '',
-    ].filter(Boolean).join(' ');
+    const closed = 'tw:pointer-events-none tw:translate-x-[calc(100%+160px)]';
+    const open = 'tw:pointer-events-auto tw:translate-x-0';
+    return [this.menuOpen ? open : closed, 'tw:right-0 tw:top-full tw:transition-transform tw:duration-500 tw:ease-in-out', this.dropdownConfig?.classes ?? ''].filter(Boolean).join(' ');
   }
 
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
@@ -144,8 +140,5 @@ export class BeeNativeUserHeaderComponent {
     this.menuOpen = false;
     this.routeRequested.emit(route);
   }
-  requestLogout(): void {
-    this.menuOpen = false;
-    this.logoutRequested.emit();
-  }
+  requestLogout(): void { this.menuOpen = false; this.logoutRequested.emit(); }
 }
