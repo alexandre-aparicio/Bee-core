@@ -61,7 +61,7 @@
   @if (layoutId('dashboard') === 'dashboard.obsidian' || layoutId('dashboard') === 'dashboard.aura') {
     <bee-native-template-layout [class.bee-template-aura]="nativeTemplateId === 'aura'">
       <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
-      <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" />
+      <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
     </bee-native-template-layout>
   } @else if (layoutId('dashboard') === 'dashboard.midnight') {
     <bee-template-midnight-layout><bee-template-midnight-page [vm]="this"></bee-template-midnight-page></bee-template-midnight-layout>
