@@ -76,3 +76,27 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(nativeLayout, /overflow: visible/);
   assert.doesNotMatch(dashboard, /expandedMenuId|toggleRequested/);
 });
+
+
+test('Aura keeps click-to-flyout sidebar while Aura Unstyled selects hover-expand sidebar', () => {
+  const aura = source('../src/app/templates/packages/aura/sidebar.config.ts');
+  const auraUnstyled = source('../src/app/templates/packages/aura-unstyled/sidebar.config.ts');
+  const hoverSidebar = source('../src/app/templates/engine/components/native-sidebar-hover-navigation.component.ts');
+  const sidebarState = source('../src/app/templates/engine/services/native-sidebar-state.service.ts');
+  const layout = source('../src/app/templates/engine/components/native-layout.component.ts');
+  const layoutCss = source('../src/app/templates/engine/components/native-layout.component.css');
+  assert.match(aura, /element: 'sidebar-navigation'/);
+  assert.doesNotMatch(aura, /sidebar-hover-navigation/);
+  assert.match(auraUnstyled, /element: 'sidebar-hover-navigation'/);
+  assert.match(hoverSidebar, /onSidebarMouseEnter\(\)/);
+  assert.match(hoverSidebar, /onSidebarMouseLeave\(\)/);
+  assert.match(hoverSidebar, /setHoverExpanded\(true\)/);
+  assert.match(hoverSidebar, /setHoverExpanded\(false\)/);
+  assert.match(sidebarState, /hoverExpanded: boolean/);
+  assert.match(sidebarState, /setHoverExpanded\(expanded: boolean\)/);
+  assert.match(layout, /sidebarHoverExpanded = false/);
+  assert.match(layout, /bee-native-layout--sidebar-hover-expanded/);
+  assert.match(layoutCss, /bee-native-layout--sidebar-hover-expanded/);
+  assert.match(appTemplate, /sidebar-hover-navigation/);
+  assert.match(app, /BeeNativeSidebarHoverNavigationComponent/);
+});
