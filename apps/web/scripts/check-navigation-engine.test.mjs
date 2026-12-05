@@ -15,6 +15,8 @@ test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /this\.coreNavigation\.routeForSection\(/);
   assert.doesNotMatch(app, /sectionRoutes|allSettingsSections/);
   assert.doesNotMatch(app, /const targetId = id === 'settings'/);
+  assert.doesNotMatch(app, /expandedMenuId = .*startsWith\('settings-'\)/);
+  assert.doesNotMatch(app, /expandedMenuId = .*\['notifications','messages','mail'\]/);
   assert.doesNotMatch(app, /this\.i18n\.t\('organization:company'\)/);
   assert.doesNotMatch(app, /this\.i18n\.t\('notifications:center'\)/);
 });
