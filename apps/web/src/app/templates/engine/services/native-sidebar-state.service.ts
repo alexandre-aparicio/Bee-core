@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { NavigationStart, Router } from '@angular/router';
+import { BehaviorSubject, filter } from 'rxjs';
 
 export interface BeeNativeSidebarState {
   collapsed: boolean;
@@ -10,6 +11,12 @@ export interface BeeNativeSidebarState {
 export class BeeNativeSidebarStateService {
   private readonly stateSubject = new BehaviorSubject<BeeNativeSidebarState>({ collapsed: false, mobileOpen: false });
   readonly state$ = this.stateSubject.asObservable();
+
+  constructor(router: Router) {
+    router.events.pipe(
+      filter((event): event is NavigationStart => event instanceof NavigationStart)
+    ).subscribe(() => this.closeMobile());
+  }
 
   get snapshot(): BeeNativeSidebarState { return this.stateSubject.value; }
 
