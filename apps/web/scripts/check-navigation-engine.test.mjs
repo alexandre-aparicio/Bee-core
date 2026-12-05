@@ -13,7 +13,7 @@ const sidebarConfig = source('../src/app/templates/engine/sidebar-config.types.t
 test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /BeeCoreNavigationService/);
   assert.match(app, /this\.coreNavigation\.navigationItems\(/);
-  assert.match(app, /this\.coreNavigation\.sidebarItems\(/);
+  assert.match(app, /this\.coreNavigation\.sidebarNavigation\(/);
   assert.match(app, /this\.coreNavigation\.sectionForPath\(/);
   assert.match(app, /this\.coreNavigation\.routeForSection\(/);
   assert.doesNotMatch(app, /sectionRoutes|allSettingsSections/);
@@ -30,7 +30,7 @@ test('Core navigation composes active plugin entries and applies role visibility
   assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)/);
   assert.match(coreNavigation, /child\.visibleRoles/);
   assert.match(coreNavigation, /child\.labelsByRole/);
-  assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)\.find/);
+  assert.match(coreNavigation, /this\.plugins\.navigation\(activePluginIds\)\.map/);
   assert.doesNotMatch(coreNavigation, /this\.plugins\.defaultSection\(/);
   assert.doesNotMatch(coreNavigation, /defaultSection\(/);
   assert.match(coreNavigation, /settingsItems\(role, isPlatformAdmin\)/);
@@ -39,7 +39,7 @@ test('Core navigation composes active plugin entries and applies role visibility
 
 test('Template engine sidebar renders the shared Core navigation contract', () => {
   assert.match(sidebar, /BeeCoreNavigationModel/);
-  assert.match(sidebar, /bee-core-navigation\.types/);
+  assert.match(sidebar, /contracts\/navigation\.types/);
   assert.doesNotMatch(sidebar, /bee-core-navigation\.service/);
   assert.match(navigationTypes, /defaultChildId\?: string/);
   assert.match(sidebar, /@for \(group of navigation\.groups; track group\.id\)/);
