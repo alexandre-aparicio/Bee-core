@@ -23,7 +23,6 @@ type NativeNotification = {
   imports: [FormsModule, BeeNativeSidebarComponent, BeeProfileBaseComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
-    '../components/ui/ui.css',
     '../components/user-dropdown/dropdowns.css',
     '../components/user-dropdown/notifications.css',
     '../components/user-dropdown/profile.css'
