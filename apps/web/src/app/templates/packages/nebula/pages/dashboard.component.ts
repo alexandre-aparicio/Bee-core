@@ -3,6 +3,8 @@ import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNebulaSidebarComponent } from '../components/sidebar/sidebar.component';
 import { BeeNebulaProfileComponent } from './profile/profile.component';
+import { BeeNebulaAccountSettingsComponent } from './account-settings/account-settings.component';
+import { BeeNebulaActivityComponent } from './activity/activity.component';
 import { BeeProfileService } from '../../../../profile/profile.service';
 import { BeeProfileController } from '../../../core/profile/profile-controller';
 
@@ -20,7 +22,7 @@ type NebulaNotification = {
 @Component({
   selector: 'bee-template-nebula-page',
   standalone: true,
-  imports: [FormsModule, BeeNebulaSidebarComponent, BeeNebulaProfileComponent],
+  imports: [FormsModule, BeeNebulaSidebarComponent, BeeNebulaProfileComponent, BeeNebulaAccountSettingsComponent, BeeNebulaActivityComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: [
     '../components/user-dropdown/dropdowns.css',
