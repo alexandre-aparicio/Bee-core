@@ -32,18 +32,22 @@
   width: var(--bee-native-sidebar-collapsed);
 }
 
-.bee-native-layout__toolbar {
-  position: absolute;
-  top: 8px;
-  left: 16px;
+.bee-native-layout__topbar {
+  position: relative;
   z-index: 40;
   display: flex;
   align-items: center;
-  pointer-events: none;
+  gap: 12px;
+  min-height: 64px;
+  width: 100%;
+  padding: 8px 16px;
+  box-sizing: border-box;
 }
 
-.bee-native-layout__toolbar > * {
-  pointer-events: auto;
+.bee-native-layout__topbar > bee-native-user-header {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .bee-native-layout__toggle {
@@ -112,9 +116,9 @@
     background: rgb(15 23 42 / 38%);
   }
 
-  .bee-native-layout__toolbar {
-    top: 8px;
-    left: 12px;
+  .bee-native-layout__topbar {
+    padding: 8px 12px;
+    gap: 8px;
   }
 }
 
