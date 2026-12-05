@@ -8,6 +8,11 @@ export const CORE_EN = {
   "page-header.breadcrumb.label":"Breadcrumb","page-header.breadcrumb.dashboard":"Dashboard","page-header.breadcrumb.settings":"Settings","page-header.breadcrumb.activity":"Activity",
   "account-settings.page.title":"Account settings","account-settings.page.subtitle":"Manage your account preferences and security settings.","activity-log.page.title":"Activity log","activity-log.page.subtitle":"Review recent activity across your account and workspace.",
   "nav.closeNavigation":"Close navigation","nav.toggleNavigation":"Toggle navigation","profile.menu":"Profile menu","profile.online":"Online","profile.offline":"Offline",
+
+  "profile.loading":"Loading your profile…","profile.saved":"Your personal details have been updated.","profile.save":"Save changes","profile.saving":"Saving…","profile.edit":"Edit","profile.cancel":"Cancel","profile.close":"Close",
+  "profile.personal.title":"Personal details","profile.personal.description":"Information linked to your Bee identity.","profile.personal.legalFirstName":"Legal first name","profile.personal.legalLastName":"Last name","profile.personal.preferredName":"Preferred name","profile.personal.preferredHelp":"This is the name Bee will use when addressing you.","profile.personal.editTitle":"Edit personal details",
+  "profile.account.title":"Access account","profile.account.description":"Details managed by Core Auth.","profile.account.email":"Login email","profile.account.status":"Account status","profile.account.active":"Active","profile.account.disabled":"Disabled","profile.account.created":"Created on","profile.account.note":"Email, password, multi-factor authentication and sessions are managed by Core Auth. This page does not change credentials.",
+  "profile.workspace.title":"Current workspace","profile.workspace.description":"Active context for this session.","profile.workspace.note":"Your personal identity is independent from the company and workspace. Switching workspaces does not create another account.",
 } as const;
 export const CORE_ES = {
   "nav.group.workspace":"ESPACIO DE TRABAJO","nav.group.system":"SISTEMA",
@@ -19,4 +24,9 @@ export const CORE_ES = {
   "page-header.breadcrumb.label":"Ruta de navegación","page-header.breadcrumb.dashboard":"Panel","page-header.breadcrumb.settings":"Configuración","page-header.breadcrumb.activity":"Actividad",
   "account-settings.page.title":"Configuración de cuenta","account-settings.page.subtitle":"Gestiona las preferencias y la seguridad de tu cuenta.","activity-log.page.title":"Registro de actividad","activity-log.page.subtitle":"Consulta la actividad reciente de tu cuenta y espacio de trabajo.",
   "nav.closeNavigation":"Cerrar navegación","nav.toggleNavigation":"Abrir o cerrar navegación","profile.menu":"Menú de perfil","profile.online":"En línea","profile.offline":"Desconectado",
+
+  "profile.loading":"Cargando tu perfil…","profile.saved":"Tus datos personales se han actualizado.","profile.save":"Guardar cambios","profile.saving":"Guardando…","profile.edit":"Modificar","profile.cancel":"Cancelar","profile.close":"Cerrar",
+  "profile.personal.title":"Datos personales","profile.personal.description":"Información vinculada a tu identidad Bee.","profile.personal.legalFirstName":"Nombre legal","profile.personal.legalLastName":"Apellidos","profile.personal.preferredName":"Nombre preferido","profile.personal.preferredHelp":"Es el nombre que se utilizará para dirigirse a ti dentro de Bee.","profile.personal.editTitle":"Modificar datos personales",
+  "profile.account.title":"Cuenta de acceso","profile.account.description":"Datos administrados por Core Auth.","profile.account.email":"Correo de acceso","profile.account.status":"Estado de la cuenta","profile.account.active":"Activa","profile.account.disabled":"Desactivada","profile.account.created":"Fecha de creación","profile.account.note":"El correo, la contraseña, la autenticación multifactor y las sesiones se gestionan desde Core Auth. Esta página no modifica credenciales.",
+  "profile.workspace.title":"Espacio de trabajo actual","profile.workspace.description":"Contexto activo de esta sesión.","profile.workspace.note":"Tu identidad personal es independiente de la empresa y del espacio de trabajo. Cambiar de espacio no crea otra cuenta de acceso.",
 } as const;
