@@ -41,6 +41,10 @@
   flex-basis: var(--bee-native-sidebar-collapsed);
   width: var(--bee-native-sidebar-collapsed);
 }
+.bee-native-layout--sidebar-hover-expanded .bee-native-layout__sidebar {
+  flex-basis: var(--bee-native-sidebar-expanded);
+  width: var(--bee-native-sidebar-expanded);
+}
 .bee-native-layout__content { position: relative; flex: 1 1 auto; min-width: 0; }
 .bee-native-layout__backdrop { display: none; }
 
