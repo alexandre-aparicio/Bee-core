@@ -7,6 +7,7 @@ export interface BeeCoreNavigationChild {
   label: string;
   icon: string;
   description?: string;
+  route?: string;
 }
 
 export interface BeeCoreNavigationItem {
@@ -16,6 +17,7 @@ export interface BeeCoreNavigationItem {
   icon: string;
   group: string;
   children: BeeCoreNavigationChild[];
+  route?: string;
 }
 
 export interface BeeCoreNavigationGroup {
@@ -29,7 +31,41 @@ export interface BeeCoreSettingsNavigationItem {
   labelKey: string;
   icon: string;
   description: string;
+  route: string;
 }
+
+const CORE_SECTION_ROUTES: Record<string, string> = {
+  dashboard: '/dashboard',
+  profile: '/dashboard/profile',
+  'account-settings': '/dashboard/account-settings',
+  'activity-log': '/dashboard/activity-log',
+  plugins: '/dashboard/plugins',
+  organization: '/dashboard/organization',
+  'organization-company': '/dashboard/organization/company',
+  'organization-users': '/dashboard/organization/users',
+  'organization-teams': '/dashboard/organization/teams',
+  'organization-roles': '/dashboard/organization/roles',
+  activity: '/dashboard/activity',
+  mail: '/dashboard/mail',
+  notifications: '/dashboard/notifications',
+  messages: '/dashboard/messages',
+  'settings-general': '/dashboard/settings/general',
+  'settings-tenants': '/dashboard/settings/tenants',
+  'settings-users': '/dashboard/settings/users',
+  'settings-roles': '/dashboard/settings/roles-permissions',
+  'settings-plugins': '/dashboard/settings/plugins',
+  'settings-plans': '/dashboard/settings/plans-licensing',
+  'settings-security': '/dashboard/settings/security',
+  'settings-infrastructure': '/dashboard/settings/infrastructure',
+  'settings-localization': '/dashboard/settings/localization',
+  'themes-dashboard': '/dashboard/themes',
+  'themes-public': '/dashboard/public-theme',
+  branding: '/dashboard/branding',
+  domains: '/dashboard/domains',
+  integrations: '/dashboard/integrations',
+  security: '/dashboard/security',
+  system: '/dashboard/system'
+};
 
 const SETTINGS_SECTIONS = [
   { id: 'settings-general', icon: 'general' },
@@ -71,7 +107,8 @@ export class BeeCoreNavigationService {
           ...item,
           labelKey,
           label: this.i18n.t(labelKey),
-          description: this.i18n.t(labelKey + '.description')
+          description: this.i18n.t(labelKey + '.description'),
+          route: CORE_SECTION_ROUTES[item.id]
         };
       });
   }
@@ -91,22 +128,49 @@ export class BeeCoreNavigationService {
           label: child.labelsByRole?.[normalizedRole]?.[this.i18n.locale] ??
             (this.i18n.locale === 'es' ? child.labelEs : child.label),
           icon: item.icon,
-          description: undefined
+          description: undefined,
+          route: child.route
         }))
     }));
 
     const items: BeeCoreNavigationItem[] = [
-      { id: 'dashboard', label: this.i18n.t('nav.dashboard'), labelKey: 'nav.dashboard', icon: 'dashboard', group: 'WORKSPACE', children: [] },
+      { id: 'dashboard', label: this.i18n.t('nav.dashboard'), labelKey: 'nav.dashboard', icon: 'dashboard', group: 'WORKSPACE', children: [], route: CORE_SECTION_ROUTES.dashboard },
       ...pluginItems,
-      { id: 'organization', label: this.i18n.t('nav.organization'), labelKey: 'nav.organization', icon: 'organization', group: 'WORKSPACE', children: [] },
-      { id: 'activity', label: this.i18n.t('nav.activity'), labelKey: 'nav.activity', icon: 'activity', group: 'WORKSPACE', children: [] },
-      { id: 'mail', label: this.i18n.t('nav.mail'), labelKey: 'nav.mail', icon: 'mail', group: 'WORKSPACE', children: [] },
-      { id: 'notifications', label: this.i18n.t('nav.notifications'), labelKey: 'nav.notifications', icon: 'notifications', group: 'WORKSPACE', children: [] },
-      { id: 'settings', label: this.i18n.t('nav.settings'), labelKey: 'nav.settings', icon: 'settings', group: 'SYSTEM', children: [] }
+      { id: 'organization', label: this.i18n.t('nav.organization'), labelKey: 'nav.organization', icon: 'organization', group: 'WORKSPACE', children: [], route: CORE_SECTION_ROUTES.organization },
+      { id: 'activity', label: this.i18n.t('nav.activity'), labelKey: 'nav.activity', icon: 'activity', group: 'WORKSPACE', children: [], route: CORE_SECTION_ROUTES.activity },
+      { id: 'mail', label: this.i18n.t('nav.mail'), labelKey: 'nav.mail', icon: 'mail', group: 'WORKSPACE', children: [], route: CORE_SECTION_ROUTES.mail },
+      { id: 'notifications', label: this.i18n.t('nav.notifications'), labelKey: 'nav.notifications', icon: 'notifications', group: 'WORKSPACE', children: [], route: CORE_SECTION_ROUTES.notifications },
+      { id: 'settings', label: this.i18n.t('nav.settings'), labelKey: 'nav.settings', icon: 'settings', group: 'SYSTEM', children: [], route: '/dashboard/settings' }
     ];
 
     const canReadActivity = ['owner', 'admin'].includes(normalizedRole);
     return items.filter(item => item.id !== 'activity' || canReadActivity);
+  }
+
+  routeForSection(sectionId: string): string | undefined {
+    return CORE_SECTION_ROUTES[sectionId] ?? this.plugins.routeForSection(sectionId);
+  }
+
+  sectionForPath(path: string): string | undefined {
+    const pluginSection = this.plugins.sectionForPath(path);
+    if (pluginSection) return pluginSection;
+    return Object.entries(CORE_SECTION_ROUTES).find(([, route]) => route === path)?.[0];
+  }
+
+  navigationGroupForSection(sectionId: string): string | undefined {
+    if (sectionId.startsWith('settings-')) return 'settings';
+    if (['notifications', 'messages', 'mail'].includes(sectionId)) return 'notifications';
+    if (sectionId.startsWith('organization-')) return 'organization';
+    return this.plugins.navigationGroupForSection(sectionId);
+  }
+
+  defaultSection(menuId: string): string | undefined {
+    const defaults: Record<string, string> = {
+      settings: this.settingsItems('owner', false)[0]?.id ?? 'settings-localization',
+      notifications: 'notifications',
+      organization: 'organization-company'
+    };
+    return defaults[menuId] ?? this.plugins.defaultSection(menuId);
   }
 
   groups(items: readonly BeeCoreNavigationItem[]): BeeCoreNavigationGroup[] {
@@ -126,18 +190,18 @@ export class BeeCoreNavigationService {
         if (item.id === 'organization') return {
           ...item,
           children: [
-            { id: 'organization-company', label: this.i18n.t('organization:company'), icon: 'company' },
-            { id: 'organization-users', label: this.i18n.t('organization:users'), icon: 'users' },
-            { id: 'organization-teams', label: this.i18n.t('organization:teams'), icon: 'teams' },
-            { id: 'organization-roles', label: this.i18n.t('organization:roles'), icon: 'roles' }
+            { id: 'organization-company', label: this.i18n.t('organization:company'), icon: 'company', route: CORE_SECTION_ROUTES['organization-company'] },
+            { id: 'organization-users', label: this.i18n.t('organization:users'), icon: 'users', route: CORE_SECTION_ROUTES['organization-users'] },
+            { id: 'organization-teams', label: this.i18n.t('organization:teams'), icon: 'teams', route: CORE_SECTION_ROUTES['organization-teams'] },
+            { id: 'organization-roles', label: this.i18n.t('organization:roles'), icon: 'roles', route: CORE_SECTION_ROUTES['organization-roles'] }
           ]
         };
         if (item.id === 'notifications') return {
           ...item,
           children: [
-            { id: 'notifications', label: this.i18n.t('notifications:center'), icon: 'notifications' },
-            { id: 'messages', label: this.i18n.t('notifications:chat'), icon: 'mail' },
-            { id: 'mail', label: this.i18n.t('notifications:email'), icon: 'mail' }
+            { id: 'notifications', label: this.i18n.t('notifications:center'), icon: 'notifications', route: CORE_SECTION_ROUTES.notifications },
+            { id: 'messages', label: this.i18n.t('notifications:chat'), icon: 'mail', route: CORE_SECTION_ROUTES.messages },
+            { id: 'mail', label: this.i18n.t('notifications:email'), icon: 'mail', route: CORE_SECTION_ROUTES.mail }
           ]
         };
         if (item.id === 'settings') return {
@@ -146,7 +210,8 @@ export class BeeCoreNavigationService {
             id: setting.id,
             label: setting.label,
             icon: setting.icon,
-            description: setting.description
+            description: setting.description,
+            route: setting.route
           }))
         };
         return {
