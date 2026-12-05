@@ -84,43 +84,8 @@
       @if (vm.path === '/dashboard/profile') {
         <nebula-profile-page [vm]="vm"></nebula-profile-page>
       } @else if (currentPage === 'account-settings') {
-        <main class="nebula-page-content">
-          <div class="nebula-page-heading">
-            <div class="nebula-page-heading-top">
-              <div class="nebula-page-title">
-                <h1>Account Settings</h1>
-                <p>Manage your account preferences and security.</p>
-              </div>
-            </div>
-          </div>
-          <div class="nebula-grid">
-            <section class="nebula-card nebula-card--padded">
-              <div class="nebula-card-header"><div><h2>Account information</h2></div></div>
-              <div class="nebula-data-list">
-                <div><span>Account name</span><strong>{{ userName }}</strong></div>
-                <div><span>Email address</span><strong>{{ vm.signedEmail }}</strong></div>
-              </div>
-            </section>
-            <section class="nebula-card nebula-card--padded">
-              <div class="nebula-card-header"><div><h2>Security</h2></div></div>
-              <p class="nebula-muted">Account security settings will be available here.</p>
-            </section>
-          </div>
-        </main>
+        <nebula-account-settings-page [vm]="vm" [userName]="userName"></nebula-account-settings-page>
       } @else if (currentPage === 'activity') {
-        <main class="nebula-page-content">
-          <div class="nebula-page-heading">
-            <div class="nebula-page-heading-top">
-              <div class="nebula-page-title">
-                <h1>Activity Log</h1>
-                <p>Review your recent account activity.</p>
-              </div>
-            </div>
-          </div>
-          <section class="nebula-card nebula-card--padded">
-            <p class="nebula-muted">Your activity history will appear here when available.</p>
-          </section>
-        </main>
-      }
+        <nebula-activity-page></nebula-activity-page>
       </div>
     </div>
