@@ -11,7 +11,11 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
     'user-dropdown-slide': {
       classes: 'bee-header-dropdown--aura aura-surface',
       showIdentity: true,
-      profileIcon: 'id-card',
+      menuIcons: {
+        profile: 'id-card',
+        'account-settings': 'sliders-horizontal',
+        'activity-log': 'chart-no-axes-combined'
+      },
       logoutIcon: 'door-open'
     }
   }
