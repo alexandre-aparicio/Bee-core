@@ -6,8 +6,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   template: '<main class="tw:min-h-screen tw:w-full"><ng-content></ng-content></main>',
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {
-    class: 'bee-template-package-host bee-template-package-host--rounded-avatar',
-    'data-bee-template': 'rounded-avatar'
+    class: 'bee-native-template-host',
+    'data-bee-native-layout': 'true'
   },
 })
 export class BeeNativeTemplateLayoutComponent {}
