@@ -38,3 +38,9 @@ export interface BeeCoreSettingsNavigationItem {
   description: string;
   route: string;
 }
+
+/** Complete navigation snapshot consumed by the template engine. */
+export interface BeeCoreNavigationModel {
+  groups: BeeCoreNavigationGroup[];
+  items: BeeCoreNavigationItem[];
+}
