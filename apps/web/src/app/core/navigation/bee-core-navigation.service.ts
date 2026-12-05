@@ -13,7 +13,7 @@ export type {
   BeeCoreNavigationGroup,
   BeeCoreNavigationItem,
   BeeCoreSettingsNavigationItem
-} from './bee-core-navigation.types';
+} from '../../contracts/navigation.types';
 
 const CORE_SECTION_ROUTES: Record<string, string> = {
   dashboard: '/dashboard',
