@@ -7,8 +7,14 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
     },
     'user-dropdown-slide': {
       classes: 'bee-header-dropdown--aura',
-      profileIcon: 'circle-user',
-      logoutIcon: 'door-open'
+      showIdentity: true,
+      menuItems: [
+        { id: 'profile', label: 'Profile', route: '/dashboard/profile', icon: 'circle-user' },
+        { id: 'account-settings', label: 'Account Setting', route: '/dashboard/account-settings', icon: 'settings' },
+        { id: 'activity-log', label: 'Activity Log', route: '/dashboard/activity-log', icon: 'activity' }
+      ],
+      logoutIcon: 'door-open',
+      logoutLabel: 'Sign Out'
     }
   }
 };
