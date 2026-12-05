@@ -18,6 +18,8 @@ export interface BeeCoreNavigationItem {
   group: string;
   children: BeeCoreNavigationChild[];
   route?: string;
+  /** Core-resolved first destination used when the engine expands this group. */
+  defaultChildId?: string;
 }
 
 export interface BeeCoreNavigationGroup {
@@ -200,36 +202,38 @@ export class BeeCoreNavigationService {
     return items
       .filter(item => item.id !== 'mail')
       .map(item => {
-        if (item.id === 'organization') return {
-          ...item,
-          children: [
+        let children: BeeCoreNavigationChild[] = item.children.map(child => ({
+          ...child,
+          icon: child.icon || item.icon
+        }));
+
+        if (item.id === 'organization') {
+          children = [
             { id: 'organization-company', label: this.i18n.t('organization:company'), icon: 'company', route: CORE_SECTION_ROUTES['organization-company'] },
             { id: 'organization-users', label: this.i18n.t('organization:users'), icon: 'users', route: CORE_SECTION_ROUTES['organization-users'] },
             { id: 'organization-teams', label: this.i18n.t('organization:teams'), icon: 'teams', route: CORE_SECTION_ROUTES['organization-teams'] },
             { id: 'organization-roles', label: this.i18n.t('organization:roles'), icon: 'roles', route: CORE_SECTION_ROUTES['organization-roles'] }
-          ]
-        };
-        if (item.id === 'notifications') return {
-          ...item,
-          children: [
+          ];
+        } else if (item.id === 'notifications') {
+          children = [
             { id: 'notifications', label: this.i18n.t('notifications:center'), icon: 'notifications', route: CORE_SECTION_ROUTES.notifications },
             { id: 'messages', label: this.i18n.t('notifications:chat'), icon: 'mail', route: CORE_SECTION_ROUTES.messages },
             { id: 'mail', label: this.i18n.t('notifications:email'), icon: 'mail', route: CORE_SECTION_ROUTES.mail }
-          ]
-        };
-        if (item.id === 'settings') return {
-          ...item,
-          children: settings.map(setting => ({
+          ];
+        } else if (item.id === 'settings') {
+          children = settings.map(setting => ({
             id: setting.id,
             label: setting.label,
             icon: setting.icon,
             description: setting.description,
             route: setting.route
-          }))
-        };
+          }));
+        }
+
         return {
           ...item,
-          children: item.children.map(child => ({ ...child, icon: child.icon || item.icon }))
+          children,
+          defaultChildId: children[0]?.id ?? item.id
         };
       });
   }
