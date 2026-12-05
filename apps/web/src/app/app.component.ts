@@ -11,7 +11,6 @@ import { BeeDashboardPageComponent } from './templates/packages/shared/dashboard
 import { BeeNativeUserHeaderComponent } from './templates/engine/components/native-user-header.component';
 import { BeeNativeTemplateLayoutComponent } from './templates/engine/components/native-layout.component';
 import { BeeNativePageOutletComponent } from './templates/engine/components/native-page-outlet.component';
-import { BeeNativePageHeaderComponent } from './templates/engine/components/native-page-header.component';
 import { nativeTemplatePageForPath } from './templates/engine/native-page.registry';
 import { Component, OnInit, OnDestroy, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -22,7 +21,7 @@ import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
 import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
 
-@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeDashboardPageComponent, BeeNativeUserHeaderComponent, BeeNativeTemplateLayoutComponent, BeeNativePageOutletComponent, BeeNativePageHeaderComponent], changeDetection: ChangeDetectionStrategy.Eager,
+@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeDashboardPageComponent, BeeNativeUserHeaderComponent, BeeNativeTemplateLayoutComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
 export class AppComponent implements OnInit, OnDestroy {
   constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry) {}
