@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
 import { BeeNativeUserAvatarComponent } from './native-user-avatar.component';
 import { BeeNativeUserAvatarIdentityComponent } from './native-user-avatar-identity.component';
@@ -18,7 +17,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
 @Component({
   selector: 'bee-native-user-header',
   standalone: true,
-  imports: [CommonModule, BeeNativeHeaderFullscreenToggleComponent, BeeNativeUserAvatarComponent,
+  imports: [BeeNativeHeaderFullscreenToggleComponent, BeeNativeUserAvatarComponent,
     BeeNativeUserAvatarIdentityComponent, BeeNativeUserDropdownComponent,
     BeeNativeUserDropdownSlideComponent, BeeNativeUserDropdownPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
