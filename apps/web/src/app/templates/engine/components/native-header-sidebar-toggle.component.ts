@@ -39,6 +39,9 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
       padding-inline: 8px;
       transition: width 220ms ease, flex-basis 220ms ease;
     }
+    .bee-native-header-sidebar-toggle__sidebar-zone button {
+      transform: translateX(100px);
+    }
     .bee-native-header-sidebar-toggle__user {
       display: flex;
       flex: 1 1 auto;
@@ -56,6 +59,9 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
         flex-basis: 60px;
         width: 60px;
         padding-inline: 8px;
+      }
+      .bee-native-header-sidebar-toggle__sidebar-zone button {
+        transform: translateX(0);
       }
       .bee-native-header-sidebar-toggle__user {
         padding-inline: 12px;
