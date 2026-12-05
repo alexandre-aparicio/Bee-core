@@ -1,6 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.service';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'bee-native-header-sidebar-toggle',
@@ -10,7 +8,7 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
       <div class="bee-native-header-sidebar-toggle__sidebar-zone">
         <button type="button" class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:border-0 tw:bg-transparent tw:p-0 tw:text-slate-600 hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-slate-300 tw:dark:hover:text-white"
           aria-label="Toggle sidebar" aria-controls="bee-native-sidebar"
-          [attr.aria-expanded]="expanded" (click)="toggleSidebar()">
+          [attr.aria-expanded]="expanded" (click)="toggleRequested.emit()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="tw:size-5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
@@ -39,15 +37,7 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BeeNativeHeaderSidebarToggleComponent implements OnDestroy {
-  private readonly subscription: Subscription;
-  constructor(private readonly sidebarState: BeeNativeSidebarStateService, private readonly cdr: ChangeDetectorRef) {
-    this.subscription = this.sidebarState.state$.subscribe(() => this.cdr.markForCheck());
-  }
-  get expanded(): boolean {
-    const state = this.sidebarState.snapshot;
-    return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? state.mobileOpen : !state.collapsed;
-  }
-  toggleSidebar(): void { this.sidebarState.toggle(); }
-  ngOnDestroy(): void { this.subscription.unsubscribe(); }
+export class BeeNativeHeaderSidebarToggleComponent {
+  @Input() expanded = true;
+  @Output() toggleRequested = new EventEmitter<void>();
 }
