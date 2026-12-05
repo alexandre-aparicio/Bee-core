@@ -19,7 +19,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
         <button type="button" class="tw:absolute tw:right-0 tw:top-1/2 tw:z-10 tw:grid tw:size-8 tw:translate-x-1/2 tw:-translate-y-1/2 tw:place-items-center tw:border-0 tw:bg-transparent tw:p-0 tw:text-slate-600 tw:transition-colors hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-slate-300 tw:dark:hover:text-white"
           aria-label="Toggle sidebar" aria-controls="bee-native-sidebar"
           [attr.aria-expanded]="expanded" (click)="toggleRequested.emit()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-5 tw:transition-transform tw:duration-200" [class.tw:rotate-180]="!expanded" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="tw:size-5 tw:transition-transform tw:duration-200" [style.transform]="expanded ? null : &quot;rotate(180deg)&quot;" aria-hidden="true">
             <path d="m14.5 5-7 7 7 7"/>
           </svg>
         </button>
