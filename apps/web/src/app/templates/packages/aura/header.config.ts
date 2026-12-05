@@ -5,6 +5,8 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
   elements: {
     'header-sidebar-toggle': {},
     'header-fullscreen-toggle': {},
+    'notification-bell': {},
+    'notification-dropdown': {},
     'user-avatar-identity': {
       classes: 'bee-header-avatar--aura'
     },
