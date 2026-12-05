@@ -153,12 +153,12 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.match(dropdown, /@for \(notification of notifications/);
   assert.match(dropdown, /You're all caught up/);
   assert.match(dropdown, /markAllRead/);
-  assert.match(dropdown, /api\\/notifications\\?limit=30/);
+  assert.ok(dropdown.includes("fetch('/api/notifications?limit=30'"));
   assert.match(dropdown, /unread-count/);
   assert.match(dropdown, /realtime-ticket/);
   assert.match(dropdown, /new WebSocket/);
   assert.match(dropdown, /read-all/);
-  assert.match(header, /\\[accessToken\\]="accessToken"/);
-  assert.match(header, /@Input\\(\\) accessToken/);
+  assert.ok(header.includes('[accessToken]="accessToken"'));
+  assert.ok(header.includes('@Input() accessToken'));
   assert.match(dropdown, /document:keydown\.escape/);
 });
