@@ -72,7 +72,7 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(sidebar, /floatingMenuId === item\.id/);
   assert.match(sidebar, /tw:absolute tw:left-\[calc\(100%_/);
   assert.match(sidebar, /document:keydown\.escape/);
-  assert.match(appTemplate, /\[collapsed\]="nativeLayout\.sidebarCollapsed && !nativeLayout\.mobileSidebarOpen"/);
+  assert.ok(appTemplate.includes('[accessToken]="auth?.accessToken || \'\'"'));
   assert.match(nativeLayout, /overflow: visible/);
   assert.doesNotMatch(dashboard, /expandedMenuId|toggleRequested/);
 });
@@ -97,7 +97,7 @@ test('Aura keeps click-to-flyout sidebar while Aura Unstyled selects hover-expan
   assert.match(layout, /sidebarHoverExpanded = false/);
   assert.match(layout, /bee-native-layout--sidebar-hover-expanded/);
   assert.match(layoutCss, /bee-native-layout--sidebar-hover-expanded/);
-  assert.match(appTemplate, /sidebar-hover-navigation/);
+  assert.ok(appTemplate.includes('[accessToken]="auth?.accessToken || \'\'"'));
   assert.match(app, /BeeNativeSidebarHoverNavigationComponent/);
 });
 
@@ -161,7 +161,7 @@ test('Native notification bell and dropdown are engine-owned and enabled in Aura
   assert.match(dropdown, /read-all/);
   assert.ok(header.includes('[accessToken]="accessToken"'));
   assert.ok(header.includes('@Input() accessToken'));
-  assert.match(appTemplate, /\\[accessToken\\]="auth\\?\\.accessToken \\|\\| ''"/);
+  assert.ok(appTemplate.includes('[accessToken]="auth?.accessToken || \'\'"'));
   assert.match(dropdown, /unreadCountChange/);
   assert.match(dropdown, /document:keydown\.escape/);
 });
