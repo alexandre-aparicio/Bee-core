@@ -59,8 +59,16 @@
   @if (!mfaRecoveryCodes.length) { <button class="auth-submit" type="submit" [disabled]="busy">{{busy ? 'Please wait…' : mfaSetupMode ? 'Confirm MFA' : mfaRequired ? 'Verify and sign in' : mode === 'forgot' ? 'Continue' : mode === 'register' ? 'Request access' : 'Sign in'}} ↗</button> }</form><div class="auth-divider"><span>{{t('auth.protected')}}</span></div><div class="secure-note">✓ Secure authentication with Bee-Core</div></div><div class="auth-footer">© Bee-Core · All is a plugin</div></div></div>
 } @else if (dashboard) {@if (auth) {
   @if (layoutId('dashboard') === 'dashboard.obsidian' || layoutId('dashboard') === 'dashboard.aura') {
-    <bee-native-template-layout [class.bee-template-aura]="nativeTemplateId === 'aura'" [sidebarEnabled]="true" [headerComposition]="nativeHeaderComposition">
-      <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
+    <bee-native-template-layout #nativeLayout [class.bee-template-aura]="nativeTemplateId === 'aura'" [sidebarEnabled]="true">
+      @if (nativeHeaderComposition === 'header-sidebar-edge-toggle') {
+        <bee-native-header-sidebar-edge-toggle [expanded]="nativeLayout.isSidebarExpanded" (toggleRequested)="nativeLayout.toggleSidebar()">
+          <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
+        </bee-native-header-sidebar-edge-toggle>
+      } @else {
+        <bee-native-header-sidebar-toggle [expanded]="nativeLayout.isSidebarExpanded" (toggleRequested)="nativeLayout.toggleSidebar()">
+          <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
+        </bee-native-header-sidebar-toggle>
+      }
       <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
     </bee-native-template-layout>
   } @else if (layoutId('dashboard') === 'dashboard.midnight') {
