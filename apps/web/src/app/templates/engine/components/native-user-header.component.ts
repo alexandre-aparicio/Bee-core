@@ -105,12 +105,18 @@ export class BeeNativeUserHeaderComponent {
   get standardDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
   get menuItems(): BeeTemplateHeaderMenuItem[] { return BASE_USER_MENU_ITEMS; }
 
-  toggleMenu(): void { this.menuOpen = !this.menuOpen; }
-  toggleNotifications(): void { this.notificationsOpen = !this.notificationsOpen; }
+  toggleMenu(): void {
+    this.menuOpen = !this.menuOpen;
+    if (this.menuOpen) this.notificationsOpen = false;
+  }
+  toggleNotifications(): void {
+    this.notificationsOpen = !this.notificationsOpen;
+    if (this.notificationsOpen) this.menuOpen = false;
+  }
   selectNotification(notification: BeeNativeNotification): void {
     this.notificationsOpen = false;
     this.notificationSelected.emit(notification);
     if (notification.action?.route?.startsWith('/') && !notification.action.route.startsWith('//')) this.routeRequested.emit(notification.action.route);
   }
-  requestLogout(): void { this.menuOpen = false; this.logoutRequested.emit(); }
+  requestLogout(): void { this.menuOpen = false; this.notificationsOpen = false; this.logoutRequested.emit(); }
 }
