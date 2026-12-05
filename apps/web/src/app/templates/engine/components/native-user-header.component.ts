@@ -75,7 +75,8 @@ export class BeeNativeUserHeaderComponent {
   @Input() userName = 'User';
   @Input() userRole = 'Member';
   @Input() userEmail = '';
-  @Input() avatarImageUrl = '';\n  @Input() accessToken = '';\n  @Input() tenantId = '';
+  @Input() avatarImageUrl = '';
+  @Input() accessToken = '';\n  @Input() tenantId = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
   @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
