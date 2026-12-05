@@ -37,7 +37,7 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
           role="menuitem"
         >
           <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path [attr.d]="iconPath(item.id === 'profile' && profileIcon ? profileIcon : item.icon)" />
+            <path [attr.d]="iconPath(menuIcons[item.id] ?? (item.id === 'profile' && profileIcon ? profileIcon : item.icon))" />
           </svg>
           <span>{{ item.label }}</span>
         </a>
@@ -93,6 +93,7 @@ export class BeeNativeUserDropdownSlideComponent {
   @Input() email = '';
   @Input() items: ReadonlyArray<BeeTemplateHeaderMenuItem> = [];
   @Input() profileIcon?: BeeTemplateMenuIcon;
+  @Input() menuIcons: Partial<Record<string, BeeTemplateMenuIcon>> = {};
   @Input() logoutIcon: BeeTemplateMenuIcon = 'log-out';
 
   @Output() closed = new EventEmitter<void>();
@@ -119,6 +120,8 @@ export class BeeNativeUserDropdownSlideComponent {
       user: 'M20 21a8 8 0 0 0-16 0',
       'circle-user': 'M18 20a6 6 0 0 0-12 0 M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
       'id-card': 'M16 10h2 M16 14h2 M6 18h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2 M9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M7 14a3 3 0 0 1 4 0',
+      'sliders-horizontal': 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M2 14h4 M10 8h4 M18 16h4',
+      'chart-no-axes-combined': 'M3 3v18h18 M18 17V9 M13 17V5 M8 17v-3',
       settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z',
       activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
       'log-out': 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
