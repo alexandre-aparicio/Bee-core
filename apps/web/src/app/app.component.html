@@ -60,7 +60,7 @@
 } @else if (dashboard) {@if (auth) {
   @if (layoutId('dashboard') === 'dashboard.obsidian' || layoutId('dashboard') === 'dashboard.aura') {
     <bee-native-template-layout>
-      <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" />
+      <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
       <bee-native-page-outlet [pageId]="nativePageId" />
     </bee-native-template-layout>
   } @else if (layoutId('dashboard') === 'dashboard.midnight') {
