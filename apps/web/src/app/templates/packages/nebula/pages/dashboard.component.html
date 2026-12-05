@@ -3,68 +3,6 @@
       <div class="nebula-main-shell">
       <nebula-header [vm]="vm" [sidebarCollapsed]="sidebarCollapsed" (sidebarToggle)="toggleSidebar()"></nebula-header>
 
-                <label class="nebula-notifications-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg><input type="search" placeholder="Search notifications..." [(ngModel)]="notificationSearch" [ngModelOptions]="{standalone:true}"></label>
-                <div class="nebula-notifications-subheading"><h3>Notifications</h3><button type="button" class="nebula-icon-button nebula-notifications-mark nebula-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button></div>
-                <div class="nebula-notifications-list nebula-scrollbar">
-                  @if (notificationsLoading) {
-                    <p class="nebula-notifications-state">Loading notifications…</p>
-                  } @else if (notificationsError) {
-                    <p class="nebula-notifications-state nebula-notifications-error">{{ notificationsError }}</p>
-                    <button type="button" class="nebula-notifications-retry" (click)="loadNotifications()">Try again</button>
-                  } @else if (notifications.length === 0) {
-                    <p class="nebula-notifications-state">{{ notificationSearch ? 'No notifications match your search.' : "You're all caught up." }}</p>
-                  } @else {
-                    @for (item of filteredNotifications; track item.id) {
-                      <button type="button" class="nebula-notification-item nebula-focus" [class.nebula-notification-unread]="!item.readAt" (click)="openNotification(item)">
-                        <span class="nebula-notification-icon" [class.nebula-notification-icon--security]="item.category==='security'" [class.nebula-notification-icon--calendar]="item.category==='calendar' || item.category==='time-tracking'">
-                          @if (item.category==='calendar' || item.category==='time-tracking') {
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6M16 3v6M4 11h16"/></svg>
-                          } @else if (item.category==='security') {
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                          } @else {
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-                          }
-                        </span>
-                        <span class="nebula-notification-copy">
-                          <span class="nebula-notification-title">{{ item.title }}</span>
-                          <span class="nebula-notification-message">{{ item.message }}</span>
-                          <time>{{ notificationTime(item.createdAt) }}</time>
-                        </span>
-                        @if (!item.readAt) { <span class="nebula-notification-unread-dot" aria-label="Unread"></span> }
-                      </button>
-                    }
-                  }
-                </div>
-                <footer class="nebula-notifications-footer nebula-divider">
-                  <button type="button" class="nebula-focus" (click)="viewAllActivity()">View All Activity</button>
-                </footer>
-              </section>
-            }
-          </div>
-          <div class="nebula-user-dropdown">
-            <button type="button" class="nebula-user-trigger nebula-focus tw:flex tw:items-center tw:gap-3" aria-label="Open user menu" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu()">
-              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="nebula-avatar tw:h-10 tw:w-10"> }
-              @else { <span class="nebula-avatar-fallback tw:h-10 tw:w-10 tw:text-sm">{{ avatarInitials }}</span> }
-              <span class="nebula-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">{{ roleLabel }}</span><strong class="tw:text-base">{{ userName }}</strong></span>
-            </button>
-            @if (menuOpen) {
-              <div class="nebula-user-panel nebula-menu" role="menu">
-                <div class="nebula-user-identity nebula-divider">
-                  @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="nebula-avatar tw:h-[50px] tw:w-[50px]"> }
-                  @else { <span class="nebula-avatar-fallback tw:h-[50px] tw:w-[50px] tw:text-base">{{ avatarInitials }}</span> }
-                  <div class="tw:min-w-0 tw:flex-1"><p class="nebula-identity-name">{{ userName }}</p><p class="nebula-identity-email">{{ vm.signedEmail }}</p></div>
-                </div>
-                <nav class="nebula-user-actions" aria-label="User menu">
-                  <button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="openProfile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/></svg><span>Profile</span></button>
-                  <button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="openAccountSettings()"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="11" cy="18" r="2" fill="white"/></svg><span>Account Setting</span></button>
-                  <button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="openActivity()"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity Log</span></button>
-                </nav>
-                <div class="nebula-user-footer"><button type="button" role="menuitem" class="nebula-menu-item nebula-user-action" (click)="signOut()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign Out</span></button></div>
-              </div>
-            }
-          </div>
-        </div>
-      </header>
       @if (vm.path === '/dashboard/profile') {
         <nebula-profile-page [vm]="vm"></nebula-profile-page>
       } @else if (currentPage === 'account-settings') {
