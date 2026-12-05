@@ -28,7 +28,7 @@
 
 /* 3. Native element refinements */
 .bee-header-avatar--aura {
-  border-radius: var(--aura-radius) !important;
+  border-radius: 50% !important;
   background: var(--bee-surface-raised, #e8edf2) !important;
 }
 
