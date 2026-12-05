@@ -3,16 +3,7 @@ import { ChangeDetectorRef, ChangeDetectionStrategy, Component, Input, OnChanges
 import { FormsModule } from '@angular/forms';
 import { BeeIconComponent } from '../../../core/icons/bee-icon.component';
 import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
-
-type AccountProfile = {
-  account: { id: string; email: string; enabled: boolean; createdAt?: string };
-  identity: {
-    id: string;
-    type: 'person';
-    displayName: string;
-    person: { legalFirstName?: string; legalLastName?: string; preferredName?: string };
-  };
-};
+import { BeeNativeProfileService, type BeeAccountProfile } from '../services/native-profile.service';
 
 export type BeeNativeProfileFormMode = 'form' | 'modal';
 
@@ -117,7 +108,7 @@ export class BeeNativeProfileComponent implements OnChanges {
   @Input() workspaceRole = '';
   @Input() mode: BeeNativeProfileFormMode = 'form';
 
-  profile: AccountProfile | null = null;
+  profile: BeeAccountProfile | null = null;
   legalFirstName = '';
   legalLastName = '';
   preferredName = '';
@@ -128,21 +119,12 @@ export class BeeNativeProfileComponent implements OnChanges {
   editorOpen = false;
   private requestRevision = 0;
 
-  constructor(private readonly changeDetector: ChangeDetectorRef) {}
+  constructor(private readonly changeDetector: ChangeDetectorRef, private readonly profileService: BeeNativeProfileService) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['accessToken']) void this.load();
   }
 
-  private async request(path: string, init: RequestInit = {}): Promise<any> {
-    const headers = new Headers(init.headers || {});
-    headers.set('authorization', 'Bearer ' + this.accessToken);
-    if (init.body) headers.set('content-type', 'application/json');
-    const response = await fetch('/api' + path, { ...init, headers, credentials: 'same-origin', cache: 'no-store' });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Could not complete the operation');
-    return result;
-  }
 
   async load(): Promise<void> {
     const revision = ++this.requestRevision;
@@ -158,9 +140,9 @@ export class BeeNativeProfileComponent implements OnChanges {
     }
     this.changeDetector.detectChanges();
     try {
-      const result = await this.request('/accounts/me');
+      const result = await this.profileService.load(this.accessToken);
       if (revision !== this.requestRevision) return;
-      this.profile = result as AccountProfile;
+      this.profile = result;
       this.legalFirstName = result.identity?.person?.legalFirstName || '';
       this.legalLastName = result.identity?.person?.legalLastName || '';
       this.preferredName = result.identity?.person?.preferredName || '';
@@ -199,9 +181,10 @@ export class BeeNativeProfileComponent implements OnChanges {
     this.error = '';
     this.success = '';
     try {
-      const result = await this.request('/accounts/me/profile', {
-        method: 'PATCH',
-        body: JSON.stringify({ legalFirstName: this.legalFirstName, legalLastName: this.legalLastName, preferredName: this.preferredName })
+      const result = await this.profileService.save(this.accessToken, {
+        legalFirstName: this.legalFirstName,
+        legalLastName: this.legalLastName,
+        preferredName: this.preferredName
       });
       this.profile = { ...this.profile, identity: { ...this.profile.identity, ...result.identity } };
       this.success = 'profile.saved';
