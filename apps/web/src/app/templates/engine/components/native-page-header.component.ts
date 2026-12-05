@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
-import type { BeeNativeTemplatePageId } from '../native-page.registry';
 
 export type BeePageHeaderTemplateId = 'aura' | 'obsidian' | null;
 
@@ -9,7 +8,7 @@ export type BeePageHeaderTemplateId = 'aura' | 'obsidian' | null;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header [class]="'bee-native-page-header-container tw:mb-8 tw:flex tw:flex-col tw:gap-3 ' + classes>
+    <header [class]="'bee-native-page-header-container tw:mb-8 tw:flex tw:flex-col tw:gap-3 ' + classes">
       <ng-content />
     </header>
   `,
