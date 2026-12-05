@@ -2,6 +2,7 @@
 .bee-native-layout {
   --bee-native-sidebar-expanded: 248px;
   --bee-native-sidebar-collapsed: 68px;
+  position: relative;
   display: flex;
   min-width: 0;
   overflow-x: clip;
@@ -31,10 +32,17 @@
 }
 
 .bee-native-layout__toolbar {
+  position: absolute;
+  top: 8px;
+  left: 16px;
+  z-index: 40;
   display: flex;
   align-items: center;
-  min-height: 56px;
-  padding: 8px 16px 0;
+  pointer-events: none;
+}
+
+.bee-native-layout__toolbar > * {
+  pointer-events: auto;
 }
 
 .bee-native-layout__toggle {
@@ -104,8 +112,8 @@
   }
 
   .bee-native-layout__toolbar {
-    min-height: 52px;
-    padding: 8px 12px 0;
+    top: 8px;
+    left: 12px;
   }
 }
 
