@@ -4,6 +4,8 @@ export type BeeTemplateMenuIcon =
   | 'user'
   | 'circle-user'
   | 'id-card'
+  | 'sliders-horizontal'
+  | 'chart-no-axes-combined'
   | 'settings'
   | 'activity'
   | 'log-out'
@@ -22,6 +24,7 @@ export interface BeeTemplateHeaderElementConfig {
   route?: string;
   profileIcon?: BeeTemplateMenuIcon;
   logoutIcon?: BeeTemplateMenuIcon;
+  menuIcons?: Partial<Record<string, BeeTemplateMenuIcon>>;
   showIdentity?: boolean;
 }
 
