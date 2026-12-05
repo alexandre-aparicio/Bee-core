@@ -184,3 +184,51 @@
 .bee-template-aura .bee-native-modal-backdrop { background: rgb(15 23 42 / 58%); }
 .bee-template-aura .bee-native-modal { border: 1px solid var(--aura-border); border-radius: var(--aura-radius-card); background: var(--aura-surface); box-shadow: 0 24px 70px rgb(15 23 42 / 25%); }
 @media (max-width: 1023px) { .bee-template-aura .bee-native-card--identity { grid-row: auto; } }
+
+/* Aura Profile: one outer card containing the three profile cards. */
+.bee-template-aura .bee-native-profile-shell {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--aura-border);
+  border-radius: var(--aura-radius-card);
+  background: var(--aura-surface);
+  box-shadow: var(--aura-shadow);
+}
+
+.bee-template-aura .bee-native-profile-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.bee-template-aura .bee-native-profile-grid > .bee-native-card {
+  min-width: 0;
+  box-shadow: none;
+  background: var(--bee-surface-deep);
+}
+
+.bee-template-aura .bee-native-profile-grid > .bee-native-card--identity {
+  grid-row: auto;
+}
+
+@media (min-width: 1024px) {
+  .bee-template-aura .bee-native-profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bee-template-aura .bee-native-profile-grid > .bee-native-card--identity,
+  .bee-template-aura .bee-native-profile-grid > .bee-native-card[aria-labelledby="profile-account-title"] {
+    grid-column: span 1;
+  }
+
+  .bee-template-aura .bee-native-profile-grid > .bee-native-card[aria-labelledby="profile-workspace-title"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .bee-template-aura .bee-native-profile-shell {
+    padding: 12px;
+  }
+}
+
