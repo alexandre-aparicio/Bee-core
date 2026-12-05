@@ -13,6 +13,7 @@ export const NATIVE_TEMPLATE_ELEMENTS = [
   'header-fullscreen-toggle',
   'header-sidebar-edge-toggle',
   'sidebar-navigation',
+  'sidebar-hover-navigation',
 ] as const;
 
 export type BeeNativeTemplateElementId = typeof NATIVE_TEMPLATE_ELEMENTS[number];
