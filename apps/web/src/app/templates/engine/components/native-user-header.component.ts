@@ -96,7 +96,12 @@ export class BeeNativeUserHeaderComponent {
 
   get themeModeConfig() { return this.templates.headerElementConfig('theme-mode-toggle'); }
   get notificationBellConfig() { return this.templates.headerElementConfig('notification-bell'); }
-  get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }\n  get notificationsEnabled(): boolean {\n    return this.templates.getActive('dashboard').id === 'aura'\n      && !!this.notificationBellConfig\n      && !!this.notificationDropdownConfig;\n  }
+  get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }
+  get notificationsEnabled(): boolean {
+    return this.templates.getActive('dashboard').id === 'aura'
+      && !!this.notificationBellConfig
+      && !!this.notificationDropdownConfig;
+  }
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
