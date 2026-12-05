@@ -8,7 +8,7 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
     'user-avatar-identity': {
       classes: 'bee-header-avatar--aura'
     },
-    'user-dropdown': {
+    'user-dropdown-slide': {
       classes: 'bee-header-dropdown--aura aura-surface',
       showIdentity: true
     }
