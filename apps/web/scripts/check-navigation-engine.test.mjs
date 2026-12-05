@@ -8,6 +8,7 @@ const coreNavigation = source('../src/app/core/navigation/bee-core-navigation.se
 const sidebar = source('../src/app/templates/engine/components/native-sidebar-navigation.component.ts');
 const navigationTypes = source('../src/app/contracts/navigation.types.ts');
 const dashboard = source('../src/app/templates/packages/shared/dashboard-page.component.ts');
+const sidebarConfig = source('../src/app/templates/engine/sidebar-config.types.ts');
 
 test('AppComponent delegates menu data and route resolution to Core', () => {
   assert.match(app, /BeeCoreNavigationService/);
@@ -48,6 +49,11 @@ test('Template engine sidebar renders the shared Core navigation contract', () =
   assert.match(sidebar, /@Input\(\) navigation: BeeCoreNavigationModel/);
   assert.match(sidebar, /navigation\.items/);
   assert.match(dashboard, /\[navigation\]="vm\.sidebarNavigation"/);
+  assert.match(dashboard, /\[classes\]="vm\.nativeSidebarClasses"/);
+  assert.match(app, /nativeSidebarClasses\(\): string/);
+  assert.match(sidebar, /@Input\(\) classes = ''/);
+  assert.match(sidebar, /\[ngClass\]="classes"/);
+  assert.match(sidebarConfig, /classes\?: string/);
   assert.match(coreNavigation, /sidebarNavigation\(/);
   assert.match(sidebar, /toggleItem\(item\)/);
   assert.match(sidebar, /syncExpandedMenuToActiveSection/);
