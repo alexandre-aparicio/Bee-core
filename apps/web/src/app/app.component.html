@@ -70,7 +70,7 @@
         </bee-native-header-sidebar-toggle>
       }
       @if (nativeSidebarElementId === 'sidebar-navigation') {
-        <bee-native-sidebar-navigation beeNativeSidebar [navigation]="sidebarNavigation" [activeSection]="activeSection" [classes]="nativeSidebarClasses" (navigateRequested)="navigateSection($event)" />
+        <bee-native-sidebar-navigation beeNativeSidebar [navigation]="sidebarNavigation" [activeSection]="activeSection" [collapsed]="nativeLayout.sidebarCollapsed && !nativeLayout.mobileSidebarOpen" [classes]="nativeSidebarClasses" (navigateRequested)="navigateSection($event)" />
       }
       <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
     </bee-native-template-layout>
