@@ -7,7 +7,7 @@ import { BeeMidnightPageComponent } from './templates/packages/midnight/pages/da
 import { BeePaperPageComponent } from './templates/packages/paper/pages/dashboard.component';
 import { BeeGlassPageComponent } from './templates/packages/glass/pages/dashboard.component';
 import { BeePersonalAreaPageComponent } from './personal-area/personal-area-page.component';
-import { BeeCssTemplateHeaderComponent } from './templates/css-only/components/header.component';
+import { BeeCssTemplateHeaderComponent } from './templates/packages/tailwind/components/header.component';
 import { Component, OnInit, OnDestroy, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
