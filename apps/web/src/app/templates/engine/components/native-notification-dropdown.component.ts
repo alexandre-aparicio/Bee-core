@@ -69,6 +69,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
   @Input() accessToken = '';
   @Input() tenantId = '';
   @Output() closed = new EventEmitter<void>();
+  @Output() unreadCountChange = new EventEmitter<number>();
   @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
 
   notifications: BeeNativeNotification[] = [];
@@ -116,6 +117,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       const [list, count] = await Promise.all([listResponse.json(), countResponse.json()]);
       this.notifications = Array.isArray(list.notifications) ? list.notifications : [];
       this.unreadCount = Number(count.count) || 0;
+      this.unreadCountChange.emit(this.unreadCount);
     } catch {
       this.error = 'Unable to load notifications. Please refresh and try again.';
     } finally {
@@ -134,6 +136,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       const now = new Date().toISOString();
       this.notifications = this.notifications.map(item => ({ ...item, readAt: item.readAt ?? now }));
       this.unreadCount = 0;
+      this.unreadCountChange.emit(this.unreadCount);
       this.error = '';
     } catch {
       this.error = 'Could not mark notifications as read.';
@@ -157,6 +160,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       const readAt = new Date().toISOString();
       this.notifications = this.notifications.map(item => item.id === notification.id ? { ...item, readAt } : item);
       this.unreadCount = Math.max(0, this.unreadCount - 1);
+      this.unreadCountChange.emit(this.unreadCount);
     } catch {
       this.error = 'Could not mark this notification as read.';
     }
@@ -185,6 +189,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
           const message = JSON.parse(event.data);
           if (message.type === 'notification:new') {
             this.unreadCount += 1;
+            this.unreadCountChange.emit(this.unreadCount);
             if (this.open) void this.load();
           }
         } catch { /* Ignore malformed realtime messages. */ }
