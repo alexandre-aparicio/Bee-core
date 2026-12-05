@@ -7,7 +7,7 @@ import type {
   BeeCoreNavigationGroup,
   BeeCoreNavigationItem,
   BeeCoreSettingsNavigationItem
-} from './bee-core-navigation.types';
+} from '../../contracts/navigation.types';
 export type {
   BeeCoreNavigationChild,
   BeeCoreNavigationGroup,
