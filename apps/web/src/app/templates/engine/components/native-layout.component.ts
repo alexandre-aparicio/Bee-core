@@ -1,13 +1,51 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 @Component({
   selector: 'bee-native-template-layout',
   standalone: true,
-  template: '<main class="tw:min-h-screen tw:w-full"><ng-content></ng-content></main>',
+  template: `
+    <main class="bee-native-layout tw:min-h-screen tw:w-full"
+      [class.bee-native-layout--sidebar-enabled]="sidebarEnabled"
+      [class.bee-native-layout--sidebar-collapsed]="sidebarCollapsed"
+      [attr.data-sidebar-expanded]="!sidebarCollapsed">
+      @if (sidebarEnabled) {
+        <aside class="bee-native-layout__sidebar" aria-label="Main navigation">
+          <!-- Intentionally empty: navigation items will be added to the engine later. -->
+        </aside>
+        @if (sidebarCollapsed) {
+          <button type="button" class="bee-native-layout__backdrop" aria-label="Close navigation" (click)="sidebarCollapsed = false"></button>
+        }
+      }
+      <div class="bee-native-layout__content">
+        @if (sidebarEnabled) {
+          <div class="bee-native-layout__toolbar">
+            <button type="button" class="bee-native-layout__toggle"
+              aria-label="Toggle sidebar"
+              [attr.aria-expanded]="!sidebarCollapsed"
+              aria-controls="bee-native-sidebar"
+              (click)="toggleSidebar()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+          </div>
+        }
+        <ng-content></ng-content>
+      </div>
+    </main>
+  `,
+  styleUrls: ['./native-layout.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'bee-native-template-host',
     'data-bee-native-layout': 'true'
   },
 })
-export class BeeNativeTemplateLayoutComponent {}
+export class BeeNativeTemplateLayoutComponent {
+  @Input() sidebarEnabled = false;
+  sidebarCollapsed = false;
+
+  toggleSidebar(): void {
+    this.sidebarCollapsed = !this.sidebarCollapsed;
+  }
+}
