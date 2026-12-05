@@ -27,6 +27,9 @@ export interface BeeTemplateHeaderElementConfig {
   menuItems?: BeeTemplateHeaderMenuItem[];
 }
 
+export type BeeTemplateHeaderCompositionId = 'header-sidebar-toggle' | 'header-sidebar-edge-toggle';
+
 export interface BeeTemplateHeaderConfig {
+  composition: BeeTemplateHeaderCompositionId;
   elements: Partial<Record<BeeNativeTemplateElementId, BeeTemplateHeaderElementConfig>>;
 }
