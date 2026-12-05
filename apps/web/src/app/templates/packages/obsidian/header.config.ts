@@ -6,7 +6,8 @@ export const OBSIDIAN_HEADER_CONFIG: BeeTemplateHeaderConfig = {
       classes: 'tw:!rounded-xl'
     },
     'user-dropdown': {
-      placement: 'below'
+      profileIcon: 'user',
+      logoutIcon: 'log-out'
     }
   }
 };
