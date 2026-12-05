@@ -111,9 +111,9 @@ type NativeNotification = {
         </div>
       </header>
       @if (currentPage === 'profile') {
-        <native-profile-page [vm]="vm" [controller]="profileController"></native-profile-page>
+        <native-profile-page [vm]="vm"></native-profile-page>
       } @else if (currentPage === 'account-settings') {
-        <native-account-settings-page [vm]="vm" [controller]="profileController"></native-account-settings-page>
+        <native-account-settings-page [vm]="vm" [userName]="userName"></native-account-settings-page>
       } @else if (currentPage === 'activity') {
         <native-activity-page></native-activity-page>
       }
@@ -135,8 +135,6 @@ export class BeeNativePageComponent extends BeeProfileController implements OnIn
   }
 
   protected get profileVm(): AppComponent { return this.vm; }
-
-  get profileController(): BeeProfileController { return this; }
 
   toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
@@ -228,7 +226,7 @@ export class BeeNativePageComponent extends BeeProfileController implements OnIn
   }
 
   get currentPage(): string {
-    if (this.vm.path === '/dashboard/profile') { void this.loadProfile(); return 'profile'; }
+    if (this.vm.path === '/dashboard/profile') return 'profile';
     if (this.vm.path === '/dashboard/account-settings') return 'account-settings';
     if (this.vm.path === '/dashboard/activity') return 'activity';
     return 'dashboard';
