@@ -35,7 +35,7 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
         }
         @if (dropdownConfig) {
           <nav class="bee-native-user-menu tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-48 tw:origin-top-right tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-1 tw:shadow-xl tw:dark:border-slate-700 tw:dark:bg-slate-900"
-            [ngClass]="dropdownPanelClasses" [style.transform]="menuOpen ? 'translateX(0)' : 'translateX(calc(100% + 160px))'" [style.transition]="'transform 500ms ease-in-out'" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
+            [class.bee-native-user-menu--slide]="isSlideDropdown" [ngClass]="dropdownPanelClasses" [style.display]="!menuOpen && !isSlideDropdown ? 'none' : null" [style.transform]="isSlideDropdown ? (menuOpen ? 'translateX(0)' : 'translateX(calc(100% + 160px)')) : null" [style.transition]="isSlideDropdown ? 'transform 500ms ease-in-out' : null" [attr.aria-hidden]="!menuOpen" [attr.inert]="menuOpen ? null : ''" aria-label="User menu" role="menu">
             @if (dropdownConfig.showIdentity) {
               <div class="bee-native-user-menu__identity">
                 <span class="bee-native-user-menu__avatar bee-native-avatar" [ngClass]="avatarColorClass">@if (avatarImageUrl) { <img class="bee-native-avatar__image" [src]="avatarImageUrl" [alt]="userName"> } @else { {{ initials }} }</span>
@@ -73,6 +73,16 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
     </header>
   `,
   styles: [`
+    .bee-native-user-menu--slide { width: 302px; padding: 8px; border: 1px solid var(--bee-border, #cbd5e1) !important; border-radius: 4px !important; background: var(--bee-surface-raised, #e8edf2) !important; box-shadow: 0 4px 14px rgb(15 23 42 / 7%) !important; }
+    .bee-native-user-menu--slide .bee-native-user-menu__identity { display: flex; align-items: center; gap: 12px; padding: 10px 12px 16px; margin-bottom: 8px; border-bottom: 1px solid var(--bee-border, #cbd5e1); }
+    .bee-native-user-menu--slide .bee-native-user-menu__avatar { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; background: var(--bee-surface-raised, #e8edf2); color: var(--bee-text, #334155); font-size: 12px; font-weight: 700; }
+    .bee-native-user-menu--slide .bee-native-user-menu__identity-copy { display: grid; gap: 4px; min-width: 0; }
+    .bee-native-user-menu--slide .bee-native-user-menu__identity-copy strong, .bee-native-user-menu--slide .bee-native-user-menu__identity-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bee-native-user-menu--slide .bee-native-user-menu__identity-copy strong { color: var(--bee-text, #334155); font-size: 14px; }
+    .bee-native-user-menu--slide .bee-native-user-menu__identity-copy small { color: var(--bee-text-muted, #64748b); font-size: 12px; }
+    .bee-native-user-menu--slide .bee-native-user-menu__item { min-height: 42px; padding: 9px 10px; border-radius: 4px !important; color: var(--bee-text, #334155); font-size: 14px; font-weight: 600; text-decoration: none; }
+    .bee-native-user-menu--slide .bee-native-user-menu__divider { height: 1px; margin: 8px 0; background: var(--bee-border, #cbd5e1); }
+    .bee-native-user-menu--slide .bee-native-user-menu__signout { border: 0; background: transparent; cursor: pointer; text-align: left; }
     .bee-native-avatar, .bee-native-user-menu__avatar {
       box-sizing: border-box; overflow: hidden;
       border: 2px solid color-mix(in srgb, #64748b 42%, white);
@@ -117,7 +127,10 @@ export class BeeNativeUserHeaderComponent {
   get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
   get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
   get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
-  get dropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
+  get slideDropdownConfig() { return this.templates.headerElementConfig('user-dropdown-slide'); }
+  get standardDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
+  get isSlideDropdown(): boolean { return !!this.slideDropdownConfig; }
+  get dropdownConfig() { return this.slideDropdownConfig ?? this.standardDropdownConfig; }
   get menuItems(): BeeTemplateHeaderMenuItem[] { return BASE_USER_MENU_ITEMS; }
 
   get dropdownPanelClasses(): string {
