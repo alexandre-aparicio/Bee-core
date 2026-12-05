@@ -477,35 +477,29 @@ export class AppComponent implements OnInit, OnDestroy {
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
 
   activeSection = 'dashboard';
-  expandedMenuId = '';
   private syncActiveSectionFromPath(): void {
     const pluginSection = this.pluginFrontends.sectionForPath(this.path);
     if (pluginSection) {
       const pluginId = this.pluginFrontends.pluginForSection(pluginSection);
       this.activeSection = pluginId && !this.isPluginEnabled(pluginId) ? 'dashboard' : pluginSection;
-      this.expandedMenuId = this.coreNavigation.navigationGroupForSection(pluginSection) ?? '';
       return;
     }
-    if (/^\/dashboard\/plugins\/[^/]+\/details\/?$/.test(this.path)) { this.activeSection = 'settings-plugins'; this.expandedMenuId = 'settings'; return; }
+    if (/^\/dashboard\/plugins\/[^/]+\/details\/?$/.test(this.path)) { this.activeSection = 'settings-plugins'; return; }
     if (this.path.startsWith('/dashboard/settings/tenants/') && this.path.endsWith('/manage')) {
       this.activeSection = 'settings-tenants';
-      this.expandedMenuId = 'settings';
       return;
     }
     if (this.path === '/dashboard/settings' || this.path === '/dashboard/settings/') {
       this.activeSection = this.settingsNavigationItems.some(item => item.id === 'settings-general')
         ? 'settings-general' : (this.settingsNavigationItems[0]?.id || 'dashboard');
-      this.expandedMenuId = 'settings';
       return;
     }
     if (this.path === '/dashboard/organization' || this.path === '/dashboard/organization/') {
       this.activeSection = 'organization-company';
-      this.expandedMenuId = 'organization';
       return;
     }
     const nextSection = this.coreNavigation.sectionForPath(this.path) || 'dashboard';
     this.activeSection = nextSection.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === nextSection) ? 'dashboard' : nextSection;
-    this.expandedMenuId = this.coreNavigation.navigationGroupForSection(this.activeSection) ?? '';
   }
   get pluginDetailsId(): string { const match = this.path.match(/^\/dashboard\/plugins\/([^/]+)\/details\/?$/); return match ? decodeURIComponent(match[1]) : ''; }
   get platformTenantId(): string {
@@ -535,16 +529,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   get settingsSectionTitle(): string { return this.settingsNavigationItems.find(item => item.id === this.activeSection)?.label || 'Settings'; }
   get settingsSectionDescription(): string { return this.settingsNavigationItems.find(item => item.id === this.activeSection)?.description || 'Manage your workspace preferences.'; }
-  toggleNavigationMenu(menuId: string): void {
-    if (this.expandedMenuId === menuId) {
-      this.expandedMenuId = '';
-      return;
-    }
-    this.expandedMenuId = menuId;
-    const target = this.coreNavigation.defaultSection(menuId, this.activeCompanyRole, this.isPlatformAdmin, this.activePlugins);
-    if (!target) return;
-    this.navigateSection(target);
-  }
   get canReadActivity(): boolean {
     return ['owner', 'admin'].includes((this.activeCompanyRole || '').toLowerCase());
   }
@@ -561,7 +545,7 @@ export class AppComponent implements OnInit, OnDestroy {
   pluginIdsForSection(sectionId:string):string[] { const pluginId=this.pluginFrontends.pluginForSection(sectionId); return pluginId && this.isPluginEnabled(pluginId) ? [pluginId] : []; }
   isNavigationItemActive(item:{id:string;children:Array<{id:string}>}):boolean { return this.activeSection===item.id || Boolean(item.children?.some(child=>child.id===this.activeSection)); }
   navigateSection(id: string): void {
-    const targetId = this.coreNavigation.defaultSection(id, this.activeCompanyRole, this.isPlatformAdmin, this.activePlugins) ?? id;
+    const targetId = this.sidebarNavigationItems.find(item => item.id === id)?.defaultChildId ?? id;
     if (!targetId) return;
     if (targetId.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === targetId)) return;
     const pluginId = this.pluginFrontends.pluginForSection(targetId);
@@ -573,7 +557,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.path = targetPath;
     this.templates.syncActiveSurface();
     this.activeSection = targetId;
-    this.expandedMenuId = this.coreNavigation.navigationGroupForSection(targetId) ?? '';
     this.menuOpen = false;
   }
 
