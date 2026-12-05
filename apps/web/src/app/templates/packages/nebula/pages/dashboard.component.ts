@@ -3,6 +3,8 @@ import type { AppComponent } from '../../../../app.component';
 import { FormsModule } from '@angular/forms';
 import { BeeNebulaSidebarComponent } from '../components/sidebar/sidebar.component';
 import { BeeNebulaProfileComponent } from './profile/profile.component';
+import { BeeProfileService } from '../../../../profile/profile.service';
+import { BeeProfileController } from '../../../core/profile/profile-controller';
 
 type NebulaNotification = {
   id: string;
@@ -153,7 +155,7 @@ type NebulaNotification = {
     </div>
   `
 })
-export class BeeNebulaPageComponent implements OnInit {
+export class BeeNebulaPageComponent extends BeeProfileController implements OnInit {
   @Input({ required: true }) vm!: AppComponent;
   menuOpen = false;
   sidebarCollapsed = false;
@@ -163,12 +165,16 @@ export class BeeNebulaPageComponent implements OnInit {
   unreadCount = 0;
   notificationsLoading = false;
   notificationsError = '';
-  constructor(private readonly element: ElementRef<HTMLElement>) {}
+  constructor(private readonly element: ElementRef<HTMLElement>, profileService: BeeProfileService) {
+    super(profileService);
+  }
+
+  protected get profileVm(): AppComponent { return this.vm; }
 
   toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
 
   ngOnInit(): void {
-
+    void this.loadAccountIdentity();
     void this.refreshUnreadCount();
   }
 
