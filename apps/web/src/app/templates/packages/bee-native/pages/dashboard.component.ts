@@ -1,0 +1,324 @@
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, Input, OnInit } from '@angular/core';
+import type { AppComponent } from '../../../../app.component';
+import { FormsModule } from '@angular/forms';
+import { BeeNativeSidebarComponent } from '../components/sidebar/sidebar.component';
+import { BeeProfileBaseComponent } from '../../../core/profile/profile-base.component';
+import { BeeProfileService } from '../../../../profile/profile.service';
+import { BeeProfileController } from '../../../core/profile/profile-controller';
+
+type NativeNotification = {
+  id: string;
+  title: string;
+  message: string;
+  category: string;
+  priority: string;
+  readAt: string | Date | null;
+  createdAt: string | Date;
+  action?: { label: string; route: string };
+};
+
+@Component({
+  selector: 'bee-template-bee-native-page',
+  standalone: true,
+  imports: [FormsModule, BeeNativeSidebarComponent, BeeProfileBaseComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: [
+    '../components/user-dropdown/dropdowns.css',
+    '../components/user-dropdown/notifications.css',
+    '../components/user-dropdown/profile.css'
+  ],
+  template: `
+    <div class="native-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
+      <bee-native-sidebar [vm]="vm" [collapsed]="sidebarCollapsed"></bee-native-sidebar>
+      <div class="native-main-shell">
+      <header class="native-header tw:flex tw:h-[74px] tw:items-center tw:justify-between tw:border-b tw:border-slate-200 tw:bg-white tw:px-4">
+        <div class="native-header-leading">
+          <button type="button" class="native-icon-button native-header-icon native-focus" aria-label="Collapse or expand navigation" [attr.aria-expanded]="!sidebarCollapsed" (click)="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+          <button type="button" class="native-icon-button native-header-icon native-focus" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg></button>
+        </div>
+        <div class="native-header-tools tw:flex tw:items-center tw:gap-7">
+          <div class="native-notifications-dropdown">
+            <button type="button" class="native-icon-button native-header-icon native-focus" aria-label="Notifications" [attr.aria-expanded]="notificationsOpen" aria-haspopup="dialog" (click)="toggleNotifications()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              @if (unreadCount > 0) { <i></i> }
+            </button>
+            @if (notificationsOpen) {
+              <section class="native-notifications-panel native-menu" role="dialog" aria-label="Notifications">
+                <header class="native-notifications-heading native-divider">
+                  <h2>Notifications</h2>
+                  <button type="button" class="native-icon-button native-notifications-mark native-focus" aria-label="Mark all notifications as read" title="Mark all as read" [disabled]="unreadCount===0" (click)="markAllNotifications()">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 14l9-6.5"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+                  </button>
+                </header>
+                <div class="native-notifications-list native-scrollbar">
+                  @if (notificationsLoading) {
+                    <p class="native-notifications-state">Loading notifications…</p>
+                  } @else if (notificationsError) {
+                    <p class="native-notifications-state native-notifications-error">{{ notificationsError }}</p>
+                    <button type="button" class="native-notifications-retry" (click)="loadNotifications()">Try again</button>
+                  } @else if (notifications.length === 0) {
+                    <p class="native-notifications-state">You're all caught up.</p>
+                  } @else {
+                    @for (item of notifications; track item.id) {
+                      <button type="button" class="native-notification-item native-focus" [class.native-notification-unread]="!item.readAt" (click)="openNotification(item)">
+                        <span class="native-notification-icon" [class.native-notification-icon--security]="item.category==='security'" [class.native-notification-icon--calendar]="item.category==='calendar' || item.category==='time-tracking'">
+                          @if (item.category==='calendar' || item.category==='time-tracking') {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6M16 3v6M4 11h16"/></svg>
+                          } @else if (item.category==='security') {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                          } @else {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                          }
+                        </span>
+                        <span class="native-notification-copy">
+                          <span class="native-notification-title">{{ item.title }}</span>
+                          <span class="native-notification-message">{{ item.message }}</span>
+                          <time>{{ notificationTime(item.createdAt) }}</time>
+                        </span>
+                        @if (!item.readAt) { <span class="native-notification-unread-dot" aria-label="Unread"></span> }
+                      </button>
+                    }
+                  }
+                </div>
+                <footer class="native-notifications-footer native-divider">
+                  <button type="button" class="native-focus" (click)="viewAllActivity()">View All Activity</button>
+                </footer>
+              </section>
+            }
+          </div>
+          <div class="native-user-dropdown">
+            <button type="button" class="native-user-trigger native-focus tw:flex tw:items-center tw:gap-3" aria-label="Open user menu" [attr.aria-expanded]="menuOpen" aria-haspopup="menu" (click)="toggleMenu()">
+              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-10 tw:w-10"> }
+              @else { <span class="native-avatar-fallback tw:h-10 tw:w-10 tw:text-sm">{{ avatarInitials }}</span> }
+              <span class="native-trigger-name tw:flex tw:flex-col tw:items-start tw:leading-tight"><span class="tw:text-sm">{{ roleLabel }}</span><strong class="tw:text-base">{{ userName }}</strong></span>
+            </button>
+            @if (menuOpen) {
+              <div class="native-user-panel native-menu" role="menu">
+                <div class="native-user-identity native-divider">
+                  @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-[50px] tw:w-[50px]"> }
+                  @else { <span class="native-avatar-fallback tw:h-[50px] tw:w-[50px] tw:text-base">{{ avatarInitials }}</span> }
+                  <div class="tw:min-w-0 tw:flex-1"><p class="native-identity-name">{{ userName }}</p><p class="native-identity-email">{{ vm.signedEmail }}</p></div>
+                </div>
+                <nav class="native-user-actions" aria-label="User menu">
+                  <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openProfile()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1Z"/></svg><span>Profile</span></button>
+                  <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openAccountSettings()"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="11" cy="18" r="2" fill="white"/></svg><span>Account Setting</span></button>
+                  <button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="openActivity()"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity Log</span></button>
+                </nav>
+                <div class="native-user-footer"><button type="button" role="menuitem" class="native-menu-item native-user-action" (click)="signOut()"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Sign Out</span></button></div>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+      @if (currentPage === 'profile') {
+        <bee-profile-base>
+          <div profile-heading class="native-page-heading">
+            <div><h1>Profile</h1><p>Manage your personal profile information.</p></div>
+            <div class="native-profile-summary">
+              @if (avatarUrl) { <img [src]="avatarUrl" [alt]="userName" class="native-avatar tw:h-11 tw:w-11"> }
+              @else { <span class="native-avatar-fallback tw:h-11 tw:w-11">{{ avatarInitials }}</span> }
+              <div><strong>{{ profileDisplayName }}</strong><span>{{ vm.signedEmail }}</span></div>
+            </div>
+          </div>
+          <div profile-content>
+          @if (profileLoading) {
+            <div class="native-empty-state">Loading profile…</div>
+          } @else if (profileData) {
+            @if (profileError) { <p class="native-feedback native-feedback--error" role="alert">{{ profileError }}</p> }
+            @if (profileSuccess) { <p class="native-feedback native-feedback--success" role="status">{{ profileSuccess }}</p> }
+            <div class="native-grid native-grid--two">
+              <section class="native-card native-card--padded">
+                <div class="native-card-header"><div><h2>Personal information</h2><p>Your name and public identity details.</p></div></div>
+                <form (ngSubmit)="saveProfile($event)">
+                  <div class="native-form-grid">
+                    <label>Legal first name
+                      <input name="legalFirstName" [(ngModel)]="profileLegalFirstName" [ngModelOptions]="{standalone:true}" autocomplete="given-name">
+                    </label>
+                    <label>Legal last name
+                      <input name="legalLastName" [(ngModel)]="profileLegalLastName" [ngModelOptions]="{standalone:true}" autocomplete="family-name">
+                    </label>
+                    <label class="native-form-grid__wide">Preferred name
+                      <input name="preferredName" [(ngModel)]="profilePreferredName" [ngModelOptions]="{standalone:true}" autocomplete="nickname">
+                      <small class="native-field-hint">This name is used across Bee Native when available.</small>
+                    </label>
+                  </div>
+                  <div class="native-form-actions"><button type="submit" [disabled]="profileSaving">{{ profileSaving ? 'Saving…' : 'Save changes' }}</button></div>
+                </form>
+              </section>
+              <section class="native-card native-card--padded">
+                <div class="native-card-header"><div><h2>Access account</h2><p>Information associated with your sign-in account.</p></div></div>
+                <div class="native-data-list">
+                  <div><span>Email address</span><strong>{{ profileData.account?.email || vm.signedEmail }}</strong></div>
+                  <div><span>Account status</span><strong>{{ profileData.account?.status || 'Not available' }}</strong></div>
+                  <div><span>Member since</span><strong>{{ profileCreatedAt }}</strong></div>
+                </div>
+              </section>
+              <section class="native-card native-card--padded">
+                <div class="native-card-header"><div><h2>Current workspace</h2><p>Your active workspace and assigned access level.</p></div></div>
+                <div class="native-profile-workspace">
+                  <span>{{ workspaceInitial }}</span>
+                  <div><strong>{{ vm.activeCompanyName || 'No active workspace' }}</strong><small>{{ roleLabel }}</small></div>
+                </div>
+                <p class="native-note">Workspace roles and permissions are managed by your workspace administrator.</p>
+              </section>
+            </div>
+          } @else {
+            <div class="native-empty-state">Profile information is unavailable.</div>
+          }
+          </div>
+        </bee-profile-base>
+      } @else if (currentPage === 'account-settings') {
+        <main class="native-page-content">
+          <div class="native-page-heading">
+            <div><h1>Account Settings</h1><p>Manage your account preferences and security.</p></div>
+          </div>
+          <div class="native-grid native-grid--two">
+            <section class="native-card native-card--padded">
+              <header class="native-card-header"><div><h2>Account information</h2><p>Your account identity and sign-in details.</p></div></header>
+              <div class="native-data-list">
+                <div><span>Name</span><strong>{{ userName }}</strong></div>
+                <div><span>Email address</span><strong>{{ vm.signedEmail }}</strong></div>
+              </div>
+            </section>
+            <section class="native-card native-card--padded">
+              <header class="native-card-header"><div><h2>Security</h2><p>Keep your account protected.</p></div></header>
+              <div class="native-empty-state">Account security settings will be available here.</div>
+            </section>
+          </div>
+        </main>
+      } @else if (currentPage === 'activity') {
+        <main class="native-page-content">
+          <div class="native-page-heading"><div><h1>Activity Log</h1><p>Review your recent account activity.</p></div></div>
+          <section class="native-card native-card--padded"><div class="native-empty-state">Your activity history will appear here when available.</div></section>
+        </main>
+      }
+      </div>
+    </div>
+  `
+})
+export class BeeNativePageComponent extends BeeProfileController implements OnInit {
+  @Input({ required: true }) vm!: AppComponent;
+  menuOpen = false;
+  sidebarCollapsed = false;
+  notificationsOpen = false;
+  notifications: NativeNotification[] = [];
+  unreadCount = 0;
+  notificationsLoading = false;
+  notificationsError = '';
+  constructor(private readonly element: ElementRef<HTMLElement>, profileService: BeeProfileService) {
+    super(profileService);
+  }
+
+  protected get profileVm(): AppComponent { return this.vm; }
+
+  toggleSidebar(): void { this.sidebarCollapsed = !this.sidebarCollapsed; }
+
+  ngOnInit(): void {
+    void this.loadAccountIdentity();
+    void this.refreshUnreadCount();
+  }
+
+  private async refreshUnreadCount(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token) return;
+    try {
+      const response = await fetch('/api/notifications/unread-count', { headers: { authorization: 'Bearer ' + token } });
+      if (!response.ok) return;
+      const result = await response.json();
+      this.unreadCount = Number(result.count) || 0;
+    } catch { /* Notification badge is non-critical to the dashboard. */ }
+  }
+
+  async loadNotifications(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token) return;
+    this.notificationsLoading = true;
+    this.notificationsError = '';
+    try {
+      const [listResponse, countResponse] = await Promise.all([
+        fetch('/api/notifications?limit=30', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } }),
+        fetch('/api/notifications/unread-count', { cache: 'no-store', headers: { authorization: 'Bearer ' + token } })
+      ]);
+      if (!listResponse.ok || !countResponse.ok) throw new Error('Notifications are unavailable');
+      const list = await listResponse.json();
+      const count = await countResponse.json();
+      this.notifications = Array.isArray(list.notifications) ? list.notifications : [];
+      this.unreadCount = Number(count.count) || 0;
+    } catch {
+      this.notificationsError = 'Unable to load notifications. Please try again.';
+    } finally {
+      this.notificationsLoading = false;
+    }
+  }
+
+  toggleNotifications(): void {
+    this.menuOpen = false;
+    this.notificationsOpen = !this.notificationsOpen;
+    if (this.notificationsOpen) void this.loadNotifications();
+  }
+
+  async markAllNotifications(): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!token || this.unreadCount === 0) return;
+    try {
+      const response = await fetch('/api/notifications/read-all', { method: 'PATCH', headers: { authorization: 'Bearer ' + token } });
+      if (!response.ok) throw new Error('Could not mark notifications as read');
+      const now = new Date().toISOString();
+      this.notifications = this.notifications.map(item => ({ ...item, readAt: item.readAt || now }));
+      this.unreadCount = 0;
+    } catch {
+      this.notificationsError = 'Could not mark notifications as read.';
+    }
+  }
+
+  async openNotification(item: NativeNotification): Promise<void> {
+    const token = this.vm?.auth?.accessToken || '';
+    if (!item.readAt && token) {
+      try {
+        const response = await fetch('/api/notifications/' + encodeURIComponent(item.id) + '/read', { method: 'PATCH', headers: { authorization: 'Bearer ' + token } });
+        if (response.ok) this.unreadCount = Math.max(0, this.unreadCount - 1);
+      } catch { /* Opening the notification must not be blocked by read tracking. */ }
+    }
+    this.notificationsOpen = false;
+    if (item.action?.route) window.location.assign(item.action.route);
+  }
+
+  notificationTime(value: string | Date): string {
+    const timestamp = new Date(value).getTime();
+    if (!Number.isFinite(timestamp)) return '';
+    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return minutes + (minutes === 1 ? ' minute ago' : ' minutes ago');
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + (hours === 1 ? ' hour ago' : ' hours ago');
+    const days = Math.floor(hours / 24);
+    return days + (days === 1 ? ' day ago' : ' days ago');
+  }
+
+  viewAllActivity(): void {
+    this.notificationsOpen = false;
+    this.vm.navigateSection('activity');
+  }
+
+  get currentPage(): string {
+    if (this.vm.path === '/dashboard/profile') { void this.loadProfile(); return 'profile'; }
+    if (this.vm.path === '/dashboard/account-settings') return 'account-settings';
+    if (this.vm.path === '/dashboard/activity') return 'activity';
+    return 'dashboard';
+  }
+
+  toggleMenu(): void { this.notificationsOpen = false; this.menuOpen = !this.menuOpen; }
+  openProfile(): void { this.menuOpen = false; this.vm.navigateSection('profile'); }
+  openAccountSettings(): void { this.menuOpen = false; this.vm.navigateSection('account-settings'); }
+  openActivity(): void { this.menuOpen = false; this.vm.navigateSection('activity'); }
+  signOut(): void { this.menuOpen = false; void this.vm.logout(); }
+
+  @HostListener('document:click', ['$event'])
+  closeOnOutsideClick(event: MouseEvent): void {
+    if (this.menuOpen && !this.element.nativeElement.contains(event.target as Node)) this.menuOpen = false;
+    if (this.notificationsOpen && !this.element.nativeElement.contains(event.target as Node)) this.notificationsOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void { this.menuOpen = false; this.notificationsOpen = false; }
+}

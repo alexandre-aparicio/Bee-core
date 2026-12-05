@@ -1,0 +1,22 @@
+/* Bee Native shared primitives. Tailwind tw: utilities remain the immutable base. */
+[data-bee-template="bee-native"] { --native-color-border:#e5e7eb; }
+.native-divider{border-color:var(--native-color-border)}
+.native-avatar{display:block;flex:none;overflow:hidden;border-radius:9999px;object-fit:cover}
+.native-avatar-fallback{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;border-radius:9999px;background:#e8f1f8;color:#526477;font-weight:600}
+.native-menu{overflow:hidden;background:#fff}
+.native-focus:focus-visible{outline:2px solid #94a3b8;outline-offset:3px}
+
+/* Shared slim scrollbar primitive for scrollable Native panels and lists. */
+.native-scrollbar{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+.native-scrollbar::-webkit-scrollbar{width:5px;height:5px}
+.native-scrollbar::-webkit-scrollbar-track{background:transparent}
+.native-scrollbar::-webkit-scrollbar-thumb{border-radius:9999px;background:#cbd5e1}
+.native-scrollbar::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+
+/* Bee Native app frame: sidebar and header are independent reusable regions. */
+.native-app-shell{display:flex;width:100%;min-height:100vh;overflow:hidden;background:#fff}
+.native-main-shell{display:flex;min-width:0;min-height:100vh;flex:1;flex-direction:column}
+.native-header-leading{display:flex;align-items:center;gap:24px}
+.native-header-leading .native-header-icon{width:28px;height:30px}
+.native-header-leading .native-header-icon svg{width:25px;height:25px}
+@media(max-width:700px){.native-app-shell{overflow-x:hidden}.native-main-shell{width:100%}.native-header-leading{gap:16px}}

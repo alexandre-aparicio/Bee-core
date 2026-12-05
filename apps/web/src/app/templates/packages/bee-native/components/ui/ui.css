@@ -1,0 +1,44 @@
+/* Bee Native reusable UI primitives. Shared by every page in this template. */
+.native-icon-button{display:inline-flex;align-items:center;justify-content:center;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}
+.native-page-content{width:100%;max-width:1120px;margin:0 auto;padding:40px 32px;color:#344054;box-sizing:border-box}
+.native-page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin:0 0 28px; }
+.native-page-heading h1 { margin:0 0 8px; color:#1f2937; font-size:28px; line-height:1.2; font-weight:650; }
+.native-page-heading>div:first-child>p { margin:0; color:#667085; font-size:14px; line-height:1.5; }
+.native-grid { display:grid; gap:18px; align-items:stretch; }
+.native-grid--two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.native-card { min-width:0; border:1px solid #e5e7eb; border-radius:10px; background:#fff; }
+.native-card--padded { padding:22px; }
+.native-card-header { display:flex; min-height:48px; align-items:flex-start; justify-content:space-between; margin:0 0 20px; padding:0 0 16px; border-bottom:1px solid #e5e7eb; }
+.native-card-header h2 { margin:0; color:#344054; font-size:17px; line-height:1.35; font-weight:650; }
+.native-card-header p { margin:5px 0 0; color:#667085; font-size:13px; line-height:1.45; }
+.native-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.native-form-grid label { display:flex; min-width:0; flex-direction:column; gap:7px; color:#475467; font-size:13px; font-weight:600; }
+.native-form-grid input { width:100%; min-width:0; box-sizing:border-box; border:1px solid #d0d5dd; border-radius:7px; padding:10px 11px; background:#fff; color:#344054; font:inherit; font-size:14px; outline:none; }
+.native-form-grid input:focus { border-color:#98a2b3; box-shadow:0 0 0 3px rgb(152 162 179 / 18%); }
+.native-form-grid__wide { grid-column:1/-1; }
+.native-field-hint { color:#667085; font-size:11px; font-weight:400; line-height:1.45; }
+.native-form-actions { display:flex; justify-content:flex-end; margin-top:22px; }
+.native-form-actions button { min-height:38px; border:1px solid #344054; border-radius:7px; padding:0 16px; background:#344054; color:#fff; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.native-form-actions button:disabled { opacity:.55; cursor:wait; }
+.native-data-list { display:flex; flex-direction:column; }
+.native-data-list>div { display:flex; flex-direction:column; gap:6px; border-bottom:1px solid #eaecf0; padding:12px 0; }
+.native-data-list>div:first-child { padding-top:0; }
+.native-data-list>div:last-child { border-bottom:0; }
+.native-data-list span { color:#667085; font-size:12px; }
+.native-data-list strong { overflow-wrap:anywhere; color:#344054; font-size:14px; font-weight:600; }
+.native-note { margin:16px 0 0; border-radius:7px; padding:11px 12px; background:#f8fafc; color:#667085; font-size:12px; line-height:1.55; }
+.native-empty-state { display:flex; min-height:220px; align-items:center; justify-content:center; color:#667085; font-size:14px; }
+.native-feedback { margin:0 0 16px; border:1px solid transparent; border-radius:8px; padding:11px 13px; font-size:13px; }
+.native-feedback--error { border-color:#fecdca; background:#fef3f2; color:#b42318; }
+.native-feedback--success { border-color:#abefc6; background:#ecfdf3; color:#067647; }
+@media (max-width:760px) {
+  .native-page-heading { align-items:flex-start; flex-direction:column; }
+  .native-grid--two { grid-template-columns:1fr; }
+}
+@media (max-width:520px) {
+  .native-page-content { padding:28px 16px; }
+  .native-card--padded { padding:17px; }
+  .native-form-grid { grid-template-columns:1fr; }
+  .native-form-grid__wide { grid-column:auto; }
+  .native-form-actions button { width:100%; }
+}

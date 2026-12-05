@@ -1,0 +1,38 @@
+/* Header controls and user menu: compact touch-friendly mobile defaults. */
+.nebula-header { min-width:0; color:var(--nebula-header-foreground,#fff); }
+.nebula-header-tools { display:flex; min-width:0; height:100%; align-items:center; gap:12px; }
+.nebula-header-icon { position:relative; display:inline-flex; width:36px; height:40px; flex:none; align-items:center; justify-content:center; border:0; border-radius:6px; padding:0; background:transparent; color:var(--nebula-header-foreground,#fff); cursor:pointer; }
+.nebula-header-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-header-icon i { position:absolute; top:5px; right:5px; width:9px; height:9px; border:1px solid white; border-radius:50%; background:var(--bee-status-danger,#f43f5e); }
+.nebula-user-dropdown { position:relative; display:inline-flex; min-width:0; align-items:center; }
+.nebula-user-trigger { display:inline-flex; min-width:0; align-items:center; gap:8px; border:0; padding:0; background:transparent; cursor:pointer; text-align:left; color:var(--nebula-header-foreground,#fff); }
+.nebula-trigger-name { display:none; min-width:0; }
+.nebula-trigger-name strong { color:var(--nebula-header-foreground,#fff); font-weight:600; }
+.nebula-user-panel { position:absolute; top:calc(100% + 10px); right:0; z-index:1002; width:min(270px,calc(100vw - 16px)); max-height:min(80dvh,560px); overflow-y:auto; border-radius:4px; padding:0 8px; background:var(--nebula-color-surface); }
+.nebula-user-identity { display:flex; min-width:0; min-height:76px; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid var(--nebula-color-border); }
+.nebula-identity-name { overflow:hidden; margin:0; color:var(--nebula-color-heading); font-size:15px; font-weight:700; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-identity-email { overflow:hidden; margin:2px 0 0; color:var(--nebula-color-muted); font-size:12px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.nebula-user-actions { display:flex; flex-direction:column; padding:6px 0 8px; }
+.nebula-menu-item { display:flex; width:100%; min-height:48px; align-items:center; gap:12px; border:0; border-radius:3px; padding:8px 12px; background:transparent; color:var(--nebula-menu-text,var(--nebula-color-muted)); text-align:left; font-size:15px; font-weight:600; cursor:pointer; transition:background-color 120ms ease; }
+.nebula-menu-item:hover { background:var(--nebula-color-hover); }
+.nebula-menu-item svg { width:21px; height:21px; flex:none; fill:none; stroke:var(--nebula-icon-muted,var(--nebula-text-subtle)); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.nebula-user-footer { border-top:1px solid var(--nebula-color-border); padding:5px 0 2px; }
+.nebula-profile-heading { display:flex; min-width:0; align-items:center; gap:12px; }
+
+@media (min-width: 600px) {
+  .nebula-header-tools { gap:20px; }
+  .nebula-trigger-name { display:flex; flex-direction:column; align-items:flex-start; line-height:1.2; }
+  .nebula-user-trigger { gap:12px; }
+  .nebula-user-panel { top:calc(100% + 12px); }
+  .nebula-user-identity { min-height:88px; padding:12px 14px; }
+  .nebula-identity-name { font-size:16px; }
+  .nebula-identity-email { font-size:14px; }
+  .nebula-menu-item { font-size:16px; }
+}
+
+@media (min-width: 768px) {
+  .nebula-header-tools { gap:28px; }
+  .nebula-header-icon { width:28px; height:30px; }
+  .nebula-header-icon svg { width:24px; height:24px; }
+  .nebula-trigger-name { min-width:180px; }
+}

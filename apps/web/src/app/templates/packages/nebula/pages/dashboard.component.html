@@ -1,0 +1,14 @@
+    <div class="nebula-app-shell tw:min-h-screen tw:bg-white tw:text-slate-700">
+      <nebula-sidebar [vm]="vm" [collapsed]="sidebarCollapsed"></nebula-sidebar>
+      <div class="nebula-main-shell">
+      <nebula-header [vm]="vm" [sidebarCollapsed]="sidebarCollapsed" (sidebarToggle)="toggleSidebar()"></nebula-header>
+
+      @if (vm.path === '/dashboard/profile') {
+        <nebula-profile-page [vm]="vm"></nebula-profile-page>
+      } @else if (currentPage === 'account-settings') {
+        <nebula-account-settings-page [vm]="vm"></nebula-account-settings-page>
+      } @else if (currentPage === 'activity') {
+        <nebula-activity-page></nebula-activity-page>
+      }
+      </div>
+    </div>

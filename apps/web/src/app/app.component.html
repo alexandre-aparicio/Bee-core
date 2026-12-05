@@ -58,7 +58,11 @@
   @if (error) { <div class="auth-error">{{error}}</div> }
   @if (!mfaRecoveryCodes.length) { <button class="auth-submit" type="submit" [disabled]="busy">{{busy ? 'Please wait…' : mfaSetupMode ? 'Confirm MFA' : mfaRequired ? 'Verify and sign in' : mode === 'forgot' ? 'Continue' : mode === 'register' ? 'Request access' : 'Sign in'}} ↗</button> }</form><div class="auth-divider"><span>{{t('auth.protected')}}</span></div><div class="secure-note">✓ Secure authentication with Bee-Core</div></div><div class="auth-footer">© Bee-Core · All is a plugin</div></div></div>
 } @else if (dashboard) {@if (auth) {
-  @if (layoutId('dashboard') === 'dashboard.midnight') {
+  @if (layoutId('dashboard') === 'dashboard.nebula') {
+    <bee-template-nebula-layout><bee-template-nebula-page [vm]="this"></bee-template-nebula-page></bee-template-nebula-layout>
+  } @else if (layoutId('dashboard') === 'dashboard.bee-native') {
+    <bee-template-bee-native-layout><bee-template-bee-native-page [vm]="this"></bee-template-bee-native-page></bee-template-bee-native-layout>
+  } @else if (layoutId('dashboard') === 'dashboard.midnight') {
     <bee-template-midnight-layout><bee-template-midnight-page [vm]="this"></bee-template-midnight-page></bee-template-midnight-layout>
   } @else if (layoutId('dashboard') === 'dashboard.glass') {
     <bee-template-glass-layout><bee-template-glass-page [vm]="this"></bee-template-glass-page></bee-template-glass-layout>
