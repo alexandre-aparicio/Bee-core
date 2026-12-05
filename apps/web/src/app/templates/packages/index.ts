@@ -6,10 +6,13 @@ import { PAPER_MANIFEST } from './paper/manifest';
 import { GLASS_MANIFEST } from './glass/manifest';
 import { OBSIDIAN_MANIFEST } from './obsidian/manifest';
 import { AURA_MANIFEST } from './aura/manifest';
+import { AURA_UNSTYLED_MANIFEST } from './aura-unstyled/manifest';
 import { OBSIDIAN_HEADER_CONFIG } from './obsidian/header.config';
 import { AURA_HEADER_CONFIG } from './aura/header.config';
+import { AURA_UNSTYLED_HEADER_CONFIG } from './aura-unstyled/header.config';
 import { OBSIDIAN_PROFILE_CONFIG } from './obsidian/profile.config';
 import { AURA_PROFILE_CONFIG } from './aura/profile.config';
+import { AURA_UNSTYLED_PROFILE_CONFIG } from './aura-unstyled/profile.config';
 import type { BeeTemplateHeaderConfig } from '../engine/header-config.types';
 import type { BeeTemplateProfileConfig } from '../engine/profile-config.types';
 
@@ -19,7 +22,8 @@ export const BUILT_IN_TEMPLATES = [
   MIDNIGHT_MANIFEST,
   PAPER_MANIFEST,
   OBSIDIAN_MANIFEST,
-  AURA_MANIFEST
+  AURA_MANIFEST,
+  AURA_UNSTYLED_MANIFEST
 ];
 export const PACKAGE_TEMPLATES = [STUDIO_MANIFEST, GLASS_MANIFEST];
 export const BASE_TEMPLATE_IDS = BUILT_IN_TEMPLATES.map(template => template.id);
@@ -27,12 +31,14 @@ export const ALL_TEMPLATE_MANIFESTS = [...BUILT_IN_TEMPLATES, ...PACKAGE_TEMPLAT
 
 export const HEADER_CONFIGS: Record<string, BeeTemplateHeaderConfig> = {
   obsidian: OBSIDIAN_HEADER_CONFIG,
-  aura: AURA_HEADER_CONFIG
+  aura: AURA_HEADER_CONFIG,
+  'aura-unstyled': AURA_UNSTYLED_HEADER_CONFIG
 };
 
 export const PROFILE_CONFIGS: Record<string, BeeTemplateProfileConfig> = {
   obsidian: OBSIDIAN_PROFILE_CONFIG,
-  aura: AURA_PROFILE_CONFIG
+  aura: AURA_PROFILE_CONFIG,
+  'aura-unstyled': AURA_UNSTYLED_PROFILE_CONFIG
 };
 
 export { BeeAuroraLayoutComponent } from './aurora/components/layout.component';
