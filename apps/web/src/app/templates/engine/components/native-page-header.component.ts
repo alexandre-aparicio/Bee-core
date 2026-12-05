@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
 
-export type BeePageHeaderTemplateId = 'aura' | 'obsidian' | null;
+export type BeePageHeaderTemplateId = 'aura' | 'aura-unstyled' | 'obsidian' | null;
 
 @Component({
   selector: 'bee-native-page-header-container',
