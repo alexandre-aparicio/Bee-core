@@ -21,12 +21,13 @@ import { BeeTemplateEngine } from './templates/template-engine.service';
 import type { BeeThemeMode } from './templates/template-engine.service';
 import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
+import { BeeCoreNavigationService, type BeeCoreNavigationItem } from './core/navigation/bee-core-navigation.service';
 import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
 
 @Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
 export class AppComponent implements OnInit, OnDestroy {
-  constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry) {}
+  constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry, private readonly coreNavigation: BeeCoreNavigationService) {}
 
   ngOnInit(): void {
     this.syncActiveSectionFromPath();
@@ -549,18 +550,7 @@ export class AppComponent implements OnInit, OnDestroy {
   get canManageAppearance(): boolean { return this.isPlatformAdmin || ['owner','admin'].includes((this.activeCompanyRole || '').toLowerCase()); }
   get sectionTitle(): string { const pluginLabel=this.pluginFrontends.labelForSection(this.activeSection,this.i18n.locale,(this.activeCompanyRole||"").toLowerCase()); if(pluginLabel)return pluginLabel; const organizationTitles: Record<string,string> = {'organization-company':'nav.organization.company','organization-users':'nav.organization.users','organization-teams':'nav.organization.teams','organization-roles':'nav.organization.roles'}; const key=organizationTitles[this.activeSection] || (this.activeSection === 'profile' ? 'profile.profile' : this.activeSection === 'notifications' ? 'nav.notifications' : this.activeSection === 'messages' ? 'nav.notifications.chat' : this.settingsNavigationItems.find(item => item.id === this.activeSection)?.labelKey || this.navigationItems.find(item => item.id === this.activeSection)?.labelKey || 'nav.dashboard'); return this.i18n.t(key); }
   get settingsNavigationItems(): Array<{id:string;label:string;labelKey:string;icon:string;description:string}> {
-    const role = (this.activeCompanyRole || '').toLowerCase();
-    const allowed = this.isPlatformAdmin
-      ? this.allSettingsSections.map(item => item.id)
-      : ['owner','admin'].includes(role)
-        ? ['settings-general','settings-plugins','settings-security','settings-localization']
-        : ['settings-localization'];
-    return this.allSettingsSections.filter(item => allowed.includes(item.id)).map(item => ({
-      ...item,
-      labelKey: 'settings:section.' + item.id.replace('settings-',''),
-      label: this.i18n.t('settings:section.' + item.id.replace('settings-','')),
-      description: this.i18n.t('settings:section.' + item.id.replace('settings-','') + '.description')
-    }));
+    return this.coreNavigation.settingsItems(this.activeCompanyRole, this.isPlatformAdmin);
   }
   get settingsComponentSection(): string {
     return this.activeSection.replace('settings-', '') === 'plans' ? 'plans' : this.activeSection.replace('settings-', '');
@@ -584,49 +574,17 @@ export class AppComponent implements OnInit, OnDestroy {
     this.navigateSection(target);
   }
   get canReadActivity(): boolean {
-    // Keep navigation visibility aligned with AuditLogComponent.canRead.
-    return ['owner','admin'].includes((this.activeCompanyRole || '').toLowerCase());
+    return this.isPlatformAdmin || ['owner', 'admin'].includes((this.activeCompanyRole || '').toLowerCase());
   }
-  get navigationItems(): Array<{id:string;label:string;labelKey:string;icon:string;group:string;children:Array<{id:string;label:string;route:string}>}> {
-    const pluginItems=this.pluginFrontends.navigation(this.activePlugins).map(item=>({
-      id:item.id,label:this.i18n.locale==="es"?item.labelEs:item.label,labelKey:"",icon:item.icon,group:item.group,
-      children:item.children?.filter(child=>!child.visibleRoles||child.visibleRoles.includes((this.activeCompanyRole||"").toLowerCase())).map(child=>({id:child.id,label:child.labelsByRole?.[(this.activeCompanyRole||"").toLowerCase()]?.[this.i18n.locale] ?? (this.i18n.locale==="es"?child.labelEs:child.label),route:child.route})) ?? []
-    }));
-    const items = [
-      {id:'dashboard',label:this.i18n.t('nav.dashboard'),labelKey:'nav.dashboard',icon:'dashboard',group:'WORKSPACE',children:[]},
-      ...pluginItems,
-      {id:'organization',label:this.i18n.t('nav.organization'),labelKey:'nav.organization',icon:'organization',group:'WORKSPACE',children:[]},
-      {id:'activity',label:this.i18n.t('nav.activity'),labelKey:'nav.activity',icon:'activity',group:'WORKSPACE',children:[]},
-      {id:'mail',label:this.i18n.t('nav.mail'),labelKey:'nav.mail',icon:'mail',group:'WORKSPACE',children:[]},
-      {id:'notifications',label:this.i18n.t('nav.notifications'),labelKey:'nav.notifications',icon:'notifications',group:'WORKSPACE',children:[]},
-      {id:'settings',label:this.i18n.t('nav.settings'),labelKey:'nav.settings',icon:'settings',group:'SYSTEM',children:[]}
-    ];
-    return items.filter(item => item.id !== 'activity' || this.canReadActivity);
+  get navigationItems(): BeeCoreNavigationItem[] {
+    return this.coreNavigation.navigationItems(this.activePlugins, this.activeCompanyRole, this.isPlatformAdmin);
   }
   get visibleMenuGroups(): string[] { return [...new Set(this.navigationItems.map(item => item.group))]; }
   get sidebarNavigationGroups(): Array<{ id: string; label: string }> {
-    return this.visibleMenuGroups.map(id => ({ id, label: this.i18n.t('nav.group.' + id.toLowerCase()) }));
+    return this.coreNavigation.groups(this.navigationItems);
   }
-  get sidebarNavigationItems(): Array<{ id: string; label: string; icon: string; group: string; children: Array<{ id: string; label: string; icon: string; description?: string }> }> {
-    return this.navigationItems
-      .filter(item => item.id !== 'mail')
-      .map(item => {
-        if (item.id === 'organization') return { ...item, children: [
-          { id: 'organization-company', label: this.i18n.t('organization:company'), icon: 'company' },
-          { id: 'organization-users', label: this.i18n.t('organization:users'), icon: 'users' },
-          { id: 'organization-teams', label: this.i18n.t('organization:teams'), icon: 'teams' },
-          { id: 'organization-roles', label: this.i18n.t('organization:roles'), icon: 'roles' }
-        ] };
-        if (item.id === 'notifications') return { ...item, children: [
-          { id: 'notifications', label: this.i18n.t('notifications:center'), icon: 'notifications' },
-          { id: 'messages', label: this.i18n.t('notifications:chat'), icon: 'mail' },
-          { id: 'mail', label: this.i18n.t('notifications:email'), icon: 'mail' }
-        ] };
-        if (item.id === 'settings') return { ...item, children: this.settingsNavigationItems.map(setting => ({
-          id: setting.id, label: setting.label, icon: setting.icon, description: setting.description
-        })) };
-        return { ...item, children: item.children.map(child => ({ ...child, icon: item.icon })) };
-      });
+  get sidebarNavigationItems(): BeeCoreNavigationItem[] {
+    return this.coreNavigation.sidebarItems(this.navigationItems, this.activeCompanyRole, this.isPlatformAdmin);
   }
   pluginIdsForSection(sectionId:string):string[] { const pluginId=this.pluginFrontends.pluginForSection(sectionId); return pluginId && this.isPluginEnabled(pluginId) ? [pluginId] : []; }
   isNavigationItemActive(item:{id:string;children:Array<{id:string}>}):boolean { return this.activeSection===item.id || Boolean(item.children?.some(child=>child.id===this.activeSection)); }
