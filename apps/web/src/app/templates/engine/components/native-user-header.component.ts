@@ -76,7 +76,8 @@ export class BeeNativeUserHeaderComponent {
   @Input() userRole = 'Member';
   @Input() userEmail = '';
   @Input() avatarImageUrl = '';
-  @Input() accessToken = '';\n  @Input() tenantId = '';
+  @Input() accessToken = '';
+  @Input() tenantId = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
   @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
@@ -106,6 +107,10 @@ export class BeeNativeUserHeaderComponent {
 
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
   toggleNotifications(): void { this.notificationsOpen = !this.notificationsOpen; }
-  selectNotification(notification: BeeNativeNotification): void {\n    this.notificationsOpen = false;\n    this.notificationSelected.emit(notification);\n    if (notification.action?.route?.startsWith('/') && !notification.action.route.startsWith('//')) this.routeRequested.emit(notification.action.route);\n  }
+  selectNotification(notification: BeeNativeNotification): void {
+    this.notificationsOpen = false;
+    this.notificationSelected.emit(notification);
+    if (notification.action?.route?.startsWith('/') && !notification.action.route.startsWith('//')) this.routeRequested.emit(notification.action.route);
+  }
   requestLogout(): void { this.menuOpen = false; this.logoutRequested.emit(); }
 }
