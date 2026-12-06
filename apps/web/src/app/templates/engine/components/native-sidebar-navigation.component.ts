@@ -38,7 +38,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
                 } @else {
                   <button
                     type="button"
-                    class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
+                    class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 md:tw:min-h-10 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
                     [ngClass]="collapsed ? 'tw:justify-center tw:px-0' : 'tw:justify-between tw:gap-3 tw:px-3'"
                     [attr.data-active]="isActive(item) ? 'true' : null"
                     [attr.aria-label]="collapsed ? item.label : null"
