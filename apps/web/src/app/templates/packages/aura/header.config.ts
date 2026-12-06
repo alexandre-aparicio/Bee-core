@@ -25,6 +25,7 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
             config: {
               classes: 'bee-header-dropdown--aura aura-surface',
               showIdentity: true,
+              menuItemIds: ['profile', 'tenant-profile', 'sign-out'],
               menuIcons: {
                 profile: 'id-card',
                 'account-settings': 'sliders-horizontal',
