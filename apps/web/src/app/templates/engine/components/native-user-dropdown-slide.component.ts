@@ -20,7 +20,7 @@ import { BeeI18nService } from '../../../i18n/bee-i18n.service';
       @if (showIdentity) {
         <div [ngClass]="identityClasses">
           <span [ngClass]="avatarClasses">{{ initials }}</span>
-          <span>
+          <span [ngClass]="identityContentClasses">
             <strong [ngClass]="nameClasses">{{ name }}</strong>
             <small [ngClass]="emailClasses">{{ email }}</small>
           </span>
@@ -60,6 +60,7 @@ export class BeeNativeUserDropdownSlideComponent {
   @Input() closedClasses = '';
   @Input() identityClasses = '';
   @Input() avatarClasses = '';
+  @Input() identityContentClasses = '';
   @Input() nameClasses = '';
   @Input() emailClasses = '';
   @Input() itemClasses = '';
