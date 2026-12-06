@@ -1,5 +1,7 @@
 # Template architecture
 
+> **Normative styling rules:** [Template engine style guide](./engine/STYLE-GUIDE.md). All native engine components must follow this guide: Tailwind utilities only, using the `tw:` prefix. No component-specific CSS or parallel styling system.
+
 The Angular template runtime has two targets: `public` and `dashboard`. A package changes presentation only.
 
 | Layer | Responsibility |
