@@ -7,7 +7,8 @@ import type {
   BeeCoreNavigationGroup,
   BeeCoreNavigationItem,
   BeeCoreNavigationModel,
-  BeeCoreSettingsNavigationItem
+  BeeCoreSettingsNavigationItem,
+  BeeCoreUserMenuItem
 } from '../../contracts/navigation.types';
 export type {
   BeeCoreNavigationChild,
@@ -72,6 +73,17 @@ export class BeeCoreNavigationService {
     private readonly i18n: BeeI18nService,
     private readonly plugins: BeePluginFrontendRegistry
   ) {}
+
+  /** Core owns the user-menu catalog and applies tenant/platform role visibility. */
+  userMenuItems(role: string, isPlatformAdmin: boolean): BeeCoreUserMenuItem[] {
+    const normalizedRole = (role || '').toLowerCase();
+    const canManageTenant = isPlatformAdmin || ['owner', 'admin'].includes(normalizedRole);
+    return [
+      { id: 'profile', label: this.i18n.t('profile.profile'), route: '/dashboard/profile', icon: 'user' },
+      ...(canManageTenant ? [{ id: 'tenant-profile', label: 'Tenant Profile', route: '/dashboard/organization/company', icon: 'company' }] : []),
+      { id: 'sign-out', label: 'Sign Out', icon: 'logout', action: 'logout' }
+    ];
+  }
 
   settingsItems(role: string, isPlatformAdmin: boolean): BeeCoreSettingsNavigationItem[] {
     const normalizedRole = (role || '').toLowerCase();
