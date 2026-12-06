@@ -11,54 +11,59 @@ import { BeeI18nService } from '../../../i18n/bee-i18n.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav
-      class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[302px] tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:p-2 tw:text-slate-900 tw:shadow-sm tw:transition-all tw:duration-500 tw:ease-in-out tw:motion-reduce:duration-0 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
-      [class.tw:translate-x-full]="!open"
-      [class.tw:translate-x-0]="open"
-      [class.tw:invisible]="!open"
-      [class.tw:visible]="open"
-      [class.tw:opacity-0]="!open"
-      [class.tw:opacity-100]="open"
-      [class.tw:pointer-events-none]="!open"
-      [class.tw:pointer-events-auto]="open"
-      [ngClass]="classes"
+      [ngClass]="[classes, open ? openClasses : closedClasses]"
       [attr.aria-hidden]="!open"
       [attr.inert]="open ? null : ''"
       [attr.aria-label]="i18n.t('profile.menu')"
       role="menu"
     >
       @if (showIdentity) {
-        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:border-b tw:border-slate-200 tw:dark:border-slate-700 tw:px-3 tw:pb-4 tw:pt-2">
-          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-slate-100 tw:text-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:text-xs tw:font-bold">
-            {{ initials }}
-          </span>
-          <span class="tw:grid tw:min-w-0 tw:gap-1">
-            <strong class="tw:truncate tw:text-sm tw:font-semibold">{{ name }}</strong>
-            <small class="tw:truncate tw:text-xs tw:text-slate-500 tw:dark:text-slate-400">{{ email }}</small>
+        <div [ngClass]="identityClasses">
+          <span [ngClass]="avatarClasses">{{ initials }}</span>
+          <span>
+            <strong [ngClass]="nameClasses">{{ name }}</strong>
+            <small [ngClass]="emailClasses">{{ email }}</small>
           </span>
         </div>
       }
 
       @for (item of items; track item.id) {
         @if (item.action === 'logout') {
-          <button type="button" class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600" role="menuitem" (click)="requestLogout()">
-            <bee-icon [name]="item.icon" size="16px" />
+          <button
+            type="button"
+            [ngClass]="itemClasses"
+            role="menuitem"
+            (click)="requestLogout()"
+          >
+            <bee-icon [name]="item.icon" [size]="iconSize" />
             <span>{{ item.label }}</span>
           </button>
         } @else if (item.route) {
-          <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 tw:no-underline tw:transition-colors hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600" role="menuitem">
-            <bee-icon [name]="item.icon" size="16px" />
+          <a
+            [href]="item.route"
+            (click)="navigate(item.route, $event)"
+            [ngClass]="itemClasses"
+            role="menuitem"
+          >
+            <bee-icon [name]="item.icon" [size]="iconSize" />
             <span>{{ item.label }}</span>
           </a>
         }
       }
-
-
     </nav>
   `,
 })
 export class BeeNativeUserDropdownSlideComponent {
   @Input() open = false;
   @Input() classes = '';
+  @Input() openClasses = '';
+  @Input() closedClasses = '';
+  @Input() identityClasses = '';
+  @Input() avatarClasses = '';
+  @Input() nameClasses = '';
+  @Input() emailClasses = '';
+  @Input() itemClasses = '';
+  @Input() iconSize = '16px';
   @Input() showIdentity = false;
   @Input() initials = '';
   @Input() name = '';
@@ -107,7 +112,11 @@ export class BeeNativeUserDropdownSlideComponent {
     this.elementRef.nativeElement.ownerDocument.querySelector<HTMLElement>('[data-user-menu-trigger]')?.focus();
   }
 
-  requestLogout(): void { this.logout.emit(); this.closed.emit(); this.focusTrigger(); }
+  requestLogout(): void {
+    this.logout.emit();
+    this.closed.emit();
+    this.focusTrigger();
+  }
 
   navigate(route: string, event: MouseEvent): void {
     if (!route || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
