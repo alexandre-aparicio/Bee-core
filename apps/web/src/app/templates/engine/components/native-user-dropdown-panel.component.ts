@@ -11,7 +11,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
   template: `
     @if (open) {
       <nav
-        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-56 tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:dark:border-slate-700 tw:bg-white tw:dark:bg-slate-900 tw:p-1 tw:text-slate-700 tw:dark:text-slate-200 tw:shadow-sm"
+        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-56 tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:dark:border-slate-700 tw:bg-white tw:dark:bg-slate-900 tw:p-1 tw:text-slate-900 tw:dark:text-slate-100 tw:shadow-sm"
         [attr.aria-label]="i18n.t('profile.menu')"
         role="menu"
         (keydown)="onMenuKeydown($event)"
