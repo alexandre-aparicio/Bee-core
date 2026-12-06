@@ -1,5 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
+import { CommonModule } from '@angular/common';
+import type { BeeTemplatePageHeaderConfig } from '../page-header-config.types';
+import { DEFAULT_PAGE_HEADER_CONFIG } from '../page-header-config.types';
+import type { BeeNativePageHeaderContext } from '../native-page-header-element.registry';
+import { nativePageHeaderElementDefinition } from '../native-page-header-element.registry';
 
 @Component({
   selector: 'bee-native-page-header-container',
@@ -14,68 +18,42 @@ import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
 export class BeeNativePageHeaderContainerComponent {}
 
 @Component({
-  selector: 'bee-native-page-breadcrumb',
-  standalone: true,
-  imports: [BeeTranslatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (items.length > 0) {
-      <nav
-        class="tw:flex tw:items-center tw:gap-2 tw:text-sm tw:text-[var(--bee-text-muted)]"
-        [attr.aria-label]="'page-header.breadcrumb.label' | beeT">
-        @for (item of items; track $index; let last = $last) {
-          @if (!last) {
-            <span>{{ item.labelKey | beeT }}</span>
-            <span class="tw:text-[var(--bee-border)]" aria-hidden="true">/</span>
-          } @else {
-            <span class="tw:font-medium tw:text-[var(--bee-text)]" aria-current="page">{{ item.labelKey | beeT }}</span>
-          }
-        }
-      </nav>
-    }
-  `,
-})
-export class BeeNativePageBreadcrumbComponent {
-  @Input() items: ReadonlyArray<{ labelKey: string }> = [];
-}
-
-@Component({
-  selector: 'bee-native-page-heading',
-  standalone: true,
-  imports: [BeeTranslatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="tw:space-y-2">
-      @if (titleKey) {
-        <h1 class="tw:text-3xl tw:font-semibold tw:tracking-tight tw:text-[var(--bee-text)]">{{ titleKey | beeT }}</h1>
-      }
-      @if (descriptionKey) {
-        <p class="tw:max-w-2xl tw:text-sm tw:leading-6 tw:text-[var(--bee-text-muted)]">{{ descriptionKey | beeT }}</p>
-      }
-    </div>
-  `,
-})
-export class BeeNativePageHeadingComponent {
-  @Input() titleKey = '';
-  @Input() descriptionKey = '';
-}
-
-@Component({
   selector: 'bee-native-page-header',
   standalone: true,
-  imports: [BeeNativePageHeaderContainerComponent, BeeNativePageBreadcrumbComponent, BeeNativePageHeadingComponent],
+  imports: [CommonModule, BeeNativePageHeaderContainerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <bee-native-page-header-container>
-      <bee-native-page-breadcrumb [items]="page.breadcrumb" />
-      <bee-native-page-heading [titleKey]="page.titleKey" [descriptionKey]="page.descriptionKey" />
+      @if (breadcrumbComponent) {
+        <ng-container *ngComponentOutlet="breadcrumbComponent; inputs: breadcrumbInputs"></ng-container>
+      }
+      @if (headingComponent) {
+        <ng-container *ngComponentOutlet="headingComponent; inputs: headingInputs"></ng-container>
+      }
     </bee-native-page-header-container>
   `,
 })
 export class BeeNativePageHeaderComponent {
-  @Input({ required: true }) page!: {
-    titleKey: string;
-    descriptionKey: string;
-    breadcrumb: ReadonlyArray<{ labelKey: string }>;
-  };
+  @Input({ required: true }) page!: BeeNativePageHeaderContext;
+  @Input() config: BeeTemplatePageHeaderConfig = DEFAULT_PAGE_HEADER_CONFIG;
+
+  get breadcrumbComponent() {
+    const id = this.config.elements.breadcrumb;
+    return id ? nativePageHeaderElementDefinition(id).component : null;
+  }
+
+  get breadcrumbInputs(): Record<string, unknown> {
+    const id = this.config.elements.breadcrumb;
+    return id ? nativePageHeaderElementDefinition(id).inputs(this.page) : {};
+  }
+
+  get headingComponent() {
+    const id = this.config.elements.heading;
+    return id ? nativePageHeaderElementDefinition(id).component : null;
+  }
+
+  get headingInputs(): Record<string, unknown> {
+    const id = this.config.elements.heading;
+    return id ? nativePageHeaderElementDefinition(id).inputs(this.page) : {};
+  }
 }
