@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-config.types';
+import { BeeI18nService } from '../../../i18n/bee-i18n.service';
 
 @Component({
   selector: 'bee-native-user-dropdown-slide',
@@ -9,34 +10,34 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav
-      class="bee-native-user-menu--slide tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[302px] tw:overflow-hidden tw:rounded-md tw:border tw:border-slate-300 tw:bg-slate-100 tw:p-2 tw:text-slate-700 tw:shadow-md"
+      class="bee-native-user-menu--slide tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[302px] tw:overflow-hidden tw:rounded-md tw:border tw:border-[var(--bee-border)] tw:bg-[var(--bee-surface)] tw:p-2 tw:text-[var(--bee-text)] tw:shadow-md"
       [class.bee-native-user-menu--slide-open]="open"
       [ngClass]="classes"
       [attr.aria-hidden]="!open"
       [attr.inert]="open ? null : ''"
-      aria-label="User menu"
+      [attr.aria-label]="i18n.t('profile.menu')"
       role="menu"
     >
       @if (showIdentity) {
-        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:border-b tw:border-slate-300 tw:px-3 tw:pb-4 tw:pt-2">
-          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-slate-200 tw:text-xs tw:font-bold">
+        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:border-b tw:border-[var(--bee-border)] tw:px-3 tw:pb-4 tw:pt-2">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-[var(--bee-surface-muted)] tw:text-xs tw:font-bold">
             {{ initials }}
           </span>
           <span class="tw:grid tw:min-w-0 tw:gap-1">
             <strong class="tw:truncate tw:text-sm tw:font-semibold">{{ name }}</strong>
-            <small class="tw:truncate tw:text-xs tw:text-slate-500">{{ email }}</small>
+            <small class="tw:truncate tw:text-xs tw:text-[var(--bee-text-muted)]">{{ email }}</small>
           </span>
         </div>
       }
 
       @for (item of items; track item.id) {
         @if (item.action === 'logout') {
-          <button type="button" class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-slate-700 hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400" role="menuitem" (click)="requestLogout()">
+          <button type="button" class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-[var(--bee-text)] hover:tw:bg-[var(--bee-surface-muted)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]" role="menuitem" (click)="requestLogout()">
             <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(item.icon)" /></svg>
             <span>{{ item.label }}</span>
           </button>
         } @else if (item.route) {
-          <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:no-underline tw:transition-colors hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400" role="menuitem">
+          <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-[var(--bee-text)] tw:no-underline tw:transition-colors hover:tw:bg-[var(--bee-surface-muted)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]" role="menuitem">
             <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(item.icon)" /></svg>
             <span>{{ item.label }}</span>
           </a>
@@ -76,8 +77,8 @@ export class BeeNativeUserDropdownSlideComponent {
   @Input() open = false;
   @Input() classes = '';
   @Input() showIdentity = false;
-  @Input() initials = 'U';
-  @Input() name = 'User';
+  @Input() initials = '';
+  @Input() name = '';
   @Input() email = '';
   @Input() items: ReadonlyArray<BeeTemplateHeaderMenuItem> = [];
 
@@ -85,7 +86,7 @@ export class BeeNativeUserDropdownSlideComponent {
   @Output() routeRequested = new EventEmitter<string>();
   @Output() logout = new EventEmitter<void>();
 
-  constructor(private readonly elementRef: ElementRef<HTMLElement>) {}
+  constructor(private readonly elementRef: ElementRef<HTMLElement>, public readonly i18n: BeeI18nService) {}
 
   @HostListener('document:click', ['$event'])
   closeOutside(event: MouseEvent): void {
@@ -97,7 +98,30 @@ export class BeeNativeUserDropdownSlideComponent {
 
   @HostListener('document:keydown.escape')
   closeEscape(): void {
-    if (this.open) this.closed.emit();
+    if (this.open) {
+      this.closed.emit();
+      this.focusTrigger();
+    }
+  }
+
+  @HostListener('keydown', ['$event'])
+  onMenuKeydown(event: KeyboardEvent): void {
+    const menuItems = Array.from(this.elementRef.nativeElement.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    if (!menuItems.length) return;
+    const current = menuItems.indexOf(this.elementRef.nativeElement.ownerDocument.activeElement as HTMLElement);
+    let next: number | undefined;
+    if (event.key === 'ArrowDown') next = (current + 1 + menuItems.length) % menuItems.length;
+    else if (event.key === 'ArrowUp') next = (current - 1 + menuItems.length) % menuItems.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = menuItems.length - 1;
+    if (next !== undefined) {
+      event.preventDefault();
+      menuItems[next].focus();
+    }
+  }
+
+  private focusTrigger(): void {
+    this.elementRef.nativeElement.ownerDocument.querySelector<HTMLElement>('[data-user-menu-trigger]')?.focus();
   }
 
   iconPath(icon: BeeTemplateMenuIcon): string {
@@ -118,7 +142,7 @@ export class BeeNativeUserDropdownSlideComponent {
     return paths[icon] ?? paths.user;
   }
 
-  requestLogout(): void { this.logout.emit(); this.closed.emit(); }
+  requestLogout(): void { this.logout.emit(); this.closed.emit(); this.focusTrigger(); }
 
   navigate(route: string, event: MouseEvent): void {
     if (!route || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
