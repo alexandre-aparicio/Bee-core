@@ -11,7 +11,7 @@ import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../
   imports: [BeeNativeHeaderElementOutletComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bee-native-user-header tw:flex tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-3">
+    <div class="tw:flex tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-3">
       <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-3">
         @for (group of leftSlots; track group.id) {
           <div class="tw:relative tw:flex tw:min-w-0 tw:items-center">
@@ -46,9 +46,9 @@ import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../
   `,
 })
 export class BeeNativeUserHeaderComponent {
-  @Input() initials = 'U';
-  @Input() userName = 'User';
-  @Input() userRole = 'Member';
+  @Input() initials = '';
+  @Input() userName = '';
+  @Input() userRole = '';
   @Input() userEmail = '';
   @Input() avatarImageUrl = '';
   @Input() accessToken = '';
@@ -108,7 +108,7 @@ export class BeeNativeUserHeaderComponent {
   }
   private get avatarColorClass(): string {
     const palette = ['bee-avatar-color-1', 'bee-avatar-color-2', 'bee-avatar-color-3', 'bee-avatar-color-4', 'bee-avatar-color-5', 'bee-avatar-color-6'];
-    const seed = (this.initials || 'U').toUpperCase();
+    const seed = (this.initials || this.userName || 'user').toUpperCase();
     const hash = [...seed].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
     return palette[hash % palette.length];
   }
