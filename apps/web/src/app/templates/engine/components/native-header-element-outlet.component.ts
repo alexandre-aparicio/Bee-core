@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
 import type { ComponentRef, Type } from '@angular/core';
 import { nativeHeaderSlotDefinition } from '../native-element.registry';
 import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks, BeeNativeTemplateElementId } from '../native-element.registry';
@@ -10,7 +10,7 @@ import type { BeeTemplateHeaderElementConfig } from '../header-config.types';
   template: '<ng-container #host></ng-container>',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BeeNativeHeaderElementOutletComponent implements OnChanges, OnDestroy {
+export class BeeNativeHeaderElementOutletComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input({ required: true }) element!: BeeNativeTemplateElementId;
   @Input() group = '';
   @Input() config: BeeTemplateHeaderElementConfig = {};
@@ -22,8 +22,19 @@ export class BeeNativeHeaderElementOutletComponent implements OnChanges, OnDestr
   private componentRef?: ComponentRef<unknown>;
   private componentType?: Type<unknown>;
   private outputSubscriptions: Array<{ unsubscribe(): void }> = [];
+  private viewReady = false;
 
   ngOnChanges(_changes: SimpleChanges): void {
+    if (!this.viewReady) return;
+    this.renderElement();
+  }
+
+  ngAfterViewInit(): void {
+    this.viewReady = true;
+    this.renderElement();
+  }
+
+  private renderElement(): void {
     const definition = nativeHeaderSlotDefinition(this.element);
     if (!definition) {
       this.destroyComponent();
@@ -65,9 +76,9 @@ export class BeeNativeHeaderElementOutletComponent implements OnChanges, OnDestr
   private destroyComponent(): void {
     for (const subscription of this.outputSubscriptions) subscription.unsubscribe();
     this.outputSubscriptions = [];
-    this.componentRef?.destroy();
+    if (this.host) this.host.clear();
+    else this.componentRef?.destroy();
     this.componentRef = undefined;
     this.componentType = undefined;
-    this.host?.clear();
   }
 }
