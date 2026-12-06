@@ -28,7 +28,7 @@ interface NotificationRequestContext {
   template: `
     @if (open) {
       <section
-        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:flex tw:max-h-[calc(100dvh-2rem)] tw:w-[min(24rem,calc(100vw-2rem))] tw:flex-col tw:overflow-hidden tw:rounded-2xl tw:border tw:border-slate-200 tw:bg-white tw:text-slate-900 tw:shadow-xl tw:shadow-slate-900/10 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
+        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:flex tw:max-h-[calc(100dvh-2rem)] tw:w-[min(24rem,calc(100vw-2rem))] tw:flex-col tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:text-slate-900 tw:shadow-lg tw:shadow-slate-900/10 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
         role="dialog" aria-label="Notifications">
 
         <header class="tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-slate-200 tw:px-4 tw:py-3 tw:dark:border-slate-700">
@@ -51,7 +51,7 @@ interface NotificationRequestContext {
         </header>
 
         @if (error) {
-          <div class="tw:mx-3 tw:mt-3 tw:rounded-xl tw:border tw:border-red-200 tw:bg-red-50 tw:px-3 tw:py-2 tw:text-xs tw:text-red-700 tw:dark:border-red-900/60 tw:dark:bg-red-950/30 tw:dark:text-red-300" role="alert">
+          <div class="tw:mx-3 tw:mt-3 tw:rounded-lg tw:border tw:border-red-200 tw:bg-red-50 tw:px-3 tw:py-2 tw:text-xs tw:text-red-700 tw:dark:border-red-900/60 tw:dark:bg-red-950/30 tw:dark:text-red-300" role="alert">
             {{ error | beeT }}
           </div>
         }
@@ -61,9 +61,9 @@ interface NotificationRequestContext {
             <p class="tw:text-sm tw:text-slate-500 tw:dark:text-slate-400">{{ 'notifications:loading' | beeT }}</p>
           </div>
         } @else if (notifications.length) {
-          <ul class="tw:min-h-0 tw:max-h-[min(60vh,28rem)] tw:flex-1 tw:flex-col tw:gap-2 tw:overflow-x-hidden tw:overflow-y-auto tw:overscroll-contain tw:bg-slate-50/70 tw:p-3 tw:dark:bg-slate-950/40">
+          <ul class="tw:flex tw:min-h-0 tw:max-h-[min(60vh,28rem)] tw:flex-1 tw:flex-col tw:gap-2 tw:overflow-x-hidden tw:overflow-y-auto tw:overscroll-contain tw:bg-slate-50/70 tw:p-3 tw:dark:bg-slate-950/40">
             @for (notification of notifications; track notification.id) {
-              <li class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:shadow-xs tw:transition-colors hover:tw:bg-slate-50 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:hover:bg-slate-800/80"
+              <li class="tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:shadow-xs tw:transition-colors hover:tw:bg-slate-50 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:hover:bg-slate-800/80"
                   [class.tw:border-blue-200]="!notification.readAt"
                   [class.tw:bg-blue-50/40]="!notification.readAt"
                   [class.tw:dark:border-blue-900/60]="!notification.readAt"
@@ -91,7 +91,7 @@ interface NotificationRequestContext {
           </ul>
           <footer class="tw:shrink-0 tw:border-t tw:border-slate-200 tw:bg-white tw:p-3 tw:dark:border-slate-700 tw:dark:bg-slate-900">
             <button type="button"
-              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
+              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
               (click)="showAllRequested.emit('/dashboard/notifications')">
               {{ 'notifications:showAll' | beeT }}
               <span aria-hidden="true">→</span>
