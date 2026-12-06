@@ -96,6 +96,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
   private retry?: ReturnType<typeof setTimeout>;
   private retryAttempt = 0;
   private connecting = false;
+  private reloadPending = false;
   private stopped = false;
   private generation = 0;
   private readonly requestControllers = new Set<AbortController>();
@@ -113,6 +114,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       this.closeSocket();
       this.retryAttempt = 0;
       this.connecting = false;
+      this.reloadPending = false;
       this.stopped = false;
       this.loading = false;
       this.markingAll = false;
@@ -172,7 +174,11 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
   }
 
   async load(): Promise<void> {
-    if (!this.accessToken || this.loading) return;
+    if (!this.accessToken) return;
+    if (this.loading) {
+      this.reloadPending = true;
+      return;
+    }
     const context = this.beginRequest();
     this.loading = true;
     this.error = '';
@@ -202,6 +208,10 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       if (this.isCurrent(context)) {
         this.loading = false;
         this.changeDetector.markForCheck();
+        if (this.reloadPending) {
+          this.reloadPending = false;
+          void this.load();
+        }
       }
     }
   }
