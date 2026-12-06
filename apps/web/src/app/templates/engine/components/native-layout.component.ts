@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, Input, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
 import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.service';
@@ -76,6 +76,11 @@ export class BeeNativeTemplateLayoutComponent implements OnDestroy {
 
   get isSidebarExpanded(): boolean {
     return this.isMobileViewport ? this.mobileSidebarOpen : !this.sidebarCollapsed || this.sidebarHoverExpanded;
+  }
+
+  @HostListener('window:resize')
+  onViewportResize(): void {
+    if (!this.isMobileViewport) this.closeMobileSidebar();
   }
 
   toggleSidebar(): void { this.sidebarState.toggle(); }
