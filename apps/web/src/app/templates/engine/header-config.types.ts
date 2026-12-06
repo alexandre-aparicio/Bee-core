@@ -29,8 +29,20 @@ export interface BeeTemplateHeaderElementConfig {
 }
 
 export type BeeTemplateHeaderCompositionId = 'header-sidebar-toggle' | 'header-sidebar-edge-toggle';
+export type BeeTemplateHeaderSlotName = 'left' | 'center' | 'right';
+
+export interface BeeTemplateHeaderSlotElement {
+  element: BeeNativeTemplateElementId;
+  /** Elements sharing a group share one open/close state (e.g. avatar + its dropdown). */
+  group?: string;
+  config?: BeeTemplateHeaderElementConfig;
+}
+
+export type BeeTemplateHeaderSlots = Partial<Record<BeeTemplateHeaderSlotName, BeeTemplateHeaderSlotElement[]>>;
 
 export interface BeeTemplateHeaderConfig {
   composition: BeeTemplateHeaderCompositionId;
-  elements: Partial<Record<BeeNativeTemplateElementId, BeeTemplateHeaderElementConfig>>;
+  slots: BeeTemplateHeaderSlots;
+  /** @deprecated Migrate package templates to slots. Kept temporarily for third-party compatibility. */
+  elements?: Partial<Record<BeeNativeTemplateElementId, BeeTemplateHeaderElementConfig>>;
 }
