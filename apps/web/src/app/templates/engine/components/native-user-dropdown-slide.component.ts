@@ -32,12 +32,12 @@ import { BeeI18nService } from '../../../i18n/bee-i18n.service';
 
       @for (item of items; track item.id) {
         @if (item.action === 'logout') {
-          <button type="button" class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-[var(--bee-text)] hover:tw:bg-[var(--bee-surface-muted)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]" role="menuitem" (click)="requestLogout()">
+          <button type="button" class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-[var(--bee-text)] hover:tw:bg-[var(--bee-surface-hover)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]" role="menuitem" (click)="requestLogout()">
             <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(item.icon)" /></svg>
             <span>{{ item.label }}</span>
           </button>
         } @else if (item.route) {
-          <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-[var(--bee-text)] tw:no-underline tw:transition-colors hover:tw:bg-[var(--bee-surface-muted)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]" role="menuitem">
+          <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-[var(--bee-text)] tw:no-underline tw:transition-colors hover:tw:bg-[var(--bee-surface-hover)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]" role="menuitem">
             <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(item.icon)" /></svg>
             <span>{{ item.label }}</span>
           </a>
