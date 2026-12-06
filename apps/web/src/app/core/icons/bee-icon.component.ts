@@ -40,9 +40,8 @@ const ICONS: Record<string, string> = {
     lucideSettings, lucideShieldCheck, lucideSun, lucideUsers, lucideUsersRound,
     lucideWorkflow, lucideSearch, lucideRefreshCw, lucidePlus, lucideClock, lucideCalendarDays, lucideHistory, lucideClipboardList
   })],
-  template: '<ng-icon [name]="resolvedIcon" [size]="size" [strokeWidth]="strokeWidth"></ng-icon>',
-  changeDetection: ChangeDetectionStrategy.Eager,
-  styles: [':host{display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:none}ng-icon{display:inline-flex;align-items:center;justify-content:center;}']
+  template: '<span class="tw:inline-flex tw:items-center tw:justify-center tw:leading-none tw:flex-none"><ng-icon [name]="resolvedIcon" [size]="size" [strokeWidth]="strokeWidth"></ng-icon></span>',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class BeeIconComponent {
   @Input() name = 'help';
