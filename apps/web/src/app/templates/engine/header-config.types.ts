@@ -8,28 +8,8 @@ export type BeeTemplateMenuIcon =
 
 export type BeeTemplateHeaderMenuItem = BeeCoreUserMenuItem & { icon: BeeTemplateMenuIcon };
 
-export interface BeeTemplateHeaderElementPresentation {
-  /** Root panel layout and surface classes. */
-  root?: string;
-  /** Open/closed transition state classes. */
-  open?: string;
-  closed?: string;
-  /** Optional identity block and its child classes. */
-  identity?: string;
-  avatar?: string;
-  identityContent?: string;
-  name?: string;
-  email?: string;
-  /** Shared menu row classes for links and actions. */
-  item?: string;
-  /** Icon size passed to the shared icon library. */
-  iconSize?: string;
-}
-
 export interface BeeTemplateHeaderElementConfig {
   classes?: string;
-  /** Template-owned visual classes for elements that support presentation slots. */
-  presentation?: BeeTemplateHeaderElementPresentation;
   route?: string;
   profileIcon?: BeeTemplateMenuIcon;
   logoutIcon?: BeeTemplateMenuIcon;
