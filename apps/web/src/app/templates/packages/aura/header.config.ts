@@ -18,11 +18,12 @@ export const AURA_HEADER_CONFIG: BeeTemplateHeaderConfig = {
       {
         id: 'user-menu',
         elements: [
-          { element: 'user-avatar-identity', group: 'user-menu', config: { classes: 'tw:border-blue-200 tw:bg-blue-50 tw:text-blue-700' } },
+          { element: 'user-avatar-identity', group: 'user-menu', config: { classes: 'bee-header-avatar--aura' } },
           {
             element: 'user-dropdown-slide',
             group: 'user-menu',
             config: {
+              classes: 'bee-header-dropdown--aura aura-surface',
               showIdentity: true,
               menuItemIds: ['profile', 'tenant-profile', 'sign-out'],
               menuIcons: {
