@@ -41,7 +41,7 @@ import { BeeI18nService } from '../../../i18n/bee-i18n.service';
         @if (item.action === 'logout') {
           <button
             type="button"
-            class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600"
+            class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600 active:tw:bg-slate-100 tw:dark:active:bg-slate-700"
             role="menuitem"
             (click)="requestLogout()"
           >
@@ -52,10 +52,10 @@ import { BeeI18nService } from '../../../i18n/bee-i18n.service';
           <a
             [href]="item.route"
             (click)="navigate(item.route, $event)"
-            class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 tw:no-underline tw:transition-colors hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600"
+            class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 tw:no-underline tw:transition-colors hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600 active:tw:bg-slate-100 tw:dark:active:bg-slate-700"
             role="menuitem"
           >
-            <bee-icon [name]="item.icon" [size]="iconSize" />
+            <bee-icon [name]="item.icon" size="16px" />
             <span>{{ item.label }}</span>
           </a>
         }
