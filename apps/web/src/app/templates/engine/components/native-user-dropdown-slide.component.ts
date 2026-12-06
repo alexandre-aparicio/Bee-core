@@ -46,7 +46,7 @@ import { BeeI18nService } from '../../../i18n/bee-i18n.service';
           </button>
         } @else if (item.route) {
           <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:dark:text-slate-200 tw:no-underline tw:transition-colors hover:tw:bg-slate-50 tw:dark:hover:bg-slate-800 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600" role="menuitem">
-            <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(item.icon)" /></svg>
+            <bee-icon [name]="item.icon" size="16px" />
             <span>{{ item.label }}</span>
           </a>
         }
