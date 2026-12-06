@@ -16,8 +16,7 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
       <div class="tw:flex tw:min-h-[calc(100vh-64px)] tw:min-w-0 tw:items-stretch max-[767px]:tw:block max-[767px]:tw:min-h-[calc(100vh-60px)]">
         <aside
           id="bee-native-sidebar"
-          [class]="sidebarClasses"
-          [class.tw:hidden]="!sidebarEnabled"
+          [class]="sidebarClasses + (sidebarEnabled ? '' : ' tw:hidden')"
           [attr.aria-label]="'nav.mainNavigation' | beeT">
           <ng-content select="[beeNativeSidebar]"></ng-content>
         </aside>
