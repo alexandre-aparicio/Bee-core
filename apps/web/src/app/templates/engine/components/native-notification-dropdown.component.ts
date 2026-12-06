@@ -28,10 +28,10 @@ interface NotificationRequestContext {
   template: `
     @if (open) {
       <section
-        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[min(24rem,calc(100vw-2rem))] tw:overflow-hidden tw:rounded-2xl tw:border tw:border-slate-200 tw:bg-white tw:text-slate-900 tw:shadow-xl tw:shadow-slate-900/10 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
+        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:flex tw:max-h-[calc(100dvh-2rem)] tw:w-[min(24rem,calc(100vw-2rem))] tw:flex-col tw:overflow-hidden tw:rounded-2xl tw:border tw:border-slate-200 tw:bg-white tw:text-slate-900 tw:shadow-xl tw:shadow-slate-900/10 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
         role="dialog" aria-label="Notifications">
 
-        <header class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-slate-200 tw:px-4 tw:py-3 tw:dark:border-slate-700">
+        <header class="tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-slate-200 tw:px-4 tw:py-3 tw:dark:border-slate-700">
           <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2">
             <h2 class="tw:text-sm tw:font-semibold tw:tracking-tight">{{ 'notifications:title' | beeT }}</h2>
             @if (unreadCount > 0) {
@@ -61,7 +61,7 @@ interface NotificationRequestContext {
             <p class="tw:text-sm tw:text-slate-500 tw:dark:text-slate-400">{{ 'notifications:loading' | beeT }}</p>
           </div>
         } @else if (notifications.length) {
-          <ul class="tw:flex tw:max-h-96 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:bg-slate-50/70 tw:p-3 tw:dark:bg-slate-950/40">
+          <ul class="tw:min-h-0 tw:max-h-[min(60vh,28rem)] tw:flex-1 tw:flex-col tw:gap-2 tw:overflow-x-hidden tw:overflow-y-auto tw:overscroll-contain tw:bg-slate-50/70 tw:p-3 tw:dark:bg-slate-950/40">
             @for (notification of notifications; track notification.id) {
               <li class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:shadow-xs tw:transition-colors hover:tw:bg-slate-50 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:hover:bg-slate-800/80"
                   [class.tw:border-blue-200]="!notification.readAt"
@@ -88,15 +88,15 @@ interface NotificationRequestContext {
                 </div>
               </li>
             }
-            <li class="tw:pt-1">
-              <button type="button"
-                class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
-                (click)="showAllRequested.emit('/dashboard/notifications')">
-                {{ 'notifications:showAll' | beeT }}
-                <span aria-hidden="true">→</span>
-              </button>
-            </li>
           </ul>
+          <footer class="tw:shrink-0 tw:border-t tw:border-slate-200 tw:bg-white tw:p-3 tw:dark:border-slate-700 tw:dark:bg-slate-900">
+            <button type="button"
+              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
+              (click)="showAllRequested.emit('/dashboard/notifications')">
+              {{ 'notifications:showAll' | beeT }}
+              <span aria-hidden="true">→</span>
+            </button>
+          </footer>
         } @else if (!loading) {
           <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:px-4 tw:py-10 tw:text-center">
             <span class="tw:flex tw:size-11 tw:items-center tw:justify-center tw:rounded-full tw:bg-slate-100 tw:text-slate-500 tw:dark:bg-slate-800 tw:dark:text-slate-400" aria-hidden="true">
