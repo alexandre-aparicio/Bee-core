@@ -28,7 +28,6 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
                     type="button"
                     class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
                     [ngClass]="collapsed ? 'tw:justify-center tw:px-0' : 'tw:justify-start tw:gap-3 tw:px-3'"
-                    [class.active]="activeSection === item.id"
                     [attr.data-active]="activeSection === item.id ? 'true' : null"
                     [attr.aria-label]="collapsed ? item.label : null"
                     [attr.title]="collapsed ? item.label : null"
@@ -42,7 +41,6 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
                     type="button"
                     class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
                     [ngClass]="collapsed ? 'tw:justify-center tw:px-0' : 'tw:justify-between tw:gap-3 tw:px-3'"
-                    [class.active]="isActive(item)"
                     [attr.data-active]="isActive(item) ? 'true' : null"
                     [attr.aria-label]="collapsed ? item.label : null"
                     [attr.title]="collapsed ? item.label : null"
@@ -74,7 +72,6 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
                         <button
                           type="button"
                           class="tw:flex tw:min-h-9 tw:w-full tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-1.5 tw:text-left tw:text-[13px] tw:text-slate-600 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-medium"
-                          [class.active]="activeSection === child.id"
                           [attr.data-active]="activeSection === child.id ? 'true' : null"
                           [attr.aria-current]="activeSection === child.id ? 'page' : null"
                           [attr.title]="child.description || null"
@@ -119,7 +116,7 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
       }
     </nav>
   `,
-  styles: [`:host { display: block; min-width: 0; }`],
+  host: { class: "tw:block tw:min-w-0" },
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class BeeNativeSidebarHoverNavigationComponent implements OnChanges {
