@@ -1,15 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { BeeNativeHeaderFullscreenToggleComponent } from './native-header-fullscreen-toggle.component';
-import { BeeNativeThemeModeToggleComponent } from './native-theme-mode-toggle.component';
-import { BeeNativeNotificationBellComponent } from './native-notification-bell.component';
-import { BeeNativeNotificationDropdownComponent, type BeeNativeNotification } from './native-notification-dropdown.component';
-import { BeeNativeUserAvatarComponent } from './native-user-avatar.component';
-import { BeeNativeUserAvatarIdentityComponent } from './native-user-avatar-identity.component';
-import { BeeNativeUserDropdownComponent } from './native-user-dropdown.component';
-import { BeeNativeUserDropdownSlideComponent } from './native-user-dropdown-slide.component';
-import { BeeNativeUserDropdownPanelComponent } from './native-user-dropdown-panel.component';
+import { BeeNativeHeaderElementOutletComponent } from './native-header-element-outlet.component';
 import { BeeTemplateEngine } from '../../template-engine.service';
-import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
+import type { BeeTemplateHeaderMenuItem, BeeTemplateHeaderSlotGroup } from '../header-config.types';
+import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../native-element.registry';
 
 const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
   { id: 'profile', label: 'Profile', route: '/dashboard/profile', icon: 'circle-user' },
@@ -20,54 +13,33 @@ const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
 @Component({
   selector: 'bee-native-user-header',
   standalone: true,
-  imports: [BeeNativeHeaderFullscreenToggleComponent, BeeNativeThemeModeToggleComponent, BeeNativeNotificationBellComponent, BeeNativeNotificationDropdownComponent, BeeNativeUserAvatarComponent,
-    BeeNativeUserAvatarIdentityComponent, BeeNativeUserDropdownComponent,
-    BeeNativeUserDropdownSlideComponent, BeeNativeUserDropdownPanelComponent],
+  imports: [BeeNativeHeaderElementOutletComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="bee-native-user-header tw:flex tw:w-full tw:items-center tw:justify-end tw:gap-3">
-      @if (themeModeConfig) {
-        <bee-native-theme-mode-toggle />
-      }
-      @if (notificationsEnabled) {
-        <div class="tw:relative tw:flex tw:items-center">
-          <bee-native-notification-bell [unreadCount]="unreadNotificationCount" [open]="notificationsOpen" (toggleRequested)="toggleNotifications()" />
-          <bee-native-notification-dropdown [open]="notificationsOpen" [accessToken]="accessToken" [tenantId]="tenantId"
-            (closed)="notificationsOpen = false" (unreadCountChange)="unreadNotificationCount = $event"
-            (notificationSelected)="selectNotification($event)" />
-        </div>
-      }
-      @if (fullscreenConfig) {
-        <bee-native-header-fullscreen-toggle [classes]="fullscreenConfig.classes ?? ''" />
-      }
-      <div class="tw:relative tw:flex tw:min-w-0 tw:items-center tw:justify-start">
-        @if (avatarConfig) {
-          <bee-native-user-avatar [initials]="initials" [name]="userName" [imageUrl]="avatarImageUrl"
-            [classes]="avatarConfig.classes ?? ''" [colorClass]="avatarColorClass" [expanded]="menuOpen"
-            (activate)="toggleMenu()" />
-        }
-        @if (identityAvatarConfig) {
-          <bee-native-user-avatar-identity [initials]="initials" [name]="userName" [role]="userRole"
-            [imageUrl]="avatarImageUrl" [classes]="identityAvatarConfig.classes ?? ''"
-            [colorClass]="avatarColorClass" [expanded]="menuOpen" (activate)="toggleMenu()" />
-        }
-        @if (panelDropdownConfig) {
-          <bee-native-user-dropdown-panel [open]="menuOpen" (closed)="menuOpen = false"
-            (routeRequested)="routeRequested.emit($event)" (logout)="requestLogout()" />
-        }
-        @if (slideDropdownConfig) {
-          <bee-native-user-dropdown-slide [open]="menuOpen" [classes]="slideDropdownConfig.classes ?? ''" [showIdentity]="slideDropdownConfig.showIdentity ?? false"
-            [profileIcon]="slideDropdownConfig.profileIcon" [menuIcons]="slideDropdownConfig.menuIcons ?? {}" [logoutIcon]="slideDropdownConfig.logoutIcon ?? 'log-out'"
-            [initials]="initials" [name]="userName" [email]="userEmail" [items]="menuItems"
-            (closed)="menuOpen = false" (routeRequested)="routeRequested.emit($event)" (logout)="requestLogout()" />
-        }
-        @if (standardDropdownConfig) {
-          <bee-native-user-dropdown [open]="menuOpen" [classes]="standardDropdownConfig.classes ?? ''"
-            [items]="menuItems" (closed)="menuOpen = false"
-            (routeRequested)="routeRequested.emit($event)" (logout)="requestLogout()" />
-        }
+    <div class="bee-native-user-header tw:flex tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-3">
+      <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-3">
+        @for (group of leftSlots; track group.id) { <ng-container *ngTemplateOutlet="slotGroup; context: { $implicit: group }" /> }
+      </div>
+      <div class="tw:flex tw:min-w-0 tw:items-center tw:justify-center tw:gap-3">
+        @for (group of centerSlots; track group.id) { <ng-container *ngTemplateOutlet="slotGroup; context: { $implicit: group }" /> }
+      </div>
+      <div class="tw:flex tw:min-w-0 tw:items-center tw:justify-end tw:gap-3">
+        @for (group of rightSlots; track group.id) { <ng-container *ngTemplateOutlet="slotGroup; context: { $implicit: group }" /> }
       </div>
     </div>
+    <ng-template #slotGroup let-group>
+      <div class="tw:relative tw:flex tw:min-w-0 tw:items-center">
+        @for (item of group.elements; track item.element) {
+          <bee-native-header-element-outlet
+            [element]="item.element"
+            [group]="item.group ?? group.id"
+            [config]="item.config ?? {}"
+            [context]="headerContext"
+            [open]="isGroupOpen(item.group ?? group.id)"
+            [callbacks]="outletCallbacks" />
+        }
+      </div>
+    </ng-template>
   `,
 })
 export class BeeNativeUserHeaderComponent {
@@ -80,48 +52,68 @@ export class BeeNativeUserHeaderComponent {
   @Input() tenantId = '';
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
-  @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
-  menuOpen = false;
-  notificationsOpen = false;
-  unreadNotificationCount = 0;
+
+  private activeGroup = '';
+  private unreadNotificationCount = 0;
 
   constructor(readonly templates: BeeTemplateEngine) {}
 
-  get avatarColorClass(): string {
+  get leftSlots(): BeeTemplateHeaderSlotGroup[] { return this.templates.headerSlots().left ?? []; }
+  get centerSlots(): BeeTemplateHeaderSlotGroup[] { return this.templates.headerSlots().center ?? []; }
+  get rightSlots(): BeeTemplateHeaderSlotGroup[] { return this.templates.headerSlots().right ?? []; }
+
+  get headerContext(): BeeNativeHeaderContext {
+    return {
+      initials: this.initials,
+      name: this.userName,
+      role: this.userRole,
+      email: this.userEmail,
+      imageUrl: this.avatarImageUrl,
+      colorClass: this.avatarColorClass,
+      accessToken: this.accessToken,
+      tenantId: this.tenantId,
+      menuItems: BASE_USER_MENU_ITEMS,
+      unreadCount: this.unreadNotificationCount
+    };
+  }
+
+  get outletCallbacks(): BeeNativeHeaderOutletCallbacks {
+    return {
+      toggleGroup: group => this.toggleGroup(group),
+      closeGroup: group => this.closeGroup(group),
+      routeRequested: route => this.routeRequested.emit(route),
+      logout: () => this.requestLogout(),
+      unreadCountChange: count => { this.unreadNotificationCount = count; },
+      notificationSelected: notification => this.selectNotification(notification)
+    };
+  }
+
+  private isGroupOpen(group: string): boolean { return !!group && this.activeGroup === group; }
+
+  private toggleGroup(group: string): void {
+    if (group) this.activeGroup = this.activeGroup === group ? '' : group;
+  }
+
+  private closeGroup(group: string): void {
+    if (this.activeGroup === group) this.activeGroup = '';
+  }
+
+  private selectNotification(value: unknown): void {
+    this.activeGroup = '';
+    const notification = value as { action?: { route?: string } } | null;
+    const route = notification?.action?.route;
+    if (typeof route === 'string' && route.startsWith('/') && !route.startsWith('//')) this.routeRequested.emit(route);
+  }
+
+  private requestLogout(): void {
+    this.activeGroup = '';
+    this.logoutRequested.emit();
+  }
+
+  private get avatarColorClass(): string {
     const palette = ['bee-avatar-color-1', 'bee-avatar-color-2', 'bee-avatar-color-3', 'bee-avatar-color-4', 'bee-avatar-color-5', 'bee-avatar-color-6'];
     const seed = (this.initials || 'U').toUpperCase();
     const hash = [...seed].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
     return palette[hash % palette.length];
   }
-
-  get themeModeConfig() { return this.templates.headerElementConfig('theme-mode-toggle'); }
-  get notificationBellConfig() { return this.templates.headerElementConfig('notification-bell'); }
-  get notificationDropdownConfig() { return this.templates.headerElementConfig('notification-dropdown'); }
-  get notificationsEnabled(): boolean {
-    return this.templates.getActive('dashboard').id === 'aura'
-      && !!this.notificationBellConfig
-      && !!this.notificationDropdownConfig;
-  }
-  get fullscreenConfig() { return this.templates.headerElementConfig('header-fullscreen-toggle'); }
-  get avatarConfig() { return this.templates.headerElementConfig('user-avatar'); }
-  get identityAvatarConfig() { return this.templates.headerElementConfig('user-avatar-identity'); }
-  get panelDropdownConfig() { return this.templates.headerElementConfig('user-dropdown-panel'); }
-  get slideDropdownConfig() { return this.templates.headerElementConfig('user-dropdown-slide'); }
-  get standardDropdownConfig() { return this.templates.headerElementConfig('user-dropdown'); }
-  get menuItems(): BeeTemplateHeaderMenuItem[] { return BASE_USER_MENU_ITEMS; }
-
-  toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
-    if (this.menuOpen) this.notificationsOpen = false;
-  }
-  toggleNotifications(): void {
-    this.notificationsOpen = !this.notificationsOpen;
-    if (this.notificationsOpen) this.menuOpen = false;
-  }
-  selectNotification(notification: BeeNativeNotification): void {
-    this.notificationsOpen = false;
-    this.notificationSelected.emit(notification);
-    if (notification.action?.route?.startsWith('/') && !notification.action.route.startsWith('//')) this.routeRequested.emit(notification.action.route);
-  }
-  requestLogout(): void { this.menuOpen = false; this.notificationsOpen = false; this.logoutRequested.emit(); }
 }
