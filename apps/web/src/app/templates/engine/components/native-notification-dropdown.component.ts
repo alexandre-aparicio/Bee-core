@@ -46,11 +46,11 @@ interface NotificationRequestContext {
         @if (loading && notifications.length === 0) {
           <p class="tw:px-4 tw:py-8 tw:text-center tw:text-sm tw:text-slate-500">{{ 'notifications:loading' | beeT }}</p>
         } @else if (notifications.length) {
-          <ul class="tw:max-h-96 tw:overflow-y-auto">
+          <ul class="tw:flex tw:max-h-96 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:bg-slate-50 tw:p-2 tw:dark:bg-slate-950">
             @for (notification of notifications; track notification.id) {
-              <li class="tw:border-b tw:border-slate-100 last:tw:border-0 tw:dark:border-slate-800">
-                <div class="tw:flex tw:items-start tw:gap-2 tw:px-4 tw:py-3" [class.tw:bg-slate-50]="!notification.readAt" [class.tw:dark:bg-slate-800/60]="!notification.readAt">
-                  <button type="button" class="tw:flex tw:min-w-0 tw:flex-1 tw:gap-3 tw:text-left tw:focus-visible:tw:rounded-sm tw:focus-visible:tw:outline-2 tw:focus-visible:tw:outline-offset-2 tw:focus-visible:tw:outline-blue-600"
+              <li class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:shadow-sm tw:dark:border-slate-700 tw:dark:bg-slate-900">
+                <div class="tw:flex tw:items-start tw:gap-2 tw:px-3 tw:py-3" [class.tw:bg-slate-50]="!notification.readAt" [class.tw:dark:bg-slate-800/60]="!notification.readAt">
+                  <button type="button" class="tw:flex tw:min-w-0 tw:flex-1 tw:gap-3 tw:rounded-lg tw:p-1 tw:text-left tw:transition-colors hover:tw:bg-slate-50 tw:dark:hover:tw:bg-slate-800/70 tw:focus-visible:tw:rounded-sm tw:focus-visible:tw:outline-2 tw:focus-visible:tw:outline-offset-2 tw:focus-visible:tw:outline-blue-600"
                     (click)="openItem(notification)">
                     <span class="tw:mt-1 tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-blue-600" [class.tw:invisible]="!!notification.readAt" aria-hidden="true"></span>
                     <span class="tw:min-w-0 tw:flex-1">
@@ -61,12 +61,18 @@ interface NotificationRequestContext {
                     </span>
                   </button>
                   @if (notification.action?.label) {
-                    <button type="button" class="tw:shrink-0 tw:rounded tw:px-2 tw:py-1 tw:text-xs tw:font-medium tw:text-blue-700 hover:tw:bg-blue-50 focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-blue-300 tw:dark:hover:tw:bg-blue-950"
+                    <button type="button" class="tw:shrink-0 tw:rounded-md tw:px-2 tw:py-1.5 tw:text-xs tw:font-medium tw:text-blue-700 hover:tw:bg-blue-50 focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-blue-300 tw:dark:hover:tw:bg-blue-950"
                       (click)="openItem(notification)">{{ notification.action.label }}</button>
                   }
                 </div>
               </li>
             }
+          </ul>
+          <li class="tw:px-2 tw:pb-1 tw:pt-1">
+            <button type="button"
+              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-3 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-blue-700 tw:transition-colors hover:tw:bg-blue-50 focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-blue-300 tw:dark:hover:tw:bg-slate-800"
+              (click)="showAllRequested.emit('/dashboard/notifications')">{{ 'notifications:showAll' | beeT }}</button>
+          </li>
           </ul>
         } @else if (!loading) {
           <div class="tw:px-4 tw:py-8 tw:text-center">
@@ -85,6 +91,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
   @Output() closed = new EventEmitter<void>();
   @Output() unreadCountChange = new EventEmitter<number>();
   @Output() notificationSelected = new EventEmitter<BeeNativeNotification>();
+  @Output() showAllRequested = new EventEmitter<string>();
 
   notifications: BeeNativeNotification[] = [];
   unreadCount = 0;
@@ -187,14 +194,14 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
     try {
       const headers = this.authHeaders(context);
       const [listResponse, countResponse] = await Promise.all([
-        fetch('/api/notifications?limit=30', { headers, signal: context.controller.signal }),
+        fetch('/api/notifications?limit=10', { headers, signal: context.controller.signal }),
         fetch('/api/notifications/unread-count', { headers, signal: context.controller.signal })
       ]);
       if (!listResponse.ok || !countResponse.ok) throw new Error('notifications:loadFailed');
       const [list, count] = await Promise.all([listResponse.json(), countResponse.json()]);
       if (!this.isCurrent(context)) return;
 
-      this.notifications = Array.isArray(list.notifications) ? list.notifications : [];
+      this.notifications = Array.isArray(list.notifications) ? list.notifications.slice(0, 10) : [];
       this.knownNotificationIds.clear();
       for (const notification of this.notifications) this.knownNotificationIds.add(notification.id);
       this.unreadCount = Number(count.count) || 0;
