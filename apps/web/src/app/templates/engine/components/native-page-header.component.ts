@@ -23,19 +23,25 @@ export class BeeNativePageHeaderContainerComponent {}
   imports: [CommonModule, BeeNativePageHeaderContainerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <bee-native-page-header-container>
-      @if (breadcrumbComponent) {
-        <ng-container *ngComponentOutlet="breadcrumbComponent; inputs: breadcrumbInputs"></ng-container>
-      }
-      @if (headingComponent) {
-        <ng-container *ngComponentOutlet="headingComponent; inputs: headingInputs"></ng-container>
-      }
-    </bee-native-page-header-container>
+    @if (hasElements) {
+      <bee-native-page-header-container>
+        @if (breadcrumbComponent) {
+          <ng-container *ngComponentOutlet="breadcrumbComponent; inputs: breadcrumbInputs"></ng-container>
+        }
+        @if (headingComponent) {
+          <ng-container *ngComponentOutlet="headingComponent; inputs: headingInputs"></ng-container>
+        }
+      </bee-native-page-header-container>
+    }
   `,
 })
 export class BeeNativePageHeaderComponent {
   @Input({ required: true }) page!: BeeNativePageHeaderContext;
   @Input() config: BeeTemplatePageHeaderConfig = DEFAULT_PAGE_HEADER_CONFIG;
+
+  get hasElements(): boolean {
+    return Boolean(this.config.elements.breadcrumb || this.config.elements.heading);
+  }
 
   get breadcrumbComponent() {
     const id = this.config.elements.breadcrumb;
