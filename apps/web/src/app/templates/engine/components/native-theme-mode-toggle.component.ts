@@ -12,13 +12,13 @@ import { BeeTemplateEngine } from '../../template-engine.service';
   template: `
     <button
       type="button"
-      class="bee-native-theme-mode-toggle tw:inline-flex tw:items-center tw:justify-center"
+      class="tw:inline-flex tw:h-[38px] tw:w-[38px] tw:flex-[0_0_38px] tw:items-center tw:justify-center tw:rounded-[11px] tw:border tw:border-[var(--bee-border,_#dbe2ea)] tw:bg-[var(--bee-surface,_#fff)] tw:p-0 tw:text-[var(--bee-text,_#172033)] tw:transition-[background-color,border-color,color,transform] tw:duration-150 hover:tw:border-[var(--bee-accent,_currentColor)] hover:tw:bg-[color-mix(in_srgb,var(--bee-accent,_currentColor)_8%,var(--bee-surface,_#fff))] active:tw:scale-[0.96] focus-visible:tw:outline focus-visible:tw:outline-2 focus-visible:tw:outline-[var(--bee-accent,_currentColor)] focus-visible:tw:outline-offset-[3px] motion-reduce:tw:transition-none"
       [attr.aria-label]="mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.title]="mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.aria-pressed]="mode === 'dark'"
       (click)="toggleMode()">
       @if (mode === 'dark') {
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <svg class="tw:h-[18px] tw:w-[18px] tw:fill-none tw:stroke-current tw:[stroke-width:1.8] tw:[stroke-linecap:round] tw:[stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <circle cx="12" cy="12" r="4"></circle>
           <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
         </svg>
@@ -29,7 +29,6 @@ import { BeeTemplateEngine } from '../../template-engine.service';
       }
     </button>
   `,
-  styleUrls: ['./native-theme-mode-toggle.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class BeeNativeThemeModeToggleComponent {
