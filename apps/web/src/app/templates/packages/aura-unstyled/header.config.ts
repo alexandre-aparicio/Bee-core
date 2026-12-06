@@ -11,7 +11,7 @@ export const AURA_UNSTYLED_HEADER_CONFIG: BeeTemplateHeaderConfig = {
         id: 'user-menu',
         elements: [
           { element: 'user-avatar-identity', group: 'user-menu' },
-          { element: 'user-dropdown-slide', group: 'user-menu', config: { showIdentity: true, menuItemIds: ['profile', 'tenant-profile', 'sign-out'] } }
+          { element: 'user-dropdown-panel', group: 'user-menu', config: { menuItemIds: ['profile', 'tenant-profile', 'sign-out'] } }
         ]
       }
     ]
