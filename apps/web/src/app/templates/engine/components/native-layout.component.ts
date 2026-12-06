@@ -27,14 +27,18 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
         </section>
       </div>
 
-      @if (mobileSidebarOpen && sidebarEnabled) {
-        <button
-          type="button"
-          class="tw:fixed tw:inset-0 tw:z-50 tw:block tw:h-dvh tw:w-full tw:border-0 tw:bg-black/40 tw:p-0 tw:md:hidden"
-          [attr.aria-label]="'nav.closeNavigation' | beeT"
-          (click)="closeMobileSidebar()">
-        </button>
-      }
+      <button
+        type="button"
+        class="tw:fixed tw:inset-0 tw:z-50 tw:hidden tw:h-dvh tw:w-full tw:border-0 tw:bg-slate-950/35 tw:p-0 tw:opacity-0 tw:pointer-events-none tw:backdrop-blur-0 tw:transition-[opacity,backdrop-filter] tw:duration-[280ms] tw:ease-out tw:md:hidden tw:motion-reduce:transition-none"
+        [class.tw:!block]="sidebarEnabled"
+        [class.tw:!opacity-100]="mobileSidebarOpen && sidebarEnabled"
+        [class.tw:!pointer-events-auto]="mobileSidebarOpen && sidebarEnabled"
+        [class.tw:!backdrop-blur-[2px]]="mobileSidebarOpen && sidebarEnabled"
+        [attr.aria-hidden]="!mobileSidebarOpen || !sidebarEnabled ? 'true' : null"
+        [attr.aria-label]="'nav.closeNavigation' | beeT"
+        [disabled]="!mobileSidebarOpen || !sidebarEnabled"
+        (click)="closeMobileSidebar()">
+      </button>
     </main>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -63,7 +67,7 @@ export class BeeNativeTemplateLayoutComponent implements OnDestroy {
     const expanded = !this.sidebarCollapsed || this.sidebarHoverExpanded;
     return [
       // Mobile-first: the sidebar is an off-canvas drawer by default.
-      'tw:fixed tw:inset-y-0 tw:left-0 tw:z-[60] tw:min-h-dvh tw:w-[min(82vw,320px)] tw:max-w-[320px] tw:overflow-x-hidden tw:overflow-y-auto tw:border-r tw:border-[var(--bee-border)] tw:bg-[var(--bee-sidebar-bg,var(--bee-surface-raised,var(--bee-surface)))] tw:shadow-[12px_0_32px_rgb(15_23_42_/_14%)] tw:transition-transform tw:duration-[220ms] tw:ease-in-out tw:motion-reduce:transition-none',
+      'tw:fixed tw:inset-y-0 tw:left-0 tw:z-[60] tw:min-h-dvh tw:w-[min(82vw,320px)] tw:max-w-[320px] tw:overflow-x-hidden tw:overflow-y-auto tw:border-r tw:border-[var(--bee-border)] tw:bg-[var(--bee-sidebar-bg,var(--bee-surface-raised,var(--bee-surface)))] tw:shadow-[12px_0_32px_rgb(15_23_42_/_14%)] tw:will-change-transform tw:transition-transform tw:duration-[280ms] tw:ease-[cubic-bezier(0.22,1,0.36,1)] tw:motion-reduce:transition-none',
       this.mobileSidebarOpen ? 'tw:translate-x-0' : 'tw:-translate-x-full',
       // Desktop restores the persistent/collapsible sidebar in document flow.
       'tw:md:relative tw:md:inset-auto tw:md:z-30 tw:md:min-h-[calc(100dvh-64px)] tw:md:max-h-none tw:md:w-auto tw:md:max-w-none tw:md:shrink-0 tw:md:overflow-visible tw:md:shadow-none tw:md:transition-[width,flex-basis] tw:md:duration-[220ms]',
