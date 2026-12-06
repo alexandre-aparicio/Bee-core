@@ -9,7 +9,7 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav
-      class="bee-native-user-menu bee-native-user-menu--slide tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[302px] tw:overflow-hidden tw:rounded-md tw:border tw:border-slate-300 tw:bg-slate-100 tw:p-2 tw:text-slate-700 tw:shadow-md"
+      class="bee-native-user-menu--slide tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[302px] tw:overflow-hidden tw:rounded-md tw:border tw:border-slate-300 tw:bg-slate-100 tw:p-2 tw:text-slate-700 tw:shadow-md"
       [class.bee-native-user-menu--slide-open]="open"
       [ngClass]="classes"
       [attr.aria-hidden]="!open"
@@ -18,11 +18,11 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
       role="menu"
     >
       @if (showIdentity) {
-        <div class="bee-native-user-menu__identity tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:border-b tw:border-slate-300 tw:px-3 tw:pb-4 tw:pt-2">
-          <span class="bee-native-user-menu__avatar tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-slate-200 tw:text-xs tw:font-bold">
+        <div class="tw:mb-2 tw:flex tw:items-center tw:gap-3 tw:border-b tw:border-slate-300 tw:px-3 tw:pb-4 tw:pt-2">
+          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-slate-200 tw:text-xs tw:font-bold">
             {{ initials }}
           </span>
-          <span class="bee-native-user-menu__identity-copy tw:grid tw:min-w-0 tw:gap-1">
+          <span class="tw:grid tw:min-w-0 tw:gap-1">
             <strong class="tw:truncate tw:text-sm tw:font-semibold">{{ name }}</strong>
             <small class="tw:truncate tw:text-xs tw:text-slate-500">{{ email }}</small>
           </span>
@@ -33,7 +33,7 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
         <a
           [href]="item.route"
           (click)="navigate(item.route, $event)"
-          class="bee-native-user-menu__item tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:no-underline tw:transition-colors hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400"
+          class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:no-underline tw:transition-colors hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400"
           role="menuitem"
         >
           <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -43,11 +43,11 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
         </a>
       }
 
-      <div class="bee-native-user-menu__divider tw:my-2 tw:h-px tw:bg-slate-300"></div>
+      <div class="tw:my-2 tw:h-px tw:bg-slate-300"></div>
 
       <button
         type="button"
-        class="bee-native-user-menu__signout tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-slate-700 hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400"
+        class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-left tw:text-sm tw:font-semibold tw:text-slate-700 hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400"
         role="menuitem"
         (click)="logout.emit()"
       >
