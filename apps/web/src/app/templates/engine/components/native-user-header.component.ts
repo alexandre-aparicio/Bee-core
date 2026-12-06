@@ -1,14 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
 import { BeeNativeHeaderElementOutletComponent } from './native-header-element-outlet.component';
 import { BeeTemplateEngine } from '../../template-engine.service';
+import { BeeCoreNavigationService } from '../../../core/navigation/bee-core-navigation.service';
 import type { BeeTemplateHeaderMenuItem, BeeTemplateHeaderSlotGroup } from '../header-config.types';
 import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../native-element.registry';
-
-const BASE_USER_MENU_ITEMS: BeeTemplateHeaderMenuItem[] = [
-  { id: 'profile', label: 'Profile', route: '/dashboard/profile', icon: 'circle-user' },
-  { id: 'account-settings', label: 'Account Settings', route: '/dashboard/account-settings', icon: 'settings' },
-  { id: 'activity-log', label: 'Activity Logs', route: '/dashboard/activity-log', icon: 'activity' }
-];
 
 @Component({
   selector: 'bee-native-user-header',
@@ -58,13 +53,14 @@ export class BeeNativeUserHeaderComponent {
   @Input() avatarImageUrl = '';
   @Input() accessToken = '';
   @Input() tenantId = '';
+  @Input() isPlatformAdmin = false;
   @Output() logoutRequested = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
 
   private activeGroup = '';
   private unreadNotificationCount = 0;
 
-  constructor(readonly templates: BeeTemplateEngine, private readonly changeDetector: ChangeDetectorRef) {}
+  constructor(readonly templates: BeeTemplateEngine, private readonly changeDetector: ChangeDetectorRef, private readonly navigation: BeeCoreNavigationService) {}
 
   get leftSlots(): BeeTemplateHeaderSlotGroup[] { return this.templates.headerSlots().left ?? []; }
   get centerSlots(): BeeTemplateHeaderSlotGroup[] { return this.templates.headerSlots().center ?? []; }
@@ -74,7 +70,7 @@ export class BeeNativeUserHeaderComponent {
     return {
       initials: this.initials, name: this.userName, role: this.userRole, email: this.userEmail,
       imageUrl: this.avatarImageUrl, colorClass: this.avatarColorClass, accessToken: this.accessToken,
-      tenantId: this.tenantId, menuItems: BASE_USER_MENU_ITEMS, unreadCount: this.unreadNotificationCount
+      tenantId: this.tenantId, menuItems: this.navigation.userMenuItems(this.userRole, this.isPlatformAdmin), unreadCount: this.unreadNotificationCount
     };
   }
 
