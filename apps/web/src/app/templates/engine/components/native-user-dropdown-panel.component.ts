@@ -30,7 +30,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
             <a
               [href]="item.route"
               (click)="navigate(item.route, $event)"
-              class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-900 tw:dark:text-slate-100 tw:no-underline tw:transition-colors hover:tw:bg-blue-50 hover:tw:text-blue-700 tw:dark:hover:bg-slate-800 tw:dark:hover:text-blue-300 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500"
+              class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-700 tw:dark:text-slate-200 tw:no-underline tw:transition-colors hover:tw:bg-blue-50 hover:tw:text-blue-700 tw:dark:hover:bg-slate-800 tw:dark:hover:text-blue-300 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500"
               role="menuitem"
             >
               <bee-icon [name]="item.icon" size="16px"></bee-icon><span>{{ item.label }}</span>
