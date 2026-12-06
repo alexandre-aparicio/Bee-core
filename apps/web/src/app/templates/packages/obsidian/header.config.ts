@@ -11,7 +11,7 @@ export const OBSIDIAN_HEADER_CONFIG: BeeTemplateHeaderConfig = {
           {
             element: 'user-dropdown',
             group: 'user-menu',
-            config: { profileIcon: 'user', logoutIcon: 'log-out' }
+            config: { profileIcon: 'user', logoutIcon: 'log-out', menuItemIds: ['profile', 'tenant-profile', 'sign-out'] }
           }
         ]
       }
