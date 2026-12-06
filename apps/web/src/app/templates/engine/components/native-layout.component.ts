@@ -8,19 +8,20 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
   standalone: true,
   imports: [BeeTranslatePipe],
   template: `
-    <main class="tw:relative tw:min-h-screen tw:w-full tw:overflow-x-clip tw:bg-[var(--bee-app-bg,var(--bee-surface))] tw:text-[var(--bee-text)]">
-      <header class="tw:relative tw:z-40 tw:flex tw:min-h-16 tw:w-full tw:items-stretch tw:border-b tw:border-[var(--bee-border)] max-[767px]:tw:min-h-15">
+    <main class="tw:relative tw:min-h-dvh tw:w-full tw:overflow-x-clip tw:bg-[var(--bee-app-bg,var(--bee-surface))] tw:text-[var(--bee-text)]">
+      <header class="tw:relative tw:z-40 tw:flex tw:min-h-[60px] tw:w-full tw:items-stretch tw:border-b tw:border-[var(--bee-border)] md:tw:min-h-16">
         <ng-content select="bee-native-header-sidebar-toggle, bee-native-header-sidebar-edge-toggle"></ng-content>
       </header>
 
-      <div class="tw:flex tw:min-h-[calc(100vh-64px)] tw:min-w-0 tw:items-stretch max-[767px]:tw:block max-[767px]:tw:min-h-[calc(100vh-60px)]">
+      <div class="tw:relative tw:flex tw:min-h-[calc(100dvh-60px)] tw:min-w-0 tw:items-stretch md:tw:min-h-[calc(100dvh-64px)]">
         <aside
           id="bee-native-sidebar"
           [class]="sidebarClasses + (sidebarEnabled ? '' : ' tw:hidden')"
-          [attr.aria-label]="'nav.mainNavigation' | beeT">
+          [attr.aria-label]="'nav.mainNavigation' | beeT"
+          [attr.aria-hidden]="!sidebarEnabled || (isMobileViewport && !mobileSidebarOpen) ? 'true' : null">
           <ng-content select="[beeNativeSidebar]"></ng-content>
         </aside>
-        <section class="tw:relative tw:min-w-0 tw:flex-[1_1_auto]">
+        <section class="tw:relative tw:min-h-[calc(100dvh-60px)] tw:min-w-0 tw:flex-[1_1_auto] md:tw:min-h-0">
           <ng-content></ng-content>
         </section>
       </div>
@@ -28,7 +29,7 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
       @if (mobileSidebarOpen && sidebarEnabled) {
         <button
           type="button"
-          class="tw:fixed tw:inset-0 tw:z-50 tw:h-full tw:w-full tw:border-0 tw:bg-black/40 tw:p-0 max-[767px]:tw:block"
+          class="tw:fixed tw:inset-0 tw:z-50 tw:block tw:h-dvh tw:w-full tw:border-0 tw:bg-black/40 tw:p-0 md:tw:hidden"
           [attr.aria-label]="'nav.closeNavigation' | beeT"
           (click)="closeMobileSidebar()">
         </button>
@@ -53,22 +54,27 @@ export class BeeNativeTemplateLayoutComponent implements OnDestroy {
     });
   }
 
+  get isMobileViewport(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+  }
+
   get sidebarClasses(): string {
     const expanded = !this.sidebarCollapsed || this.sidebarHoverExpanded;
     return [
-      'tw:relative tw:z-30 tw:min-h-[calc(100vh-64px)] tw:flex-none tw:overflow-visible tw:border-r tw:border-[var(--bee-border)] tw:bg-[var(--bee-sidebar-bg,var(--bee-surface-raised,var(--bee-surface)))] tw:transition-[width,flex-basis,transform] tw:duration-[220ms] tw:ease-in-out motion-reduce:tw:transition-none',
+      // Mobile-first: the sidebar is an off-canvas drawer by default.
+      'tw:fixed tw:inset-y-0 tw:left-0 tw:z-[60] tw:min-h-dvh tw:w-[min(82vw,320px)] tw:max-w-[320px] tw:overflow-x-hidden tw:overflow-y-auto tw:border-r tw:border-[var(--bee-border)] tw:bg-[var(--bee-sidebar-bg,var(--bee-surface-raised,var(--bee-surface)))] tw:shadow-[12px_0_32px_rgb(15_23_42_/_14%)] tw:transition-transform tw:duration-[220ms] tw:ease-in-out motion-reduce:tw:transition-none',
+      this.mobileSidebarOpen ? 'tw:translate-x-0' : 'tw:-translate-x-full',
+      // Desktop restores the persistent/collapsible sidebar in document flow.
+      'md:tw:relative md:tw:inset-auto md:tw:z-30 md:tw:min-h-[calc(100dvh-64px)] md:tw:max-h-none md:tw:w-auto md:tw:max-w-none md:tw:shrink-0 md:tw:overflow-visible md:tw:shadow-none md:tw:transition-[width,flex-basis] md:tw:duration-[220ms]',
       expanded
-        ? 'tw:w-[var(--bee-native-sidebar-expanded,248px)] tw:basis-[var(--bee-native-sidebar-expanded,248px)]'
-        : 'tw:w-[var(--bee-native-sidebar-collapsed,68px)] tw:basis-[var(--bee-native-sidebar-collapsed,68px)]',
-      'max-[767px]:tw:fixed max-[767px]:tw:inset-y-0 max-[767px]:tw:left-0 max-[767px]:tw:z-[60] max-[767px]:tw:min-h-dvh max-[767px]:tw:w-[min(82vw,320px)] max-[767px]:tw:basis-auto max-[767px]:tw:shadow-[12px_0_32px_rgb(15_23_42_/_14%)]',
-      this.mobileSidebarOpen ? 'max-[767px]:tw:translate-x-0' : 'max-[767px]:tw:-translate-x-full',
+        ? 'md:tw:w-[var(--bee-native-sidebar-expanded,248px)] md:tw:basis-[var(--bee-native-sidebar-expanded,248px)]'
+        : 'md:tw:w-[var(--bee-native-sidebar-collapsed,68px)] md:tw:basis-[var(--bee-native-sidebar-collapsed,68px)]',
+      'md:tw:translate-x-0',
     ].join(' ');
   }
 
   get isSidebarExpanded(): boolean {
-    return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
-      ? this.mobileSidebarOpen
-      : !this.sidebarCollapsed || this.sidebarHoverExpanded;
+    return this.isMobileViewport ? this.mobileSidebarOpen : !this.sidebarCollapsed || this.sidebarHoverExpanded;
   }
 
   toggleSidebar(): void { this.sidebarState.toggle(); }
