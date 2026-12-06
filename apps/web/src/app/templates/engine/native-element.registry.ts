@@ -69,11 +69,12 @@ export interface BeeNativeHeaderSlotDefinition {
 }
 
 function selectedMenuItems(context: BeeNativeHeaderContext, config: BeeTemplateHeaderElementConfig): ReadonlyArray<BeeTemplateHeaderMenuItem> {
-  if (!config.menuItemIds) return context.menuItems;
-  return config.menuItemIds
-    .map(id => context.menuItems.find(item => item.id === id))
-    .filter((item): item is BeeTemplateHeaderMenuItem => item !== undefined)
-    .map(item => ({
+  const items = config.menuItemIds
+    ? config.menuItemIds
+      .map(id => context.menuItems.find(item => item.id === id))
+      .filter((item): item is BeeTemplateHeaderMenuItem => item !== undefined)
+    : context.menuItems;
+  return items.map(item => ({
       ...item,
       icon: (item.id === 'sign-out' ? config.logoutIcon
         : item.id === 'profile' ? config.profileIcon
@@ -128,9 +129,6 @@ export const NATIVE_HEADER_SLOT_REGISTRY: Partial<Record<BeeNativeTemplateElemen
       initials: context.initials,
       name: context.name,
       email: context.email,
-      profileIcon: config.profileIcon,
-      menuIcons: config.menuIcons ?? {},
-      logoutIcon: config.logoutIcon ?? 'log-out'
     }),
     outputs: { closed: 'close-group', routeRequested: 'route', logout: 'logout' }
   },
