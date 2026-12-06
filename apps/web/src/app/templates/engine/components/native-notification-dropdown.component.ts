@@ -40,11 +40,11 @@ interface NotificationRequestContext {
           </div>
           <div class="tw:flex tw:shrink-0 tw:items-center tw:gap-1.5">
             <button type="button"
-              class="tw:inline-flex tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:text-slate-700 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-50 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 disabled:tw:cursor-not-allowed disabled:tw:opacity-50 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
+              class="tw:inline-flex tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:text-slate-700 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-50 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600 disabled:tw:cursor-not-allowed disabled:tw:opacity-50 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
               (click)="load()" [disabled]="loading">{{ 'notifications:refresh' | beeT }}</button>
             @if (unreadCount > 0) {
               <button type="button"
-                class="tw:inline-flex tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:text-slate-700 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-50 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 disabled:tw:cursor-not-allowed disabled:tw:opacity-50 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
+                class="tw:inline-flex tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:text-slate-700 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-50 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600 disabled:tw:cursor-not-allowed disabled:tw:opacity-50 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
                 (click)="markAllRead()" [disabled]="loading || markingAll">{{ 'notifications:markAllRead' | beeT }}</button>
             }
           </div>
@@ -70,7 +70,7 @@ interface NotificationRequestContext {
                   [class.tw:dark:bg-blue-950/20]="!notification.readAt">
                 <div class="tw:flex tw:items-start tw:gap-2 tw:p-3">
                   <button type="button"
-                    class="tw:flex tw:min-w-0 tw:flex-1 tw:gap-3 tw:rounded-lg tw:p-1 tw:text-left tw:transition-colors focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500"
+                    class="tw:flex tw:min-w-0 tw:flex-1 tw:gap-3 tw:rounded-lg tw:p-1 tw:text-left tw:transition-colors focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600"
                     (click)="openItem(notification)">
                     <span class="tw:mt-1.5 tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-blue-600" [class.tw:invisible]="!!notification.readAt" aria-hidden="true"></span>
                     <span class="tw:min-w-0 tw:flex-1">
@@ -82,7 +82,7 @@ interface NotificationRequestContext {
                   </button>
                   @if (notification.action?.label) {
                     <button type="button"
-                      class="tw:inline-flex tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-slate-700 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
+                      class="tw:inline-flex tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-slate-700 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
                       (click)="openItem(notification)">{{ notification.action.label }}</button>
                   }
                 </div>
@@ -91,7 +91,7 @@ interface NotificationRequestContext {
           </ul>
           <footer class="tw:shrink-0 tw:border-t tw:border-slate-200 tw:bg-white tw:p-3 tw:dark:border-slate-700 tw:dark:bg-slate-900">
             <button type="button"
-              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
+              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-sm tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-600 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
               (click)="showAllRequested.emit('/dashboard/notifications')">
               {{ 'notifications:showAll' | beeT }}
               <span aria-hidden="true">→</span>
