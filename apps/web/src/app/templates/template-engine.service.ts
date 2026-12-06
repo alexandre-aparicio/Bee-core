@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import type { BeeTemplateManifest, BeeTemplateSelection, BeeTemplateTarget } from './template.types';
 import { isNativeTemplateElement } from './engine/native-element.registry';
 import { BUILT_IN_TEMPLATES, PACKAGE_TEMPLATES, BASE_TEMPLATE_IDS, HEADER_CONFIGS, SIDEBAR_CONFIGS } from './packages';
-import type { BeeTemplateHeaderCompositionId, BeeTemplateHeaderElementConfig } from './engine/header-config.types';
+import type { BeeTemplateHeaderCompositionId, BeeTemplateHeaderElementConfig, BeeTemplateHeaderSlots } from './engine/header-config.types';
 import type { BeeTemplateSidebarConfig } from './engine/sidebar-config.types';
 
 const STORAGE_KEY = 'bee-template-selection';
@@ -115,6 +115,23 @@ export class BeeTemplateEngine {
   headerElementConfig(elementId: string): BeeTemplateHeaderElementConfig | undefined {
     if (!isNativeTemplateElement(elementId)) return undefined;
     return HEADER_CONFIGS[this.getActive('dashboard').id]?.elements?.[elementId];
+  }
+
+  headerSlots(): BeeTemplateHeaderSlots {
+    const config = HEADER_CONFIGS[this.getActive('dashboard').id];
+    if (config?.slots) return config.slots;
+    const elements = config?.elements ?? {};
+    const groups: BeeTemplateHeaderSlots['right'] = [];
+    for (const [element, elementConfig] of Object.entries(elements)) {
+      if (!elementConfig) continue;
+      const group = element.startsWith('user-') ? 'user-menu'
+        : element.startsWith('notification-') ? 'notifications'
+        : element;
+      let slot = groups.find(item => item.id === group);
+      if (!slot) { slot = { id: group, elements: [] }; groups.push(slot); }
+      slot.elements.push({ element: element as import('./engine/native-element.registry').BeeNativeTemplateElementId, group, config: elementConfig });
+    }
+    return { right: groups };
   }
 
   getActive(target: BeeTemplateTarget): BeeTemplateManifest {
