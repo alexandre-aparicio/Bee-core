@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { BeeI18nService } from '../../../i18n/bee-i18n.service';
 
 @Component({
   selector: 'bee-native-user-avatar-identity',
@@ -11,7 +12,7 @@ import { CommonModule } from '@angular/common';
       type="button"
       class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:bg-transparent tw:p-0 tw:text-left tw:outline-none tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--bee-focus-ring)]"
       data-user-menu-trigger
-      aria-label="Open user menu"
+      [attr.aria-label]="i18n.t('profile.menu.open')"
       aria-haspopup="menu"
       [attr.aria-expanded]="expanded"
       (click)="activate.emit()">
@@ -28,8 +29,8 @@ import { CommonModule } from '@angular/common';
         }
       </span>
       <span class="tw:flex tw:min-w-0 tw:flex-col tw:items-start tw:justify-center tw:gap-0.5">
-        <span class="tw:text-[11px] tw:font-medium tw:uppercase tw:tracking-wide tw:text-slate-500 tw:dark:text-slate-400">{{ role }}</span>
-        <span class="tw:max-w-48 tw:truncate tw:text-sm tw:font-semibold tw:text-slate-800 tw:dark:text-slate-100">{{ name }}</span>
+        <span class="tw:text-[11px] tw:font-medium tw:uppercase tw:tracking-wide tw:text-[var(--bee-text-muted)]">{{ roleLabel }}</span>
+        <span class="tw:max-w-48 tw:truncate tw:text-sm tw:font-semibold tw:text-[var(--bee-text)]">{{ name }}</span>
       </span>
     </button>
   `,
@@ -37,10 +38,16 @@ import { CommonModule } from '@angular/common';
 export class BeeNativeUserAvatarIdentityComponent {
   @Input() initials = 'U';
   @Input() name = 'User';
-  @Input() role = 'Member';
+  @Input() role = '';
   @Input() imageUrl = '';
   @Input() classes = '';
   @Input() colorClass = '';
   @Input() expanded = false;
   @Output() activate = new EventEmitter<void>();
+
+  constructor(public readonly i18n: BeeI18nService) {}
+
+  get roleLabel(): string {
+    return this.role || this.i18n.t('profile.role.member');
+  }
 }
