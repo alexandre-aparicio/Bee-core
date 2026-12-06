@@ -106,6 +106,8 @@ export class BeeNativeUserDropdownSlideComponent {
   iconPath(icon: BeeTemplateMenuIcon): string {
     const paths: Record<BeeTemplateMenuIcon, string> = {
       user: 'M20 21a8 8 0 0 0-16 0',
+      company: 'M3 21h18 M5 21V5l7-2v18 M12 8h7v13 M8 8h1 M8 12h1 M8 16h1 M15 12h1 M15 16h1',
+      logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
       'circle-user': 'M18 20a6 6 0 0 0-12 0 M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
       'id-card': 'M16 10h2 M16 14h2 M6 18h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2 M9 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M7 14a3 3 0 0 1 4 0',
       'sliders-horizontal': 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M2 14h4 M10 8h4 M18 16h4',
