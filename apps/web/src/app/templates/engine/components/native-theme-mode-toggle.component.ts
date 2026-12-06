@@ -23,7 +23,7 @@ import { BeeTemplateEngine } from '../../template-engine.service';
           <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
         </svg>
       } @else {
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <svg class="tw:h-[18px] tw:w-[18px] tw:fill-none tw:stroke-current tw:[stroke-width:1.8] tw:[stroke-linecap:round] tw:[stroke-linejoin:round]" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z"></path>
         </svg>
       }
