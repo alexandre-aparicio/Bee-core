@@ -80,7 +80,7 @@ const sharedAvatarInputs = (context: BeeNativeHeaderContext, config: BeeTemplate
 const sharedDropdownInputs = (context: BeeNativeHeaderContext, config: BeeTemplateHeaderElementConfig, open: boolean) => ({
   open,
   classes: config.classes ?? '',
-  items: context.menuItems
+  items: config.menuItemIds ? context.menuItems.filter(item => config.menuItemIds!.includes(item.id)) : context.menuItems
 });
 
 /**
@@ -123,7 +123,7 @@ export const NATIVE_HEADER_SLOT_REGISTRY: Partial<Record<BeeNativeTemplateElemen
   },
   'user-dropdown-panel': {
     component: BeeNativeUserDropdownPanelComponent,
-    inputs: (_context, _config, open) => ({ open }),
+    inputs: (context, config, open) => ({ open, items: config.menuItemIds ? context.menuItems.filter(item => config.menuItemIds!.includes(item.id)) : context.menuItems }),
     outputs: { closed: 'close-group', routeRequested: 'route', logout: 'logout' }
   },
   'notification-bell': {
