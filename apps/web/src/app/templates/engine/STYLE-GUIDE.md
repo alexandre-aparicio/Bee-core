@@ -37,7 +37,7 @@ La referencia visual común utiliza azules, azules suaves y grises. Se deben exp
 | Función | Utilidades de referencia |
 |---|---|
 | Acción principal | `tw:bg-blue-600 tw:text-white` |
-| Hover principal | `hover:tw:bg-blue-700` |
+| Hover principal | `tw:hover:bg-blue-700` |
 | Fondo azul suave | `tw:bg-blue-50` |
 | Texto azul | `tw:text-blue-700` |
 | Borde azul suave | `tw:border-blue-200` |
@@ -83,7 +83,7 @@ Todos deben resolver los estados normal, hover, active, focus-visible y disabled
 Ejemplo de referencia:
 
 ```html
-<button class="tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:bg-blue-600 tw:px-4 tw:py-2 tw:text-sm tw:font-medium tw:text-white tw:transition-colors tw:duration-150 hover:tw:bg-blue-700 focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 disabled:tw:pointer-events-none disabled:tw:opacity-50">
+<button class="tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:bg-blue-600 tw:px-4 tw:py-2 tw:text-sm tw:font-medium tw:text-white tw:transition-colors tw:duration-150 tw:hover:bg-blue-700 tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-blue-600 tw:disabled:pointer-events-none tw:disabled:opacity-50">
   Guardar
 </button>
 ```
@@ -160,7 +160,7 @@ No se crean reglas CSS para el modo oscuro. Todos los estados deben conservar co
 ## 12. Reglas técnicas Tailwind
 
 - Todas las clases de utilidad llevan el prefijo `tw:`.
-- Las variantes se escriben con el prefijo configurado, por ejemplo `hover:tw:bg-blue-700`, `focus-visible:tw:ring-2` y `tw:dark:text-slate-100`.
+- Las variantes se escriben con el prefijo configurado, por ejemplo `tw:hover:bg-blue-700`, `tw:focus-visible:ring-2` y `tw:dark:text-slate-100`.
 - Las clases que se generan desde configuración deben ser detectables por el escáner de Tailwind o estar incluidas en la safelist correspondiente.
 - No se construyen nombres de clase dinámicamente mediante concatenaciones que Tailwind no pueda detectar.
 - No se usan estilos inline para resolver presentación.
