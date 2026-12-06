@@ -22,6 +22,7 @@ import { AURA_UNSTYLED_SIDEBAR_CONFIG } from './aura-unstyled/sidebar.config';
 import type { BeeTemplateHeaderConfig } from '../engine/header-config.types';
 import type { BeeTemplateProfileConfig } from '../engine/profile-config.types';
 import type { BeeTemplateSidebarConfig } from '../engine/sidebar-config.types';
+import type { BeeTemplatePageHeaderConfig } from '../engine/page-header-config.types';
 
 export const BUILT_IN_TEMPLATES = [
   AURORA_MANIFEST,
@@ -46,6 +47,12 @@ export const PROFILE_CONFIGS: Record<string, BeeTemplateProfileConfig> = {
   obsidian: OBSIDIAN_PROFILE_CONFIG,
   aura: AURA_PROFILE_CONFIG,
   'aura-unstyled': AURA_UNSTYLED_PROFILE_CONFIG
+};
+
+export const PAGE_HEADER_CONFIGS: Record<string, BeeTemplatePageHeaderConfig> = {
+  obsidian: { elements: { breadcrumb: 'page-breadcrumb', heading: 'page-heading' } },
+  aura: { elements: { breadcrumb: 'page-breadcrumb', heading: 'page-heading' } },
+  'aura-unstyled': { elements: { breadcrumb: 'page-breadcrumb', heading: 'page-heading' } }
 };
 
 export const SIDEBAR_CONFIGS: Record<string, BeeTemplateSidebarConfig> = {
