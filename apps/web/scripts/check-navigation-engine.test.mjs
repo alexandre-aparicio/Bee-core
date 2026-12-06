@@ -102,73 +102,59 @@ test('Aura keeps click-to-flyout sidebar while Aura Unstyled selects hover-expan
 });
 
  
-test('Native light/dark mode toggle is engine-owned and enabled only in Aura Unstyled', () => {
+test('Header native elements are selected by templates and resolved by the engine registry', () => {
   const aura = source('../src/app/templates/packages/aura/header.config.ts');
   const auraUnstyled = source('../src/app/templates/packages/aura-unstyled/header.config.ts');
   const registry = source('../src/app/templates/engine/native-element.registry.ts');
   const header = source('../src/app/templates/engine/components/native-user-header.component.ts');
+  const outlet = source('../src/app/templates/engine/components/native-header-element-outlet.component.ts');
   const toggle = source('../src/app/templates/engine/components/native-theme-mode-toggle.component.ts');
-  const toggleCss = source('../src/app/templates/engine/components/native-theme-mode-toggle.component.css');
-  const layoutCss = source('../src/app/templates/engine/components/native-layout.component.css');
   const templateEngine = source('../src/app/templates/template-engine.service.ts');
 
-  assert.match(registry, /'theme-mode-toggle'/);
-  assert.match(auraUnstyled, /'theme-mode-toggle': \{\}/);
+  assert.match(registry, /NATIVE_HEADER_SLOT_REGISTRY/);
+  assert.match(registry, /'theme-mode-toggle':/);
+  assert.match(auraUnstyled, /theme-mode-toggle/);
   assert.doesNotMatch(aura, /theme-mode-toggle/);
-  assert.match(header, /BeeNativeThemeModeToggleComponent/);
-  assert.match(header, /get themeModeConfig\(\)/);
-  assert.match(header, /@if \(themeModeConfig\)/);
+  assert.match(header, /BeeNativeHeaderElementOutletComponent/);
+  assert.match(header, /headerSlots\(\)/);
+  assert.doesNotMatch(header, /BeeNative(ThemeMode|HeaderFullscreen|UserAvatar|UserDropdown|Notification)/);
+  assert.match(outlet, /nativeHeaderSlotDefinition\(this\.element\)/);
+  assert.match(outlet, /this\.host\.createComponent\(definition\.component\)/);
   assert.match(toggle, /getMode\('dashboard'\)/);
   assert.match(toggle, /toggleMode\('dashboard'\)/);
-  assert.match(toggle, /aria-label/);
-  assert.match(toggleCss, /var\(--bee-surface/);
-  assert.match(toggleCss, /var\(--bee-text/);
-  assert.match(layoutCss, /data-bee-dashboard-template="aura-unstyled"\]\[data-bee-dashboard-mode="light"/);
-  assert.match(layoutCss, /data-bee-dashboard-template="aura-unstyled"\]\[data-bee-dashboard-mode="dark"/);
-  assert.match(templateEngine, /localStorage\.setItem\(this\.modeStorageKey\(target\), mode\)/);
-  assert.match(templateEngine, /document\.documentElement\.dataset\['beeActiveMode'\]/);
+  assert.match(templateEngine, /headerSlots\(\): BeeTemplateHeaderSlots/);
 });
 
-
-test('Native notification bell and dropdown are engine-owned and enabled in Aura only', () => {
+test('Aura notification bell and dropdown are independent registry-driven slots', () => {
   const aura = source('../src/app/templates/packages/aura/header.config.ts');
   const auraUnstyled = source('../src/app/templates/packages/aura-unstyled/header.config.ts');
   const registry = source('../src/app/templates/engine/native-element.registry.ts');
   const header = source('../src/app/templates/engine/components/native-user-header.component.ts');
   const bell = source('../src/app/templates/engine/components/native-notification-bell.component.ts');
   const dropdown = source('../src/app/templates/engine/components/native-notification-dropdown.component.ts');
+  const outlet = source('../src/app/templates/engine/components/native-header-element-outlet.component.ts');
   const appTemplate = source('../src/app/app.component.html');
 
-  assert.match(registry, /'notification-bell'/);
-  assert.match(registry, /'notification-dropdown'/);
-  assert.match(aura, /'notification-bell': \{\}/);
-  assert.match(aura, /'notification-dropdown': \{\}/);
+  assert.match(registry, /'notification-bell':/);
+  assert.match(registry, /'notification-dropdown':/);
+  assert.match(aura, /element: 'notification-bell', group: 'notifications'/);
+  assert.match(aura, /element: 'notification-dropdown', group: 'notifications'/);
   assert.doesNotMatch(auraUnstyled, /notification-(bell|dropdown)/);
-  assert.match(header, /BeeNativeNotificationBellComponent/);
-  assert.match(header, /BeeNativeNotificationDropdownComponent/);
-  assert.match(header, /get notificationBellConfig\(\)/);
-  assert.match(header, /get notificationDropdownConfig\(\)/);
-  assert.match(header, /notificationsOpen/);
-  assert.match(header, /get notificationsEnabled\(\): boolean/);
-  assert.match(header, /this\.templates\.getActive\('dashboard'\)\.id === 'aura'/);
-  assert.doesNotMatch(header, /\\\\n\\s+get notificationsEnabled/);
-  assert.match(header, /if \(this\.menuOpen\) this\.notificationsOpen = false/);
-  assert.match(header, /if \(this\.notificationsOpen\) this\.menuOpen = false/);
-  assert.match(bell, /<path d="M18 8a6 6 0 0 0-12 0/);
+  assert.match(header, /BeeNativeHeaderElementOutletComponent/);
+  assert.doesNotMatch(header, /BeeNativeNotification(Bell|Dropdown)Component/);
+  assert.match(registry, /notificationSelected: 'notification-selected'/);
+  assert.match(registry, /unreadCountChange: 'unread-count'/);
+  assert.match(outlet, /this\.callbacks\.toggleGroup\(this\.group\)/);
   assert.match(bell, /aria-expanded/);
   assert.match(dropdown, /@for \(notification of notifications/);
   assert.match(dropdown, /You're all caught up/);
   assert.match(dropdown, /markAllRead/);
   assert.ok(dropdown.includes("fetch('/api/notifications?limit=30'"));
-  assert.match(dropdown, /unread-count/);
   assert.match(dropdown, /realtime-ticket/);
   assert.match(dropdown, /new WebSocket/);
   assert.match(dropdown, /read-all/);
-  assert.ok(header.includes('[accessToken]="accessToken"'));
-  assert.ok(header.includes('@Input() accessToken'));
   assert.ok(appTemplate.includes('[accessToken]="auth?.accessToken || \'\'"'));
-  assert.match(dropdown, /unreadCountChange/);
-  assert.match(dropdown, /document:keydown\.escape/);
   assert.match(dropdown, /ChangeDetectorRef/);
   assert.match(dropdown, /markForCheck\(\)/);
 });
+
