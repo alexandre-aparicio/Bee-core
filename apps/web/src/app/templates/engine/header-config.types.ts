@@ -40,7 +40,7 @@ export type BeeTemplateHeaderSlots = Partial<Record<BeeTemplateHeaderSlotName, B
 
 export interface BeeTemplateHeaderConfig {
   composition: BeeTemplateHeaderCompositionId;
-  slots: BeeTemplateHeaderSlots;
+  slots?: BeeTemplateHeaderSlots;
   /** @deprecated Kept temporarily for third-party package compatibility. */
   elements?: Partial<Record<BeeNativeTemplateElementId, BeeTemplateHeaderElementConfig>>;
 }
