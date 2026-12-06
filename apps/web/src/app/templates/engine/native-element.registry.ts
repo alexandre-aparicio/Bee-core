@@ -72,7 +72,13 @@ function selectedMenuItems(context: BeeNativeHeaderContext, config: BeeTemplateH
   if (!config.menuItemIds) return context.menuItems;
   return config.menuItemIds
     .map(id => context.menuItems.find(item => item.id === id))
-    .filter((item): item is BeeTemplateHeaderMenuItem => item !== undefined);
+    .filter((item): item is BeeTemplateHeaderMenuItem => item !== undefined)
+    .map(item => ({
+      ...item,
+      icon: (item.id === 'sign-out' ? config.logoutIcon
+        : item.id === 'profile' ? config.profileIcon
+        : config.menuIcons?.[item.id]) ?? item.icon
+    }));
 }
 
 const sharedAvatarInputs = (context: BeeNativeHeaderContext, config: BeeTemplateHeaderElementConfig, open: boolean) => ({
