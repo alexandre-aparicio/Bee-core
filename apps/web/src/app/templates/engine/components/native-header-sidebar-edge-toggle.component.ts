@@ -11,7 +11,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
           ? 'tw:basis-[var(--bee-native-sidebar-expanded,248px)] tw:w-[var(--bee-native-sidebar-expanded,248px)]'
           : 'tw:basis-[var(--bee-native-sidebar-collapsed,68px)] tw:w-[var(--bee-native-sidebar-collapsed,68px)]'">
         @if (expanded) {
-          <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:overflow-hidden tw:text-slate-600 tw:dark:text-slate-300">
+          <span class="tw:hidden tw:size-10 tw:shrink-0 tw:place-items-center md:tw:grid tw:overflow-hidden tw:text-slate-600 tw:dark:text-slate-300">
             @if (tenantLogoUrl) {
               <img
                 [src]="tenantLogoUrl"
@@ -28,7 +28,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
         }
         <button
           type="button"
-          class="tw:absolute tw:right-0 tw:top-1/2 tw:z-10 tw:grid tw:size-8 tw:translate-x-1/2 tw:-translate-y-1/2 tw:place-items-center tw:border-0 tw:bg-transparent tw:p-0 tw:text-slate-600 tw:transition-colors hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-slate-300 tw:dark:hover:text-white"
+          class="tw:absolute tw:right-1/2 tw:top-1/2 tw:z-10 tw:grid tw:size-8 tw:translate-x-1/2 md:tw:right-0 tw:-translate-y-1/2 tw:place-items-center tw:border-0 tw:bg-transparent tw:p-0 tw:text-slate-600 tw:transition-colors hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-slate-300 tw:dark:hover:text-white"
           aria-label="Toggle sidebar"
           aria-controls="bee-native-sidebar"
           [attr.aria-expanded]="expanded"
