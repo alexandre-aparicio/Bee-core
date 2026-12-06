@@ -11,8 +11,8 @@ import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../
   imports: [BeeNativeHeaderElementOutletComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="tw:flex tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-2 md:tw:gap-3">
-      <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2 md:tw:gap-3">
+    <div class="tw:flex tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-2 tw:md:gap-3">
+      <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2 tw:md:gap-3">
         @for (group of leftSlots; track group.id) {
           <div class="tw:relative tw:flex tw:min-w-0 tw:items-center">
             @for (item of group.elements; track item.element) {
@@ -22,7 +22,7 @@ import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../
           </div>
         }
       </div>
-      <div class="tw:flex tw:min-w-0 tw:items-center tw:justify-center tw:gap-2 md:tw:gap-3">
+      <div class="tw:flex tw:min-w-0 tw:items-center tw:justify-center tw:gap-2 tw:md:gap-3">
         @for (group of centerSlots; track group.id) {
           <div class="tw:relative tw:flex tw:min-w-0 tw:items-center">
             @for (item of group.elements; track item.element) {
@@ -32,7 +32,7 @@ import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../
           </div>
         }
       </div>
-      <div class="tw:flex tw:min-w-0 tw:items-center tw:justify-end tw:gap-2 md:tw:gap-3">
+      <div class="tw:flex tw:min-w-0 tw:items-center tw:justify-end tw:gap-2 tw:md:gap-3">
         @for (group of rightSlots; track group.id) {
           <div class="tw:relative tw:flex tw:min-w-0 tw:items-center">
             @for (item of group.elements; track item.element) {
