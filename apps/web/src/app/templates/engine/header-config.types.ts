@@ -17,6 +17,7 @@ export interface BeeTemplateHeaderElementPresentation {
   /** Optional identity block and its child classes. */
   identity?: string;
   avatar?: string;
+  identityContent?: string;
   name?: string;
   email?: string;
   /** Shared menu row classes for links and actions. */
