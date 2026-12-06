@@ -68,6 +68,13 @@ export interface BeeNativeHeaderSlotDefinition {
   outputs: Record<string, BeeNativeHeaderOutputAction>;
 }
 
+function selectedMenuItems(context: BeeNativeHeaderContext, config: BeeTemplateHeaderElementConfig): ReadonlyArray<BeeTemplateHeaderMenuItem> {
+  if (!config.menuItemIds) return context.menuItems;
+  return config.menuItemIds
+    .map(id => context.menuItems.find(item => item.id === id))
+    .filter((item): item is BeeTemplateHeaderMenuItem => item !== undefined);
+}
+
 const sharedAvatarInputs = (context: BeeNativeHeaderContext, config: BeeTemplateHeaderElementConfig, open: boolean) => ({
   initials: context.initials,
   name: context.name,
@@ -80,7 +87,7 @@ const sharedAvatarInputs = (context: BeeNativeHeaderContext, config: BeeTemplate
 const sharedDropdownInputs = (context: BeeNativeHeaderContext, config: BeeTemplateHeaderElementConfig, open: boolean) => ({
   open,
   classes: config.classes ?? '',
-  items: config.menuItemIds ? context.menuItems.filter(item => config.menuItemIds!.includes(item.id)) : context.menuItems
+  items: selectedMenuItems(context, config)
 });
 
 /**
@@ -123,7 +130,7 @@ export const NATIVE_HEADER_SLOT_REGISTRY: Partial<Record<BeeNativeTemplateElemen
   },
   'user-dropdown-panel': {
     component: BeeNativeUserDropdownPanelComponent,
-    inputs: (context, config, open) => ({ open, items: config.menuItemIds ? context.menuItems.filter(item => config.menuItemIds!.includes(item.id)) : context.menuItems }),
+    inputs: (context, config, open) => ({ open, items: selectedMenuItems(context, config) }),
     outputs: { closed: 'close-group', routeRequested: 'route', logout: 'logout' }
   },
   'notification-bell': {
