@@ -5,12 +5,9 @@ export type BeeTemplateMenuIcon =
   | 'chart-no-axes-combined' | 'settings' | 'activity' | 'log-out'
   | 'door-open' | 'arrow-right-from-line';
 
-export interface BeeTemplateHeaderMenuItem {
-  id: string;
-  label: string;
-  route: string;
-  icon: BeeTemplateMenuIcon;
-}
+import type { BeeCoreUserMenuItem } from '../../contracts/navigation.types';
+
+export type BeeTemplateHeaderMenuItem = BeeCoreUserMenuItem & { icon: BeeTemplateMenuIcon };
 
 export interface BeeTemplateHeaderElementConfig {
   classes?: string;
@@ -19,6 +16,8 @@ export interface BeeTemplateHeaderElementConfig {
   logoutIcon?: BeeTemplateMenuIcon;
   menuIcons?: Partial<Record<string, BeeTemplateMenuIcon>>;
   showIdentity?: boolean;
+  /** Ordered allow-list of Core menu item IDs selected by this template. */
+  menuItemIds?: string[];
 }
 
 export type BeeTemplateHeaderCompositionId = 'header-sidebar-toggle' | 'header-sidebar-edge-toggle';
