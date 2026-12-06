@@ -27,57 +27,88 @@ interface NotificationRequestContext {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (open) {
-      <section class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[min(22rem,calc(100vw-2rem))] tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:text-slate-800 tw:shadow-lg tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
+      <section
+        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-[min(24rem,calc(100vw-2rem))] tw:overflow-hidden tw:rounded-2xl tw:border tw:border-slate-200 tw:bg-white tw:text-slate-900 tw:shadow-xl tw:shadow-slate-900/10 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-slate-100"
         role="dialog" aria-label="Notifications">
+
         <header class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-b tw:border-slate-200 tw:px-4 tw:py-3 tw:dark:border-slate-700">
-          <h2 class="tw:text-sm tw:font-semibold">{{ 'notifications:title' | beeT }}</h2>
-          <div class="tw:flex tw:items-center tw:gap-3">
-            <button type="button" class="tw:text-xs tw:font-medium tw:text-slate-600 hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:disabled:cursor-not-allowed tw:disabled:opacity-50 tw:dark:text-slate-300 tw:dark:hover:text-white"
+          <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2">
+            <h2 class="tw:text-sm tw:font-semibold tw:tracking-tight">{{ 'notifications:title' | beeT }}</h2>
+            @if (unreadCount > 0) {
+              <span class="tw:inline-flex tw:min-w-5 tw:items-center tw:justify-center tw:rounded-full tw:bg-blue-600 tw:px-1.5 tw:py-0.5 tw:text-[11px] tw:font-semibold tw:leading-none tw:text-white">{{ unreadCount }}</span>
+            }
+          </div>
+          <div class="tw:flex tw:shrink-0 tw:items-center tw:gap-1.5">
+            <button type="button"
+              class="tw:inline-flex tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:text-slate-700 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-50 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 disabled:tw:cursor-not-allowed disabled:tw:opacity-50 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
               (click)="load()" [disabled]="loading">{{ 'notifications:refresh' | beeT }}</button>
             @if (unreadCount > 0) {
-              <button type="button" class="tw:text-xs tw:font-medium tw:text-slate-600 hover:tw:text-slate-950 focus-visible:tw:rounded-sm focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:disabled:cursor-not-allowed tw:disabled:opacity-50 tw:dark:text-slate-300 tw:dark:hover:text-white"
+              <button type="button"
+                class="tw:inline-flex tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-medium tw:text-slate-700 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-50 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 disabled:tw:cursor-not-allowed disabled:tw:opacity-50 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
                 (click)="markAllRead()" [disabled]="loading || markingAll">{{ 'notifications:markAllRead' | beeT }}</button>
             }
           </div>
         </header>
+
         @if (error) {
-          <p class="tw:px-4 tw:py-2 tw:text-xs tw:text-red-700 tw:dark:text-red-300" role="alert">{{ error | beeT }}</p>
+          <div class="tw:mx-3 tw:mt-3 tw:rounded-xl tw:border tw:border-red-200 tw:bg-red-50 tw:px-3 tw:py-2 tw:text-xs tw:text-red-700 tw:dark:border-red-900/60 tw:dark:bg-red-950/30 tw:dark:text-red-300" role="alert">
+            {{ error | beeT }}
+          </div>
         }
+
         @if (loading && notifications.length === 0) {
-          <p class="tw:px-4 tw:py-8 tw:text-center tw:text-sm tw:text-slate-500">{{ 'notifications:loading' | beeT }}</p>
+          <div class="tw:flex tw:items-center tw:justify-center tw:px-4 tw:py-10">
+            <p class="tw:text-sm tw:text-slate-500 tw:dark:text-slate-400">{{ 'notifications:loading' | beeT }}</p>
+          </div>
         } @else if (notifications.length) {
-          <ul class="tw:flex tw:max-h-96 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:bg-slate-50 tw:p-2 tw:dark:bg-slate-950">
+          <ul class="tw:flex tw:max-h-96 tw:flex-col tw:gap-2 tw:overflow-y-auto tw:bg-slate-50/70 tw:p-3 tw:dark:bg-slate-950/40">
             @for (notification of notifications; track notification.id) {
-              <li class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:shadow-sm tw:dark:border-slate-700 tw:dark:bg-slate-900">
-                <div class="tw:flex tw:items-start tw:gap-2 tw:px-3 tw:py-3" [class.tw:bg-slate-50]="!notification.readAt" [class.tw:dark:bg-slate-800/60]="!notification.readAt">
-                  <button type="button" class="tw:flex tw:min-w-0 tw:flex-1 tw:gap-3 tw:rounded-lg tw:p-1 tw:text-left tw:transition-colors hover:tw:bg-slate-50 tw:dark:hover:tw:bg-slate-800/70 tw:focus-visible:tw:rounded-sm tw:focus-visible:tw:outline-2 tw:focus-visible:tw:outline-offset-2 tw:focus-visible:tw:outline-blue-600"
+              <li class="tw:overflow-hidden tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:shadow-xs tw:transition-colors hover:tw:bg-slate-50 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:hover:bg-slate-800/80"
+                  [class.tw:border-blue-200]="!notification.readAt"
+                  [class.tw:bg-blue-50/40]="!notification.readAt"
+                  [class.tw:dark:border-blue-900/60]="!notification.readAt"
+                  [class.tw:dark:bg-blue-950/20]="!notification.readAt">
+                <div class="tw:flex tw:items-start tw:gap-2 tw:p-3">
+                  <button type="button"
+                    class="tw:flex tw:min-w-0 tw:flex-1 tw:gap-3 tw:rounded-lg tw:p-1 tw:text-left tw:transition-colors focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500"
                     (click)="openItem(notification)">
-                    <span class="tw:mt-1 tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-blue-600" [class.tw:invisible]="!!notification.readAt" aria-hidden="true"></span>
+                    <span class="tw:mt-1.5 tw:size-2 tw:shrink-0 tw:rounded-full tw:bg-blue-600" [class.tw:invisible]="!!notification.readAt" aria-hidden="true"></span>
                     <span class="tw:min-w-0 tw:flex-1">
-                      <span class="tw:block tw:text-sm tw:font-semibold">{{ notification.title }}</span>
-                      <span class="tw:mt-1 tw:block tw:text-sm tw:font-normal tw:text-slate-600 tw:dark:text-slate-300">{{ notification.message }}</span>
-                      <time class="tw:mt-2 tw:block tw:text-xs tw:text-slate-500"
+                      <span class="tw:block tw:text-sm tw:font-semibold tw:leading-snug tw:text-slate-900 tw:dark:text-slate-100">{{ notification.title }}</span>
+                      <span class="tw:mt-1 tw:block tw:text-sm tw:leading-relaxed tw:text-slate-600 tw:dark:text-slate-300">{{ notification.message }}</span>
+                      <time class="tw:mt-2 tw:block tw:text-xs tw:text-slate-500 tw:dark:text-slate-400"
                         [attr.datetime]="toIsoString(notification.createdAt)">{{ notification.createdAt | date:'short' }}</time>
                     </span>
                   </button>
                   @if (notification.action?.label) {
-                    <button type="button" class="tw:shrink-0 tw:rounded-md tw:px-2 tw:py-1.5 tw:text-xs tw:font-medium tw:text-blue-700 hover:tw:bg-blue-50 focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:text-blue-300 tw:dark:hover:tw:bg-blue-950"
+                    <button type="button"
+                      class="tw:inline-flex tw:shrink-0 tw:items-center tw:justify-center tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-2.5 tw:py-1.5 tw:text-xs tw:font-semibold tw:text-slate-700 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-200 tw:dark:hover:bg-slate-700"
                       (click)="openItem(notification)">{{ notification.action.label }}</button>
                   }
                 </div>
               </li>
             }
-          </ul>
-          <li class="tw:px-2 tw:pb-1 tw:pt-1">
-            <button type="button"
-              class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-lg tw:border tw:border-slate-200 tw:bg-white tw:px-3 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-blue-700 tw:transition-colors hover:tw:bg-blue-50 focus-visible:tw:outline-2 focus-visible:tw:outline-offset-2 focus-visible:tw:outline-blue-600 tw:dark:border-slate-700 tw:dark:bg-slate-900 tw:dark:text-blue-300 tw:dark:hover:tw:bg-slate-800"
-              (click)="showAllRequested.emit('/dashboard/notifications')">{{ 'notifications:showAll' | beeT }}</button>
-          </li>
+            <li class="tw:pt-1">
+              <button type="button"
+                class="tw:flex tw:w-full tw:items-center tw:justify-center tw:gap-2 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:px-4 tw:py-2.5 tw:text-sm tw:font-semibold tw:text-slate-800 tw:shadow-xs tw:transition-colors hover:tw:bg-slate-100 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500 tw:dark:border-slate-700 tw:dark:bg-slate-800 tw:dark:text-slate-100 tw:dark:hover:bg-slate-700"
+                (click)="showAllRequested.emit('/dashboard/notifications')">
+                {{ 'notifications:showAll' | beeT }}
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
           </ul>
         } @else if (!loading) {
-          <div class="tw:px-4 tw:py-8 tw:text-center">
-            <p class="tw:text-sm tw:font-medium">{{ 'notifications:empty' | beeT }}</p>
-            <p class="tw:mt-1 tw:text-xs tw:text-slate-500">{{ 'notifications:emptyDescription' | beeT }}</p>
+          <div class="tw:flex tw:flex-col tw:items-center tw:gap-2 tw:px-4 tw:py-10 tw:text-center">
+            <span class="tw:flex tw:size-11 tw:items-center tw:justify-center tw:rounded-full tw:bg-slate-100 tw:text-slate-500 tw:dark:bg-slate-800 tw:dark:text-slate-400" aria-hidden="true">
+              <svg class="tw:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M10 21h4"></path>
+              </svg>
+            </span>
+            <div>
+              <p class="tw:text-sm tw:font-semibold tw:text-slate-900 tw:dark:text-slate-100">{{ 'notifications:empty' | beeT }}</p>
+              <p class="tw:mt-1 tw:text-xs tw:text-slate-500 tw:dark:text-slate-400">{{ 'notifications:emptyDescription' | beeT }}</p>
+            </div>
           </div>
         }
       </section>
