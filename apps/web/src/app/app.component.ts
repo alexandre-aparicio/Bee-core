@@ -24,7 +24,8 @@ import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
 import { BeeCoreNavigationService } from './core/navigation/bee-core-navigation.service';
 import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from './contracts/navigation.types';
-import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
+import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, PAGE_HEADER_CONFIGS } from './templates/packages';
+import { DEFAULT_PAGE_HEADER_CONFIG } from './templates/engine/page-header-config.types';
 
 @Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeSidebarHoverNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
@@ -97,6 +98,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const layout = this.layoutId('dashboard');
     return layout === 'dashboard.aura' ? 'aura' : layout === 'dashboard.aura-unstyled' ? 'aura-unstyled' : layout === 'dashboard.obsidian' ? 'obsidian' : null;
   }
+  get nativePageHeaderConfig() { return PAGE_HEADER_CONFIGS[this.nativeTemplateId ?? ''] ?? DEFAULT_PAGE_HEADER_CONFIG; }
   get nativeHeaderComposition() { return this.templates.headerComposition(); }
   get nativeSidebarElementId() { return this.templates.sidebarElementId(); }
   get nativeSidebarClasses(): string { return this.templates.sidebarElementConfig()?.classes ?? ''; }
