@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
   template: `
     <div class="bee-native-header-sidebar-toggle tw:box-border tw:flex tw:min-h-[60px] tw:w-full tw:min-w-0 tw:items-center tw:gap-0 md:tw:min-h-16">
       <div
-        class="tw:box-border tw:flex tw:shrink-0 tw:items-center tw:justify-end tw:w-[60px] tw:basis-[60px] tw:justify-center tw:px-1 tw:transition-[width,flex-basis] tw:duration-[220ms] motion-reduce:tw:transition-none md:tw:justify-end md:tw:px-2"
+        class="tw:box-border tw:flex tw:shrink-0 tw:w-[60px] tw:basis-[60px] tw:items-center tw:justify-center tw:px-1 tw:transition-[width,flex-basis] tw:duration-[220ms] motion-reduce:tw:transition-none md:tw:justify-end md:tw:px-2"
         [class]="expanded
           ? 'tw:basis-[var(--bee-native-sidebar-expanded,248px)] tw:w-[var(--bee-native-sidebar-expanded,248px)]'
           : 'tw:basis-[var(--bee-native-sidebar-collapsed,68px)] tw:w-[var(--bee-native-sidebar-collapsed,68px)]'">
