@@ -193,9 +193,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       this.unreadCountChange.emit(this.unreadCount);
     } catch (error) {
       if (this.isCurrent(context) && !(error instanceof DOMException && error.name === 'AbortError')) {
-        this.error = error instanceof Error && error.message === 'notifications:loadFailed'
-          ? ('notifications:loadFailed' | 'notifications:loadFailed')
-          : 'notifications:loadError';
+        this.error = 'notifications:loadError';
       }
     } finally {
       this.endRequest(context);
