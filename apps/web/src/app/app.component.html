@@ -74,7 +74,7 @@
       } @else if (nativeSidebarElementId === 'sidebar-hover-navigation') {
         <bee-native-sidebar-hover-navigation beeNativeSidebar [navigation]="sidebarNavigation" [activeSection]="activeSection" [collapsed]="nativeLayout.sidebarCollapsed && !nativeLayout.mobileSidebarOpen && !nativeLayout.sidebarHoverExpanded" [classes]="nativeSidebarClasses" (navigateRequested)="navigateSection($event)" />
       }
-      <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
+      <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [headerConfig]="nativePageHeaderConfig" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
     </bee-native-template-layout>
   } @else if (layoutId('dashboard') === 'dashboard.midnight') {
     <bee-template-midnight-layout><bee-template-midnight-page [vm]="this"></bee-template-midnight-page></bee-template-midnight-layout>
