@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { BeeTemplateEngine } from '../../template-engine.service';
 
@@ -10,15 +11,12 @@ import { BeeTemplateEngine } from '../../template-engine.service';
 @Component({
   selector: 'bee-native-theme-mode-toggle',
   standalone: true,
+  imports: [NgClass],
   template: `
     <button
       type="button"
       class="tw:inline-flex tw:h-[38px] tw:w-[38px] tw:flex-[0_0_38px] tw:items-center tw:justify-center tw:rounded-[11px] tw:border tw:border-slate-200 tw:bg-white tw:p-0 tw:text-slate-900 tw:transition-[background-color,border-color,color,transform] tw:duration-150 hover:tw:border-slate-300 hover:tw:bg-slate-100 active:tw:scale-[0.96] focus-visible:tw:outline focus-visible:tw:outline-2 focus-visible:tw:outline-slate-500 focus-visible:tw:outline-offset-[3px] motion-reduce:tw:transition-none"
-      [class.tw:border-slate-700]="mode === 'dark'"
-      [class.tw:bg-slate-800]="mode === 'dark'"
-      [class.tw:text-slate-100]="mode === 'dark'"
-      [class.hover:tw:border-slate-600]="mode === 'dark'"
-      [class.hover:tw:bg-slate-700]="mode === 'dark'"
+      [ngClass]="mode === 'dark' ? 'tw:border-slate-700 tw:bg-slate-800 tw:text-slate-100 hover:tw:border-slate-600 hover:tw:bg-slate-700' : ''"
       [attr.aria-label]="mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.title]="mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
       [attr.aria-pressed]="mode === 'dark'"
