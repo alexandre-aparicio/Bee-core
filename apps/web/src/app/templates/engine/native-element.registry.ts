@@ -145,7 +145,7 @@ export const NATIVE_HEADER_SLOT_REGISTRY: Partial<Record<BeeNativeTemplateElemen
   'notification-dropdown': {
     component: BeeNativeNotificationDropdownComponent,
     inputs: (context, _config, open) => ({ open, accessToken: context.accessToken, tenantId: context.tenantId }),
-    outputs: { closed: 'close-group', unreadCountChange: 'unread-count', notificationSelected: 'notification-selected' }
+    outputs: { closed: 'close-group', unreadCountChange: 'unread-count', notificationSelected: 'notification-selected', showAllRequested: 'route' }
   },
   'header-fullscreen-toggle': {
     component: BeeNativeHeaderFullscreenToggleComponent,
