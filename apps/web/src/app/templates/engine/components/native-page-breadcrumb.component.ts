@@ -9,16 +9,20 @@ import { BeeTranslatePipe } from '../../../i18n/bee-translate.pipe';
   template: `
     @if (items.length > 0) {
       <nav
-        class="tw:flex tw:items-center tw:gap-2 tw:text-sm tw:text-[var(--bee-text-muted)]"
+        class="tw:min-w-0 tw:text-sm tw:text-[var(--bee-text-muted)]"
         [attr.aria-label]="'page-header.breadcrumb.label' | beeT">
-        @for (item of items; track $index; let last = $last) {
-          @if (!last) {
-            <span>{{ item.labelKey | beeT }}</span>
-            <span class="tw:text-[var(--bee-border)]" aria-hidden="true">/</span>
-          } @else {
-            <span class="tw:font-medium tw:text-[var(--bee-text)]" aria-current="page">{{ item.labelKey | beeT }}</span>
+        <ol class="tw:flex tw:min-w-0 tw:flex-wrap tw:items-center tw:gap-2">
+          @for (item of items; track $index; let last = $last) {
+            <li class="tw:inline-flex tw:min-w-0 tw:items-center tw:gap-2">
+              @if (last) {
+                <span class="tw:font-medium tw:text-[var(--bee-text)]" aria-current="page">{{ item.labelKey | beeT }}</span>
+              } @else {
+                <span>{{ item.labelKey | beeT }}</span>
+                <span class="tw:text-[var(--bee-border)]" aria-hidden="true">/</span>
+              }
+            </li>
           }
-        }
+        </ol>
       </nav>
     }
   `,
