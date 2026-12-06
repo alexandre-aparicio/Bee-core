@@ -2,6 +2,8 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideActivity, lucideBell, lucideBuilding2, lucideChevronDown, lucideChevronRight,
+    lucideUserRound, lucideIdCard, lucideSlidersHorizontal, lucideChartNoAxesCombined, lucideDoorOpen, lucideArrowRightFromLine,
+  lucideUserRound, lucideIdCard, lucideSlidersHorizontal, lucideChartNoAxesCombined, lucideDoorOpen, lucideArrowRightFromLine,
   lucideCircleHelp, lucideCreditCard, lucideFileText, lucideGlobe, lucideHouse,
   lucideLanguages, lucideLayoutDashboard, lucideLock, lucideLogOut, lucideMail,
   lucideMenu, lucideMoon, lucidePalette, lucidePlug, lucidePuzzle, lucideServer,
@@ -10,7 +12,10 @@ import {
 } from '@ng-icons/lucide';
 
 const ICONS: Record<string, string> = {
-  user: 'lucideUsers', 'log-out': 'lucideLogOut', dashboard: 'lucideLayoutDashboard', organization: 'lucideBuilding2', company: 'lucideBuilding2',
+  user: 'lucideUsers', 'circle-user': 'lucideUserRound', 'id-card': 'lucideIdCard',
+  'sliders-horizontal': 'lucideSlidersHorizontal', 'chart-no-axes-combined': 'lucideChartNoAxesCombined',
+  'door-open': 'lucideDoorOpen', 'arrow-right-from-line': 'lucideArrowRightFromLine',
+  'log-out': 'lucideLogOut', dashboard: 'lucideLayoutDashboard', organization: 'lucideBuilding2', company: 'lucideBuilding2',
   users: 'lucideUsers', teams: 'lucideUsersRound', roles: 'lucideShieldCheck',
   activity: 'lucideActivity', mail: 'lucideMail', notifications: 'lucideBell',
   settings: 'lucideSettings', plugins: 'lucidePuzzle', general: 'lucideSettings',
