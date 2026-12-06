@@ -18,7 +18,8 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
           id="bee-native-sidebar"
           [class]="sidebarClasses + (sidebarEnabled ? '' : ' tw:hidden')"
           [attr.aria-label]="'nav.mainNavigation' | beeT"
-          [attr.aria-hidden]="!sidebarEnabled || (isMobileViewport && !mobileSidebarOpen) ? 'true' : null">
+          [attr.aria-hidden]="!sidebarEnabled || (isMobileViewport && !mobileSidebarOpen) ? 'true' : null"
+          [attr.inert]="!sidebarEnabled || (isMobileViewport && !mobileSidebarOpen) ? '' : null">
           <ng-content select="[beeNativeSidebar]"></ng-content>
         </aside>
         <section class="tw:relative tw:min-h-[calc(100dvh-60px)] tw:min-w-0 tw:flex-[1_1_auto] md:tw:min-h-0">
