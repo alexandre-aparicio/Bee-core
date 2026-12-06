@@ -2,8 +2,6 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideActivity, lucideBell, lucideBuilding2, lucideChevronDown, lucideChevronRight,
-    lucideUserRound, lucideIdCard, lucideSlidersHorizontal, lucideChartNoAxesCombined, lucideDoorOpen, lucideArrowRightFromLine,
-  lucideUserRound, lucideIdCard, lucideSlidersHorizontal, lucideChartNoAxesCombined, lucideDoorOpen, lucideArrowRightFromLine,
   lucideCircleHelp, lucideCreditCard, lucideFileText, lucideGlobe, lucideHouse,
   lucideLanguages, lucideLayoutDashboard, lucideLock, lucideLogOut, lucideMail,
   lucideMenu, lucideMoon, lucidePalette, lucidePlug, lucidePuzzle, lucideServer,
@@ -34,6 +32,7 @@ const ICONS: Record<string, string> = {
   imports: [NgIcon],
   providers: [provideIcons({
     lucideActivity, lucideBell, lucideBuilding2, lucideChevronDown, lucideChevronRight,
+    lucideUserRound, lucideIdCard, lucideSlidersHorizontal, lucideChartNoAxesCombined, lucideDoorOpen, lucideArrowRightFromLine,
     lucideCircleHelp, lucideCreditCard, lucideFileText, lucideGlobe, lucideHouse,
     lucideLanguages, lucideLayoutDashboard, lucideLock, lucideLogOut, lucideMail,
     lucideMenu, lucideMoon, lucidePalette, lucidePlug, lucidePuzzle, lucideServer,
