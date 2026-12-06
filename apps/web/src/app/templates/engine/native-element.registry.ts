@@ -134,6 +134,7 @@ export const NATIVE_HEADER_SLOT_REGISTRY: Partial<Record<BeeNativeTemplateElemen
       closedClasses: config.presentation?.closed ?? '',
       identityClasses: config.presentation?.identity ?? '',
       avatarClasses: config.presentation?.avatar ?? '',
+      identityContentClasses: config.presentation?.identityContent ?? '',
       nameClasses: config.presentation?.name ?? '',
       emailClasses: config.presentation?.email ?? '',
       itemClasses: config.presentation?.item ?? '',
