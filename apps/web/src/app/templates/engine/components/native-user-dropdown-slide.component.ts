@@ -37,7 +37,7 @@ import type { BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from '../header-c
           </button>
         } @else if (item.route) {
           <a [href]="item.route" (click)="navigate(item.route, $event)" class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-slate-700 tw:no-underline tw:transition-colors hover:tw:bg-slate-200 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-slate-400" role="menuitem">
-            <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(menuIcons[item.id] ?? item.icon)" /></svg>
+            <svg class="tw:size-4 tw:shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="iconPath(item.icon)" /></svg>
             <span>{{ item.label }}</span>
           </a>
         }
@@ -80,9 +80,6 @@ export class BeeNativeUserDropdownSlideComponent {
   @Input() name = 'User';
   @Input() email = '';
   @Input() items: ReadonlyArray<BeeTemplateHeaderMenuItem> = [];
-  @Input() profileIcon?: BeeTemplateMenuIcon;
-  @Input() menuIcons: Partial<Record<string, BeeTemplateMenuIcon>> = {};
-  @Input() logoutIcon: BeeTemplateMenuIcon = 'log-out';
 
   @Output() closed = new EventEmitter<void>();
   @Output() routeRequested = new EventEmitter<string>();
