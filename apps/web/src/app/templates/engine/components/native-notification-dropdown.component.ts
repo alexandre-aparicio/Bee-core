@@ -346,7 +346,7 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       }
     } finally {
       this.endRequest(context);
-      this.connecting = false;
+      if (context.generation === this.generation) this.connecting = false;
     }
   }
 
