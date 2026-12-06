@@ -11,7 +11,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
   template: `
     @if (open) {
       <nav
-        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-56 tw:overflow-hidden tw:rounded-lg tw:border tw:border-slate-200 tw:dark:border-slate-700 tw:bg-white tw:dark:bg-slate-900 tw:p-1 tw:text-slate-900 tw:dark:text-slate-100 tw:shadow-lg"
+        class="tw:absolute tw:right-0 tw:top-full tw:z-50 tw:mt-2 tw:w-56 tw:overflow-hidden tw:rounded-lg tw:border tw:border-[var(--bee-border)] tw:bg-[var(--bee-surface)] tw:p-1 tw:text-[var(--bee-text)] tw:shadow-lg"
         [attr.aria-label]="i18n.t('profile.menu')"
         role="menu"
         (keydown)="onMenuKeydown($event)"
@@ -20,7 +20,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
           @if (item.action === 'logout') {
             <button
               type="button"
-              class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:dark:text-slate-200 tw:transition-colors hover:tw:bg-blue-50 hover:tw:text-blue-700 tw:dark:hover:bg-slate-800 tw:dark:hover:text-blue-300 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500"
+              class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-3 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-3 tw:py-2.5 tw:text-left tw:text-sm tw:text-[var(--bee-text)] tw:transition-colors hover:tw:bg-[var(--bee-surface-hover)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]"
               role="menuitem"
               (click)="requestLogout()"
             >
@@ -30,7 +30,7 @@ import type { BeeTemplateHeaderMenuItem } from '../header-config.types';
             <a
               [href]="item.route"
               (click)="navigate(item.route, $event)"
-              class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-lg tw:px-3 tw:py-2.5 tw:text-sm tw:text-slate-700 tw:dark:text-slate-200 tw:no-underline tw:transition-colors hover:tw:bg-blue-50 hover:tw:text-blue-700 tw:dark:hover:bg-slate-800 tw:dark:hover:text-blue-300 focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-blue-500"
+              class="tw:flex tw:min-h-10 tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:py-2.5 tw:text-sm tw:text-[var(--bee-text)] tw:no-underline tw:transition-colors hover:tw:bg-[var(--bee-surface-hover)] focus-visible:tw:outline-none focus-visible:tw:ring-2 focus-visible:tw:ring-[var(--bee-focus-ring)]"
               role="menuitem"
             >
               <bee-icon [name]="item.icon" size="16px"></bee-icon><span>{{ item.label }}</span>
