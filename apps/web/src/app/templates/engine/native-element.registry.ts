@@ -8,7 +8,7 @@ import { BeeNativeNotificationBellComponent } from './components/native-notifica
 import { BeeNativeNotificationDropdownComponent } from './components/native-notification-dropdown.component';
 import { BeeNativeHeaderFullscreenToggleComponent } from './components/native-header-fullscreen-toggle.component';
 import { BeeNativeThemeModeToggleComponent } from './components/native-theme-mode-toggle.component';
-import type { BeeTemplateHeaderElementConfig, BeeTemplateHeaderMenuItem, BeeTemplateMenuIcon } from './header-config.types';
+import type { BeeTemplateHeaderElementConfig, BeeTemplateHeaderMenuItem } from './header-config.types';
 
 export const NATIVE_TEMPLATE_ELEMENTS = [
   'user-avatar',
