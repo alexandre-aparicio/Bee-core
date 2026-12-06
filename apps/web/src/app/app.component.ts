@@ -7,6 +7,14 @@ import { BeeMidnightPageComponent } from './templates/packages/midnight/pages/da
 import { BeePaperPageComponent } from './templates/packages/paper/pages/dashboard.component';
 import { BeeGlassPageComponent } from './templates/packages/glass/pages/dashboard.component';
 import { BeePersonalAreaPageComponent } from './personal-area/personal-area-page.component';
+import { BeeNativeUserHeaderComponent } from './templates/engine/components/native-user-header.component';
+import { BeeNativeSidebarNavigationComponent } from './templates/engine/components/native-sidebar-navigation.component';
+import { BeeNativeSidebarHoverNavigationComponent } from './templates/engine/components/native-sidebar-hover-navigation.component';
+import { BeeNativeTemplateLayoutComponent } from './templates/engine/components/native-layout.component';
+import { BeeNativeHeaderSidebarToggleComponent } from './templates/engine/components/native-header-sidebar-toggle.component';
+import { BeeNativeHeaderSidebarEdgeToggleComponent } from './templates/engine/components/native-header-sidebar-edge-toggle.component';
+import { BeeNativePageOutletComponent } from './templates/engine/components/native-page-outlet.component';
+import { nativeTemplatePageForPath } from './templates/engine/native-page.registry';
 import { Component, OnInit, OnDestroy, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,12 +22,15 @@ import { BeeTemplateEngine } from './templates/template-engine.service';
 import type { BeeThemeMode } from './templates/template-engine.service';
 import { BeeI18nService } from './i18n/bee-i18n.service';
 import { BeePluginFrontendRegistry } from './plugins/plugin-frontend-registry.service';
-import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent } from './templates/packages';
+import { BeeCoreNavigationService } from './core/navigation/bee-core-navigation.service';
+import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from './contracts/navigation.types';
+import { BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, PAGE_HEADER_CONFIGS } from './templates/packages';
+import { DEFAULT_PAGE_HEADER_CONFIG } from './templates/engine/page-header-config.types';
 
-@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent], changeDetection: ChangeDetectionStrategy.Eager,
+@Component({ selector: 'bee-root', standalone: true, imports: [CommonModule, FormsModule, BeeAuroraLayoutComponent, BeeEditorialLayoutComponent, BeeStudioLayoutComponent, BeeMidnightLayoutComponent, BeePaperLayoutComponent, BeeGlassLayoutComponent, BeeAuroraPageComponent, BeeEditorialPageComponent, BeeStudioPageComponent, BeeMidnightPageComponent, BeePaperPageComponent, BeeGlassPageComponent, BeePersonalAreaPageComponent, BeeNativeUserHeaderComponent, BeeNativeSidebarNavigationComponent, BeeNativeSidebarHoverNavigationComponent, BeeNativeTemplateLayoutComponent, BeeNativeHeaderSidebarToggleComponent, BeeNativeHeaderSidebarEdgeToggleComponent, BeeNativePageOutletComponent], changeDetection: ChangeDetectionStrategy.Eager,
  templateUrl: './app.component.html' })
 export class AppComponent implements OnInit, OnDestroy {
-  constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry) {}
+  constructor(private readonly templates: BeeTemplateEngine, private readonly i18n: BeeI18nService, private readonly zone: NgZone, private readonly pluginFrontends: BeePluginFrontendRegistry, private readonly coreNavigation: BeeCoreNavigationService) {}
 
   ngOnInit(): void {
     this.syncActiveSectionFromPath();
@@ -58,6 +69,20 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.path === '/invite/accept') void this.loadInvitation();
   };
 
+  navigateNativePage(route: string): void {
+    if (!route || !route.startsWith('/') || route.startsWith('//')) return;
+    const target = new URL(route, window.location.origin);
+    if (target.origin !== window.location.origin) return;
+    const nextPath = target.pathname;
+    const nextUrl = nextPath + target.search + target.hash;
+    if (window.location.pathname + window.location.search + window.location.hash === nextUrl) return;
+    window.history.pushState({}, '', nextUrl);
+    this.path = nextPath;
+    this.templates.syncActiveSurface();
+    this.syncActiveSectionFromPath();
+    this.menuOpen = false;
+  }
+
   navigatePublicPath(path: '/' | '/hello-world', event: Event): void {
     event.preventDefault();
     if (this.path === path) return;
@@ -68,6 +93,16 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   layoutId(target: 'public' | 'dashboard'): string { return this.templates.getActive(target).layout; }
+  get nativePageId() { return nativeTemplatePageForPath(this.path)?.id ?? null; }
+  get nativeTemplateId(): 'aura' | 'aura-unstyled' | 'obsidian' | null {
+    const layout = this.layoutId('dashboard');
+    return layout === 'dashboard.aura' ? 'aura' : layout === 'dashboard.aura-unstyled' ? 'aura-unstyled' : layout === 'dashboard.obsidian' ? 'obsidian' : null;
+  }
+  get nativePageHeaderConfig() { return PAGE_HEADER_CONFIGS[this.nativeTemplateId ?? ''] ?? DEFAULT_PAGE_HEADER_CONFIG; }
+  get nativeHeaderComposition() { return this.templates.headerComposition(); }
+  get nativeSidebarElementId() { return this.templates.sidebarElementId(); }
+  get nativeSidebarClasses(): string { return this.templates.sidebarElementConfig()?.classes ?? ''; }
+  get displayUserName(): string { return this.auth?.user?.displayName || this.auth?.user?.name || this.firstName; }
   publicThemeMode(): BeeThemeMode { return this.templates.getMode('public'); }
   togglePublicThemeMode(): void { this.templates.toggleMode('public'); }
   dashboardThemeMode(): BeeThemeMode { return this.templates.getMode('dashboard'); }
@@ -446,58 +481,29 @@ export class AppComponent implements OnInit, OnDestroy {
   toggleMenu(): void { this.menuOpen = !this.menuOpen; }
 
   activeSection = 'dashboard';
-  expandedMenuId = '';
-  private readonly sectionRoutes: Record<string, string> = {
-    dashboard: '/dashboard', profile: '/dashboard/profile', plugins: '/dashboard/plugins', organization: '/dashboard/organization', 'organization-company':'/dashboard/organization/company', 'organization-users':'/dashboard/organization/users', 'organization-teams':'/dashboard/organization/teams', 'organization-roles':'/dashboard/organization/roles',
-    activity: '/dashboard/activity', mail: '/dashboard/mail', notifications: '/dashboard/notifications', messages: '/dashboard/messages', 'settings-general': '/dashboard/settings/general',
-    'settings-tenants': '/dashboard/settings/tenants', 'settings-users': '/dashboard/settings/users', 'settings-roles': '/dashboard/settings/roles-permissions', 'settings-plugins': '/dashboard/settings/plugins',
-    'settings-plans': '/dashboard/settings/plans-licensing',
-    'settings-security': '/dashboard/settings/security', 'settings-infrastructure': '/dashboard/settings/infrastructure',
-    'settings-localization': '/dashboard/settings/localization',
-    'themes-dashboard': '/dashboard/themes', 'themes-public': '/dashboard/public-theme',
-    branding: '/dashboard/branding', domains: '/dashboard/domains', integrations: '/dashboard/integrations',
-    security: '/dashboard/security', system: '/dashboard/system'
-  };
-  private readonly allSettingsSections = [
-    {id:'settings-general',label:'General',icon:'general',description:'Platform name, domain, identity and global configuration.'},
-    {id:'settings-tenants',label:'Tenants',icon:'tenants',description:'Tenant directory, company status, subdomains and platform-level controls.'},
-    {id:'settings-roles',label:'Roles & Permissions',icon:'roles',description:'Global permission catalogue, system roles and tenant delegation boundaries.'},
-    {id:'settings-users',label:'Platform Users',icon:'users',description:'Global user administration and company membership onboarding.'},
-    {id:'settings-plugins',label:'Plugins',icon:'plugins',description:'Catalogue, authorization, versions and dependencies.'},
-    {id:'settings-plans',label:'Plans & Licensing',icon:'plans',description:'Plans, subscriptions, pricing and licenses.'},
-    {id:'settings-security',label:'Security',icon:'security',description:'Global policies, authentication, sessions and audit.'},
-    {id:'settings-infrastructure',label:'Infrastructure',icon:'infrastructure',description:'Runtime, storage, queues, logs and services.'},
-    {id:'settings-localization',label:'Localization',icon:'localization',description:'Languages, regions, currencies and global formats.'}
-  ];
   private syncActiveSectionFromPath(): void {
     const pluginSection = this.pluginFrontends.sectionForPath(this.path);
     if (pluginSection) {
       const pluginId = this.pluginFrontends.pluginForSection(pluginSection);
       this.activeSection = pluginId && !this.isPluginEnabled(pluginId) ? 'dashboard' : pluginSection;
-      this.expandedMenuId = this.pluginFrontends.navigationGroupForSection(pluginSection) ?? '';
       return;
     }
-    if (/^\/dashboard\/plugins\/[^/]+\/details\/?$/.test(this.path)) { this.activeSection = 'settings-plugins'; this.expandedMenuId = 'settings'; return; }
+    if (/^\/dashboard\/plugins\/[^/]+\/details\/?$/.test(this.path)) { this.activeSection = 'settings-plugins'; return; }
     if (this.path.startsWith('/dashboard/settings/tenants/') && this.path.endsWith('/manage')) {
       this.activeSection = 'settings-tenants';
-      this.expandedMenuId = 'settings';
       return;
     }
     if (this.path === '/dashboard/settings' || this.path === '/dashboard/settings/') {
       this.activeSection = this.settingsNavigationItems.some(item => item.id === 'settings-general')
         ? 'settings-general' : (this.settingsNavigationItems[0]?.id || 'dashboard');
-      this.expandedMenuId = 'settings';
       return;
     }
     if (this.path === '/dashboard/organization' || this.path === '/dashboard/organization/') {
       this.activeSection = 'organization-company';
-      this.expandedMenuId = 'organization';
       return;
     }
-    const entry = Object.entries(this.sectionRoutes).find(([, route]) => route === this.path);
-    const nextSection = entry?.[0] || 'dashboard';
+    const nextSection = this.coreNavigation.sectionForPath(this.path) || 'dashboard';
     this.activeSection = nextSection.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === nextSection) ? 'dashboard' : nextSection;
-    this.expandedMenuId = this.activeSection.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(this.activeSection) ? 'notifications' : this.activeSection.startsWith('organization-') ? 'organization' : this.pluginFrontends.navigationGroupForSection(this.activeSection) ?? '');
   }
   get pluginDetailsId(): string { const match = this.path.match(/^\/dashboard\/plugins\/([^/]+)\/details\/?$/); return match ? decodeURIComponent(match[1]) : ''; }
   get platformTenantId(): string {
@@ -520,77 +526,37 @@ export class AppComponent implements OnInit, OnDestroy {
   get canManageAppearance(): boolean { return this.isPlatformAdmin || ['owner','admin'].includes((this.activeCompanyRole || '').toLowerCase()); }
   get sectionTitle(): string { const pluginLabel=this.pluginFrontends.labelForSection(this.activeSection,this.i18n.locale,(this.activeCompanyRole||"").toLowerCase()); if(pluginLabel)return pluginLabel; const organizationTitles: Record<string,string> = {'organization-company':'nav.organization.company','organization-users':'nav.organization.users','organization-teams':'nav.organization.teams','organization-roles':'nav.organization.roles'}; const key=organizationTitles[this.activeSection] || (this.activeSection === 'profile' ? 'profile.profile' : this.activeSection === 'notifications' ? 'nav.notifications' : this.activeSection === 'messages' ? 'nav.notifications.chat' : this.settingsNavigationItems.find(item => item.id === this.activeSection)?.labelKey || this.navigationItems.find(item => item.id === this.activeSection)?.labelKey || 'nav.dashboard'); return this.i18n.t(key); }
   get settingsNavigationItems(): Array<{id:string;label:string;labelKey:string;icon:string;description:string}> {
-    const role = (this.activeCompanyRole || '').toLowerCase();
-    const allowed = this.isPlatformAdmin
-      ? this.allSettingsSections.map(item => item.id)
-      : ['owner','admin'].includes(role)
-        ? ['settings-general','settings-plugins','settings-security','settings-localization']
-        : ['settings-localization'];
-    return this.allSettingsSections.filter(item => allowed.includes(item.id)).map(item => ({
-      ...item,
-      labelKey: 'settings:section.' + item.id.replace('settings-',''),
-      label: this.i18n.t('settings:section.' + item.id.replace('settings-','')),
-      description: this.i18n.t('settings:section.' + item.id.replace('settings-','') + '.description')
-    }));
+    return this.coreNavigation.settingsItems(this.activeCompanyRole, this.isPlatformAdmin);
   }
   get settingsComponentSection(): string {
     return this.activeSection.replace('settings-', '') === 'plans' ? 'plans' : this.activeSection.replace('settings-', '');
   }
   get settingsSectionTitle(): string { return this.settingsNavigationItems.find(item => item.id === this.activeSection)?.label || 'Settings'; }
   get settingsSectionDescription(): string { return this.settingsNavigationItems.find(item => item.id === this.activeSection)?.description || 'Manage your workspace preferences.'; }
-  toggleNavigationMenu(menuId: string): void {
-    if (this.expandedMenuId === menuId) {
-      this.expandedMenuId = '';
-      return;
-    }
-    this.expandedMenuId = menuId;
-    const defaults: Record<string, string> = { settings: 'settings-general', notifications: 'notifications', organization: 'organization-company' };
-    const target = defaults[menuId] ?? this.pluginFrontends.defaultSection(menuId);
-    if (!target) return;
-    if (menuId === 'settings' && !this.settingsNavigationItems.some(item => item.id === target)) {
-      const firstAvailable = this.settingsNavigationItems[0];
-      if (firstAvailable) this.navigateSection(firstAvailable.id);
-      return;
-    }
-    this.navigateSection(target);
-  }
   get canReadActivity(): boolean {
-    // Keep navigation visibility aligned with AuditLogComponent.canRead.
-    return ['owner','admin'].includes((this.activeCompanyRole || '').toLowerCase());
+    return ['owner', 'admin'].includes((this.activeCompanyRole || '').toLowerCase());
   }
-  get navigationItems(): Array<{id:string;label:string;labelKey:string;icon:string;group:string;children:Array<{id:string;label:string;route:string}>}> {
-    const pluginItems=this.pluginFrontends.navigation(this.activePlugins).map(item=>({
-      id:item.id,label:this.i18n.locale==="es"?item.labelEs:item.label,labelKey:"",icon:item.icon,group:item.group,
-      children:item.children?.filter(child=>!child.visibleRoles||child.visibleRoles.includes((this.activeCompanyRole||"").toLowerCase())).map(child=>({id:child.id,label:child.labelsByRole?.[(this.activeCompanyRole||"").toLowerCase()]?.[this.i18n.locale] ?? (this.i18n.locale==="es"?child.labelEs:child.label),route:child.route})) ?? []
-    }));
-    const items = [
-      {id:'dashboard',label:this.i18n.t('nav.dashboard'),labelKey:'nav.dashboard',icon:'dashboard',group:'WORKSPACE',children:[]},
-      ...pluginItems,
-      {id:'organization',label:this.i18n.t('nav.organization'),labelKey:'nav.organization',icon:'organization',group:'WORKSPACE',children:[]},
-      {id:'activity',label:this.i18n.t('nav.activity'),labelKey:'nav.activity',icon:'activity',group:'WORKSPACE',children:[]},
-      {id:'mail',label:this.i18n.t('nav.mail'),labelKey:'nav.mail',icon:'mail',group:'WORKSPACE',children:[]},
-      {id:'notifications',label:this.i18n.t('nav.notifications'),labelKey:'nav.notifications',icon:'notifications',group:'WORKSPACE',children:[]},
-      {id:'settings',label:this.i18n.t('nav.settings'),labelKey:'nav.settings',icon:'settings',group:'SYSTEM',children:[]}
-    ];
-    return items.filter(item => item.id !== 'activity' || this.canReadActivity);
+  get navigationItems(): BeeCoreNavigationItem[] {
+    return this.coreNavigation.navigationItems(this.activePlugins, this.activeCompanyRole);
   }
-  get visibleMenuGroups(): string[] { return [...new Set(this.navigationItems.map(item => item.group))]; }
+  get sidebarNavigation(): BeeCoreNavigationModel {
+    return this.coreNavigation.sidebarNavigation(this.activePlugins, this.activeCompanyRole, this.isPlatformAdmin);
+  }
   pluginIdsForSection(sectionId:string):string[] { const pluginId=this.pluginFrontends.pluginForSection(sectionId); return pluginId && this.isPluginEnabled(pluginId) ? [pluginId] : []; }
   isNavigationItemActive(item:{id:string;children:Array<{id:string}>}):boolean { return this.activeSection===item.id || Boolean(item.children?.some(child=>child.id===this.activeSection)); }
   navigateSection(id: string): void {
-    const targetId = id === 'settings' ? (this.settingsNavigationItems.some(item => item.id === 'settings-general') ? 'settings-general' : this.settingsNavigationItems[0]?.id) : id === 'organization' ? 'organization-company' : id;
+    const targetId = this.sidebarNavigation.items.find(item => item.id === id)?.defaultChildId ?? id;
     if (!targetId) return;
     if (targetId.startsWith('settings-') && !this.settingsNavigationItems.some(item => item.id === targetId)) return;
     const pluginId = this.pluginFrontends.pluginForSection(targetId);
     if (pluginId && !this.isPluginEnabled(pluginId)) { this.navigateSection('dashboard'); return; }
-    const route = this.sectionRoutes[targetId] ?? this.pluginFrontends.routeForSection(targetId);
+    const route = this.coreNavigation.routeForSection(targetId);
     if (!route) return;
     const targetPath = route.split('?')[0];
     if (window.location.pathname + window.location.search !== route) window.history.pushState({}, '', route);
     this.path = targetPath;
     this.templates.syncActiveSurface();
     this.activeSection = targetId;
-    this.expandedMenuId = targetId.startsWith('settings-') ? 'settings' : (['notifications','messages','mail'].includes(targetId) ? 'notifications' : targetId.startsWith('organization-') ? 'organization' : this.pluginFrontends.navigationGroupForSection(targetId) ?? '');
     this.menuOpen = false;
   }
 

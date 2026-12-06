@@ -58,7 +58,25 @@
   @if (error) { <div class="auth-error">{{error}}</div> }
   @if (!mfaRecoveryCodes.length) { <button class="auth-submit" type="submit" [disabled]="busy">{{busy ? 'Please wait…' : mfaSetupMode ? 'Confirm MFA' : mfaRequired ? 'Verify and sign in' : mode === 'forgot' ? 'Continue' : mode === 'register' ? 'Request access' : 'Sign in'}} ↗</button> }</form><div class="auth-divider"><span>{{t('auth.protected')}}</span></div><div class="secure-note">✓ Secure authentication with Bee-Core</div></div><div class="auth-footer">© Bee-Core · All is a plugin</div></div></div>
 } @else if (dashboard) {@if (auth) {
-  @if (layoutId('dashboard') === 'dashboard.midnight') {
+  @if (layoutId('dashboard') === 'dashboard.obsidian' || layoutId('dashboard') === 'dashboard.aura' || layoutId('dashboard') === 'dashboard.aura-unstyled') {
+    <bee-native-template-layout #nativeLayout [class.bee-template-aura]="nativeTemplateId === 'aura'" [sidebarEnabled]="true">
+      @if (nativeHeaderComposition === 'header-sidebar-edge-toggle') {
+        <bee-native-header-sidebar-edge-toggle [expanded]="nativeLayout.isSidebarExpanded" (toggleRequested)="nativeLayout.toggleSidebar()">
+          <bee-native-user-header class="tw:ml-auto tw:block tw:min-w-0 tw:flex-1" [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" [accessToken]="auth?.accessToken || ''" [tenantId]="activeCompanyId" [isPlatformAdmin]="isPlatformAdmin" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
+        </bee-native-header-sidebar-edge-toggle>
+      } @else {
+        <bee-native-header-sidebar-toggle [expanded]="nativeLayout.isSidebarExpanded" (toggleRequested)="nativeLayout.toggleSidebar()">
+          <bee-native-user-header [initials]="avatarInitials" [userName]="displayUserName" [userRole]="activeCompanyRole" [userEmail]="signedEmail" [accessToken]="auth?.accessToken || ''" [tenantId]="activeCompanyId" [isPlatformAdmin]="isPlatformAdmin" (logoutRequested)="logout()" (routeRequested)="navigateNativePage($event)" />
+        </bee-native-header-sidebar-toggle>
+      }
+      @if (nativeSidebarElementId === 'sidebar-navigation') {
+        <bee-native-sidebar-navigation beeNativeSidebar [navigation]="sidebarNavigation" [activeSection]="activeSection" [collapsed]="nativeLayout.sidebarCollapsed && !nativeLayout.mobileSidebarOpen" [classes]="nativeSidebarClasses" (navigateRequested)="navigateSection($event)" />
+      } @else if (nativeSidebarElementId === 'sidebar-hover-navigation') {
+        <bee-native-sidebar-hover-navigation beeNativeSidebar [navigation]="sidebarNavigation" [activeSection]="activeSection" [collapsed]="nativeLayout.sidebarCollapsed && !nativeLayout.mobileSidebarOpen && !nativeLayout.sidebarHoverExpanded" [classes]="nativeSidebarClasses" (navigateRequested)="navigateSection($event)" />
+      }
+      <bee-native-page-outlet [pageId]="nativePageId" [templateId]="nativeTemplateId" [headerConfig]="nativePageHeaderConfig" [accessToken]="auth?.accessToken || ''" [workspaceName]="activeCompanyName" [workspaceRole]="activeCompanyRole" />
+    </bee-native-template-layout>
+  } @else if (layoutId('dashboard') === 'dashboard.midnight') {
     <bee-template-midnight-layout><bee-template-midnight-page [vm]="this"></bee-template-midnight-page></bee-template-midnight-layout>
   } @else if (layoutId('dashboard') === 'dashboard.glass') {
     <bee-template-glass-layout><bee-template-glass-page [vm]="this"></bee-template-glass-page></bee-template-glass-layout>
