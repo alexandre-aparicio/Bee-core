@@ -4,9 +4,9 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
   selector: 'bee-native-header-sidebar-edge-toggle',
   standalone: true,
   template: `
-    <div class="tw:flex tw:min-h-16 tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-4 tw:px-6 tw:py-2 max-[767px]:tw:min-h-15 max-[767px]:tw:gap-2 max-[767px]:tw:px-3">
+    <div class="tw:flex tw:min-h-[60px] tw:w-full tw:min-w-0 tw:items-center tw:justify-between tw:gap-2 tw:px-3 tw:py-1.5 md:tw:min-h-16 md:tw:gap-4 md:tw:px-6 md:tw:py-2">
       <div
-        class="tw:relative tw:flex tw:h-16 tw:shrink-0 tw:items-center tw:justify-between tw:border-r tw:border-slate-200 tw:transition-[width,flex-basis] tw:duration-200 tw:ease-in-out motion-reduce:tw:transition-none tw:dark:border-slate-700 max-[767px]:tw:h-15 max-[767px]:tw:basis-[60px] max-[767px]:tw:w-[60px] max-[767px]:tw:border-r-0 max-[767px]:tw:pr-2"
+        class="tw:relative tw:flex tw:h-[60px] tw:w-[60px] tw:basis-[60px] tw:shrink-0 tw:items-center tw:justify-center tw:border-r-0 tw:pr-1 tw:transition-[width,flex-basis] tw:duration-200 tw:ease-in-out motion-reduce:tw:transition-none tw:dark:border-slate-700 md:tw:h-16 md:tw:w-auto md:tw:justify-between md:tw:border-r md:tw:pr-0"
         [class]="expanded
           ? 'tw:basis-[var(--bee-native-sidebar-expanded,248px)] tw:w-[var(--bee-native-sidebar-expanded,248px)]'
           : 'tw:basis-[var(--bee-native-sidebar-collapsed,68px)] tw:w-[var(--bee-native-sidebar-collapsed,68px)]'">
@@ -16,9 +16,9 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from 
               <img
                 [src]="tenantLogoUrl"
                 [alt]="tenantName + ' logo'"
-                class="tw:size-9 tw:object-contain" />
+                class="tw:size-8 tw:object-contain md:tw:size-9" />
             } @else {
-              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" class="tw:size-9">
+              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" class="tw:size-8 md:tw:size-9">
                 <rect x="5.5" y="5.5" width="29" height="29" rx="8" stroke="currentColor" stroke-width="1.8" opacity=".35"/>
                 <path d="M12 27V18.5L20 12l8 6.5V27H12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
                 <path d="M17 27v-6h6v6M10 29.5h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
