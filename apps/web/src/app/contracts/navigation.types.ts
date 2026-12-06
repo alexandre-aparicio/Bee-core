@@ -39,6 +39,15 @@ export interface BeeCoreSettingsNavigationItem {
   route: string;
 }
 
+/** Core-authorized user-menu destination or action. */
+export interface BeeCoreUserMenuItem {
+  id: string;
+  label: string;
+  icon: string;
+  route?: string;
+  action?: 'logout';
+}
+
 /** Complete navigation snapshot consumed by the template engine. */
 export interface BeeCoreNavigationModel {
   groups: BeeCoreNavigationGroup[];
