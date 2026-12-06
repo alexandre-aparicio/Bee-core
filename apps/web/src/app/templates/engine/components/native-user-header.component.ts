@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { BeeNativeHeaderElementOutletComponent } from './native-header-element-outlet.component';
 import { BeeTemplateEngine } from '../../template-engine.service';
 import { BeeCoreNavigationService } from '../../../core/navigation/bee-core-navigation.service';
-import type { BeeTemplateHeaderMenuItem, BeeTemplateHeaderSlotGroup } from '../header-config.types';
+import type { BeeTemplateHeaderMenuItem, BeeTemplateHeaderSlotGroup, BeeTemplateMenuIcon } from '../header-config.types';
 import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks } from '../native-element.registry';
 
 @Component({
@@ -70,7 +70,7 @@ export class BeeNativeUserHeaderComponent {
     return {
       initials: this.initials, name: this.userName, role: this.userRole, email: this.userEmail,
       imageUrl: this.avatarImageUrl, colorClass: this.avatarColorClass, accessToken: this.accessToken,
-      tenantId: this.tenantId, menuItems: this.navigation.userMenuItems(this.userRole, this.isPlatformAdmin), unreadCount: this.unreadNotificationCount
+      tenantId: this.tenantId, menuItems: this.navigation.userMenuItems(this.userRole, this.isPlatformAdmin).map(item => ({ ...item, icon: item.icon as BeeTemplateMenuIcon })), unreadCount: this.unreadNotificationCount
     };
   }
 
