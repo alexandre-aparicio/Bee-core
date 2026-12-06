@@ -1,11 +1,10 @@
 import type { BeeNativeTemplateElementId } from './native-element.registry';
+import type { BeeCoreUserMenuItem } from '../../contracts/navigation.types';
 
 export type BeeTemplateMenuIcon =
   | 'user' | 'circle-user' | 'id-card' | 'sliders-horizontal'
   | 'chart-no-axes-combined' | 'settings' | 'activity' | 'log-out'
   | 'door-open' | 'arrow-right-from-line' | 'company' | 'logout';
-
-import type { BeeCoreUserMenuItem } from '../../contracts/navigation.types';
 
 export type BeeTemplateHeaderMenuItem = BeeCoreUserMenuItem & { icon: BeeTemplateMenuIcon };
 
