@@ -1,16 +1,9 @@
 import type { BeeNativeTemplateElementId } from './native-element.registry';
 
 export type BeeTemplateMenuIcon =
-  | 'user'
-  | 'circle-user'
-  | 'id-card'
-  | 'sliders-horizontal'
-  | 'chart-no-axes-combined'
-  | 'settings'
-  | 'activity'
-  | 'log-out'
-  | 'door-open'
-  | 'arrow-right-from-line';
+  | 'user' | 'circle-user' | 'id-card' | 'sliders-horizontal'
+  | 'chart-no-axes-combined' | 'settings' | 'activity' | 'log-out'
+  | 'door-open' | 'arrow-right-from-line';
 
 export interface BeeTemplateHeaderMenuItem {
   id: string;
@@ -33,16 +26,21 @@ export type BeeTemplateHeaderSlotName = 'left' | 'center' | 'right';
 
 export interface BeeTemplateHeaderSlotElement {
   element: BeeNativeTemplateElementId;
-  /** Elements sharing a group share one open/close state (e.g. avatar + its dropdown). */
+  /** Elements sharing a group share one open/close state. */
   group?: string;
   config?: BeeTemplateHeaderElementConfig;
 }
 
-export type BeeTemplateHeaderSlots = Partial<Record<BeeTemplateHeaderSlotName, BeeTemplateHeaderSlotElement[]>>;
+export interface BeeTemplateHeaderSlotGroup {
+  id: string;
+  elements: BeeTemplateHeaderSlotElement[];
+}
+
+export type BeeTemplateHeaderSlots = Partial<Record<BeeTemplateHeaderSlotName, BeeTemplateHeaderSlotGroup[]>>;
 
 export interface BeeTemplateHeaderConfig {
   composition: BeeTemplateHeaderCompositionId;
   slots: BeeTemplateHeaderSlots;
-  /** @deprecated Migrate package templates to slots. Kept temporarily for third-party compatibility. */
+  /** @deprecated Kept temporarily for third-party package compatibility. */
   elements?: Partial<Record<BeeNativeTemplateElementId, BeeTemplateHeaderElementConfig>>;
 }
