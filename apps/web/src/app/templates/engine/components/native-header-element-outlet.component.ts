@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, ComponentRef, Input, OnChanges, OnDestroy, SimpleChanges, Type, ViewChild, ViewContainerRef } from '@angular/core';
-import {
-  BeeNativeHeaderContext,
-  BeeNativeHeaderOutletCallbacks,
-  nativeHeaderSlotDefinition,
-} from '../native-element.registry';
-import type { BeeNativeTemplateElementId } from '../native-element.registry';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild, ViewContainerRef } from '@angular/core';
+import type { ComponentRef, Type } from '@angular/core';
+import { nativeHeaderSlotDefinition } from '../native-element.registry';
+import type { BeeNativeHeaderContext, BeeNativeHeaderOutletCallbacks, BeeNativeTemplateElementId } from '../native-element.registry';
 import type { BeeTemplateHeaderElementConfig } from '../header-config.types';
 
 @Component({
@@ -26,7 +23,7 @@ export class BeeNativeHeaderElementOutletComponent implements OnChanges, OnDestr
   private componentType?: Type<unknown>;
   private outputSubscriptions: Array<{ unsubscribe(): void }> = [];
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(_changes: SimpleChanges): void {
     const definition = nativeHeaderSlotDefinition(this.element);
     if (!definition) {
       this.destroyComponent();
