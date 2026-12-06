@@ -41,7 +41,7 @@ interface NotificationRequestContext {
           </div>
         </header>
         @if (error) {
-          <p class="tw:px-4 tw:py-2 tw:text-xs tw:text-red-700 tw:dark:text-red-300" role="alert">{{ error }}</p>
+          <p class="tw:px-4 tw:py-2 tw:text-xs tw:text-red-700 tw:dark:text-red-300" role="alert">{{ error | beeT }}</p>
         }
         @if (loading && notifications.length === 0) {
           <p class="tw:px-4 tw:py-8 tw:text-center tw:text-sm tw:text-slate-500">{{ 'notifications:loading' | beeT }}</p>
@@ -114,6 +114,8 @@ export class BeeNativeNotificationDropdownComponent implements OnChanges, OnDest
       this.retryAttempt = 0;
       this.connecting = false;
       this.stopped = false;
+      this.loading = false;
+      this.markingAll = false;
       this.notifications = [];
       this.knownNotificationIds.clear();
       this.unreadCount = 0;
