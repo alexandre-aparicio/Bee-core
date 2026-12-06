@@ -15,7 +15,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
   template: `
     <nav class="bee-native-sidebar-navigation tw:flex tw:flex-col tw:gap-1" [ngClass]="classes" aria-label="Main navigation">
       @for (group of navigation.groups; track group.id) {
-        <section class="tw:flex tw:flex-col tw:gap-1" [ngClass]="collapsed ? 'tw:mt-2' : 'tw:mt-4 first:tw:mt-0'">
+        <section class="tw:flex tw:flex-col tw:gap-1" [ngClass]="collapsed ? 'tw:mt-2' : 'tw:mt-4 tw:first:mt-0'">
           @if (!collapsed) {
             <h4 class="tw:mb-1 tw:px-3 tw:text-[10px] tw:font-semibold tw:uppercase tw:tracking-[0.12em] tw:text-slate-500">{{ group.label }}</h4>
           }
@@ -25,7 +25,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
                 @if (!item.children.length) {
                   <button
                     type="button"
-                    class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-sm md:tw:min-h-10 tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
+                    class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-sm tw:md:min-h-10 tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:hover:text-slate-950 tw:focus-visible:outline-2 tw:focus-visible:outline-blue-600 tw:data-[active=true]:bg-slate-100 tw:data-[active=true]:font-semibold"
                     [ngClass]="collapsed ? 'tw:justify-center tw:px-0' : 'tw:justify-start tw:gap-3 tw:px-3'"
                     [attr.data-active]="activeSection === item.id ? 'true' : null"
                     [attr.aria-label]="collapsed ? item.label : null"
@@ -38,7 +38,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
                 } @else {
                   <button
                     type="button"
-                    class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 md:tw:min-h-10 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
+                    class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:rounded-md tw:border-0 tw:bg-transparent tw:py-2.5 tw:text-left tw:text-sm tw:text-slate-700 tw:md:min-h-10 tw:transition-colors tw:hover:bg-slate-100 tw:hover:text-slate-950 tw:focus-visible:outline-2 tw:focus-visible:outline-blue-600 tw:data-[active=true]:bg-slate-100 tw:data-[active=true]:font-semibold"
                     [ngClass]="collapsed ? 'tw:justify-center tw:px-0' : 'tw:justify-between tw:gap-3 tw:px-3'"
                     [attr.data-active]="isActive(item) ? 'true' : null"
                     [attr.aria-label]="collapsed ? item.label : null"
@@ -70,7 +70,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
                       @for (child of item.children; track child.id) {
                         <button
                           type="button"
-                          class="tw:flex tw:min-h-11 tw:w-full md:tw:min-h-9 tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-1.5 tw:text-left tw:text-[13px] tw:text-slate-600 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-medium"
+                          class="tw:flex tw:min-h-11 tw:w-full tw:md:min-h-9 tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2 tw:py-1.5 tw:text-left tw:text-[13px] tw:text-slate-600 tw:transition-colors tw:hover:bg-slate-100 tw:hover:text-slate-950 tw:focus-visible:outline-2 tw:focus-visible:outline-blue-600 tw:data-[active=true]:bg-slate-100 tw:data-[active=true]:font-medium"
                           [attr.data-active]="activeSection === child.id ? 'true' : null"
                           [attr.aria-current]="activeSection === child.id ? 'page' : null"
                           [attr.title]="child.description || null"
@@ -95,7 +95,7 @@ import type { BeeCoreNavigationItem, BeeCoreNavigationModel } from '../../../con
                         <button
                           type="button"
                           role="menuitem"
-                          class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:gap-2 md:tw:min-h-10 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
+                          class="tw:flex tw:min-h-11 tw:w-full tw:items-center tw:gap-2 tw:md:min-h-10 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors tw:hover:bg-slate-100 tw:hover:text-slate-950 tw:focus-visible:outline-2 tw:focus-visible:outline-blue-600 tw:data-[active=true]:bg-slate-100 tw:data-[active=true]:font-semibold"
                           [attr.data-active]="activeSection === child.id ? 'true' : null"
                           [attr.aria-current]="activeSection === child.id ? 'page' : null"
                           [attr.title]="child.description || null"
