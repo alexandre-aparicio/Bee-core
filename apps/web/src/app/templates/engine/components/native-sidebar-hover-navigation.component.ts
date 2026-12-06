@@ -97,7 +97,6 @@ import { BeeNativeSidebarStateService } from '../services/native-sidebar-state.s
                           type="button"
                           role="menuitem"
                           class="tw:flex tw:min-h-10 tw:w-full tw:items-center tw:gap-2 tw:rounded-md tw:border-0 tw:bg-transparent tw:px-2.5 tw:py-2 tw:text-left tw:text-sm tw:text-slate-700 tw:transition-colors hover:tw:bg-slate-100 hover:tw:text-slate-950 focus-visible:tw:outline-2 focus-visible:tw:outline-blue-600 data-[active=true]:tw:bg-slate-100 data-[active=true]:tw:font-semibold"
-                          [class.active]="activeSection === child.id"
                           [attr.data-active]="activeSection === child.id ? 'true' : null"
                           [attr.aria-current]="activeSection === child.id ? 'page' : null"
                           [attr.title]="child.description || null"
